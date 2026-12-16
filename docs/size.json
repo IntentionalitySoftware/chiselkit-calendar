@@ -1,0 +1,42 @@
+{
+  "method": "canonical JSON (sorted keys, no whitespace; byte-identical to Brain canonical()) of a 2000-event state per profile, minus the empty state (102 bytes), divided by 2000. Synthetic data, seed chiselkit-calendar/p0/size/1; no licence-clean real exports were available.",
+  "brainStateCap": 4194304,
+  "profiles": {
+    "simple": {
+      "bytesPerEvent": 274,
+      "eventsUnderBrainCap": 15307
+    },
+    "recurring": {
+      "bytesPerEvent": 695,
+      "eventsUnderBrainCap": 6034
+    },
+    "withAttendees": {
+      "bytesPerEvent": 1551,
+      "eventsUnderBrainCap": 2704
+    },
+    "withUnknown": {
+      "bytesPerEvent": 1984,
+      "eventsUnderBrainCap": 2114
+    }
+  },
+  "mix": {
+    "weights": {
+      "simple": 0.6,
+      "recurring": 0.2,
+      "withAttendees": 0.15,
+      "withUnknown": 0.05
+    },
+    "bytesPerEvent": 636,
+    "eventsUnderBrainCap": 6594
+  },
+  "worstProfileBytesPerEvent": 1984,
+  "brainCanonicalRefuses": {
+    "LOCATION https://zoom.us/j/81234567890": true,
+    "LOCATION https://meet.google.com/abc-defg-hij": true,
+    "DESCRIPTION starting with /cc": true,
+    "UID shaped like a path": true,
+    "ATTACH data: URI": true,
+    "LOCATION meet.google.com/abc-defg-hij": false,
+    "LOCATION Room 4B": false
+  }
+}

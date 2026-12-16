@@ -1,0 +1,41 @@
+{
+  "inputs": [
+    {
+      "name": "tzdata2026f.tar.gz",
+      "sha256": "01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d",
+      "url": "https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz"
+    },
+    {
+      "name": "tzcode2026f.tar.gz",
+      "sha256": "5a18da01393679ef2559214dc687563f7f3d05691f6f58b7fbc0166f3e796cd6",
+      "url": "https://data.iana.org/time-zones/releases/tzcode2026f.tar.gz"
+    }
+  ],
+  "links": 253,
+  "released": "2026-10-27",
+  "sources": [
+    "africa",
+    "antarctica",
+    "asia",
+    "australasia",
+    "europe",
+    "northamerica",
+    "southamerica",
+    "etcetera",
+    "backward"
+  ],
+  "table": {
+    "bytes": 164228,
+    "path": "src/tz/tzdb.generated.ts",
+    "sha256": "5e9a1f51f9ed131963b7bf8ccc7d686fb0edc320ad16db8271f45e8dde7c6daf"
+  },
+  "transitions": 17085,
+  "tzif": {
+    "files": 597,
+    "flags": "-b slim",
+    "treeSha256": "fd5aa2db36b98f4765af2c8b35b3bed953cbb18034a015f52b06518acc50c41d"
+  },
+  "version": "2026f",
+  "zic": "zic (tzcode) 2026f",
+  "zones": 344
+}

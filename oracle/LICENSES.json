@@ -1,0 +1,10 @@
+{
+  "note": "Python packages in the external oracle environment (oracle/uv.lock). They run only as a separate test process; nothing here is vendored into or imported by the TypeScript kit. LGPL packages are allowed only in this role (ChiselKit standard, licence discipline).",
+  "packages": {
+    "icalendar": { "version": "7.3.3", "license": "BSD-2-Clause", "role": "oracle" },
+    "python-dateutil": { "version": "4.0.0", "license": "BSD-3-Clause", "role": "oracle" },
+    "recurring-ical-events": { "version": "3.10.3", "license": "LGPL-3.0-or-later", "role": "external test oracle only" },
+    "tzdata": { "version": "2026.6", "license": "Apache-2.0", "role": "transitive; import blocked by the oracle, which reads only the pinned zic build" },
+    "x-wr-timezone": { "version": "3.0.0", "license": "LGPL-3.0-or-later", "role": "transitive dependency of recurring-ical-events; external test oracle only" }
+  }
+}

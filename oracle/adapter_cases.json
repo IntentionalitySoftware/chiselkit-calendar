@@ -1,0 +1,44 @@
+[
+  {
+    "why": "Brief example: weekly 02:30 America/Chicago across the 2027-03-14 spring-forward gap. The gap instance is skipped and COUNT still yields three instances.",
+    "vector": { "id": "adapter-weekly-gap-count", "kind": "expand", "zone": "America/Chicago", "dtstart": "20270307T023000", "rrule": "FREQ=WEEKLY;COUNT=3" },
+    "expect": [["20270307T023000", "20270307T083000Z"], ["20270321T023000", "20270321T073000Z"], ["20270328T023000", "20270328T073000Z"]],
+    "normalised": ["count-regenerated", "gap-dropped:20270314T023000"]
+  },
+  {
+    "why": "Same rule bounded by UNTIL: the gap instance is dropped and nothing is added.",
+    "vector": { "id": "adapter-weekly-gap-until", "kind": "expand", "zone": "America/Chicago", "dtstart": "20270307T023000", "rrule": "FREQ=WEEKLY;UNTIL=20270322T000000Z" },
+    "expect": [["20270307T023000", "20270307T083000Z"], ["20270321T023000", "20270321T073000Z"]],
+    "normalised": ["gap-dropped:20270314T023000"]
+  },
+  {
+    "why": "An RDATE inside the gap is a single DATE-TIME value: kept, interpreted with the pre-gap offset (RFC 5545 3.3.5), so 02:30 CST = 08:30Z = 03:30 CDT.",
+    "vector": { "id": "adapter-rdate-in-gap", "kind": "expand", "zone": "America/Chicago", "dtstart": "20270307T100000", "rdate": ["20270314T023000"] },
+    "expect": [["20270307T100000", "20270307T160000Z"], ["20270314T023000", "20270314T083000Z"]],
+    "normalised": []
+  },
+  {
+    "why": "Fall-back overlap: 01:30 on 2027-11-07 exists twice in Chicago; the first occurrence (CDT, UTC-5) is used.",
+    "vector": { "id": "adapter-daily-overlap", "kind": "expand", "zone": "America/Chicago", "dtstart": "20271106T013000", "rrule": "FREQ=DAILY;COUNT=3" },
+    "expect": [["20271106T013000", "20271106T063000Z"], ["20271107T013000", "20271107T063000Z"], ["20271108T013000", "20271108T073000Z"]],
+    "normalised": []
+  },
+  {
+    "why": "COUNT counts existing rule instances before EXDATE removes any: 12, 13, 15, 16 are the four counted instances (14 is skipped), then EXDATE removes 13.",
+    "vector": { "id": "adapter-exdate-and-gap", "kind": "expand", "zone": "America/Chicago", "dtstart": "20270312T023000", "rrule": "FREQ=DAILY;COUNT=4", "exdate": ["20270313T023000"] },
+    "expect": [["20270312T023000", "20270312T083000Z"], ["20270315T023000", "20270315T073000Z"], ["20270316T023000", "20270316T073000Z"]],
+    "normalised": ["count-regenerated", "gap-dropped:20270314T023000"]
+  },
+  {
+    "why": "A recurring DTSTART that itself falls in the gap is an explicit value, not a generated one: kept with the pre-gap offset and counted (D1 clarification, provisional).",
+    "vector": { "id": "adapter-dtstart-in-gap", "kind": "expand", "zone": "America/Chicago", "dtstart": "20270314T023000", "rrule": "FREQ=DAILY;COUNT=2" },
+    "expect": [["20270314T023000", "20270314T083000Z"], ["20270315T023000", "20270315T073000Z"]],
+    "normalised": []
+  },
+  {
+    "why": "Half-hour shift: Lord Howe Island moves 02:00 -> 02:30 on 2027-10-03, so 02:15 that day does not exist.",
+    "vector": { "id": "adapter-lord-howe-half-hour", "kind": "expand", "zone": "Australia/Lord_Howe", "dtstart": "20271002T021500", "rrule": "FREQ=DAILY;COUNT=3" },
+    "expect": [["20271002T021500", "20271001T154500Z"], ["20271004T021500", "20271003T151500Z"], ["20271005T021500", "20271004T151500Z"]],
+    "normalised": ["count-regenerated", "gap-dropped:20271003T021500"]
+  }
+]
