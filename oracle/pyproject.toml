@@ -1,0 +1,13 @@
+[project]
+name = "chiselkit-calendar-oracle"
+version = "0.0.0"
+description = "External differential test oracle for @chiselkit/calendar. Never vendored or imported by the TypeScript kit."
+requires-python = "==3.13.*"
+dependencies = [
+  "python-dateutil==4.0.0",
+  "icalendar==7.3.3",
+  "recurring-ical-events==3.10.3",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,33 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # Org self-hosted runners only (GitHub-hosted spending limit). Labels copied from chiselkit-sheet.
+    runs-on: [self-hosted, linux, ARM64, chiselkit-heavy]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.9.28
+      - run: npm ci
+      - run: npm run verify

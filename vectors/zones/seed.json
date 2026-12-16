@@ -1,0 +1,7 @@
+{
+  "seed": "chiselkit-calendar/p0/zones/1",
+  "fromUtc": "1970-01-01T00:00:00Z",
+  "toUtc": "2051-01-01T00:00:00Z",
+  "resolvePoints": ["start", "inside", "last", "after"],
+  "expandPerZone": { "gap": 2, "overlap": 2 }
+}
