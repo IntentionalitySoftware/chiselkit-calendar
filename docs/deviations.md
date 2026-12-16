@@ -58,7 +58,13 @@ nonexistent time on the transition day itself.
 
 dateutil only emits DTSTART when it matches the RRULE, as in the "Friday the 13th" example. RFC 5545
 §3.8.5.3 makes DTSTART the first instance and counts it toward COUNT. Before expanding, the adapter
-adds DTSTART as an RDATE and lowers COUNT by one. recurring-ical-events already behaves this way.
+adds DTSTART as an RDATE and lowers COUNT by one.
+
+**Corrected in M2 (CHIS-172).** P0 said recurring-ical-events already counts DTSTART. It does not: it
+emits a non-matching DTSTART *in addition to* COUNT rule instances (`FREQ=MONTHLY;BYDAY=MO;COUNT=3`
+from a Thursday gives four). The P0 vectors never combined COUNT with a non-matching DTSTART, so this
+did not show. The adapter now lowers recurring-ical-events' COUNT by one in that case too
+(`RecurringIcalEvents._dtstart_counts`), and both engines agree.
 
 ## R1 — RFC 5545 erratum 3883 (verified)
 
@@ -101,7 +107,113 @@ wall-clock arithmetic, as Python's naive datetimes do.
 combined with other parts (`P1W2D`) and a skipped time unit (`PT1H30S`). Output is always canonical
 RFC text (`P9D`, `PT1H0M30S`, `P2W`, `PT0S`). Fractions, `P1M`/`Y` and lower case are rejected.
 
+## M2 — recurrence (CHIS-172)
+
+The recurrence engine (`src/recur/`) has **zero unexplained diffs** against the locked dual oracle on
+the 43 RFC vectors, the 2,066 zone-transition expansions and the seeded M2 corpus (5,200 rules and 800
+full sets, `vectors/recur/seed.json`, `expected/recur-*.jsonl`). Its RRULE core is a port of
+dateutil's period and mask semantics, so it shares dateutil's BYWEEKNO numbering, BYSETPOS positions
+and sub-daily stepping, except where an entry below says otherwise.
+
+### D1b — Floating series are not gap-skipped
+
+**CHIS-172.** D1 skips RRULE instances whose local time does not exist *in the DTSTART zone*. A
+floating series has no zone of its own, so its instance set (and COUNT) is computed in wall-clock time,
+the same for every viewer, as both oracles do with naive datetimes. Each instance is then placed in
+the evaluation zone with §3.3.5 (T3): a floating 02:30 on a spring-forward day takes the pre-gap
+offset. No oracle difference.
+
+### O2 — BYDAY mixing plain and ordinal days is a union
+
+**CHIS-172.** `FREQ=MONTHLY;BYDAY=MO,1FR` means every Monday plus the first Friday (RFC 5545
+§3.3.10: BYDAY values are a list). dateutil keeps the plain and ordinal days as two filters that must
+both match, so it yields nothing. The kit takes the union. The generated corpus does not mix the two
+forms; `test/recur-unit.test.ts` checks the RFC reading by hand.
+
+### O3 — WEEKLY BYSETPOS counts over the whole WKST week
+
+**CHIS-172.** BYSETPOS selects among "the set of recurrence instances ... within the frequency
+interval". dateutil starts a WEEKLY rule's first interval at DTSTART instead of at the WKST day, so a
+DTSTART in mid-week sees a truncated first week and different positions. The kit uses the whole week
+and then drops candidates before DTSTART, which also makes a series split at any instance expand
+identically. Generated WEEKLY+BYSETPOS vectors start on the WKST day (where both readings agree); the
+mid-week case is checked by hand.
+
+### U1 — A DATE UNTIL on a timed series includes that whole day
+
+**CHIS-172.** RFC 5545 requires UNTIL to match DTSTART's type, but exporters write
+`UNTIL=20270305` on timed series. The kit includes every instance whose local date (DTSTART zone, or
+wall clock for floating) is on or before that date. recurring-ical-events reads it as midnight UTC at
+the start of the day, which drops the last day's instances in western zones and is not what anyone
+writing "until 5 March" means. dateutil refuses the rule. The adapter rewrites such an UNTIL to
+23:59:59 local of that day (`normalise_until`, note `until-date-whole-day`) for both engines.
+
+### U2 — A floating UNTIL on a zoned series is a wall time in the DTSTART zone
+
+**CHIS-172.** `UNTIL=20270305T090000` (no `Z`) with `DTSTART;TZID=America/Chicago` is read as
+09:00 Chicago (§3.3.5 when it falls in a gap). recurring-ical-events reads it as UTC; dateutil refuses
+it. Adapter note `until-floating-in-dtstart-zone`. With a floating or DATE DTSTART, any UNTIL is
+compared by its digits as written (what recurring-ical-events does, note `until-as-written`).
+
+### E1 — Instance ends follow RFC 5545 §3.3.10
+
+**CHIS-172.** "If the duration of the recurring component is specified with the DTEND ... property,
+then the same exact duration will apply to all the members"; a DURATION is nominal (`P1D` keeps the
+wall clock, hours are exact). recurring-ical-events adds Python `timedelta`s to aware datetimes, which
+is wall-clock arithmetic, so its ends differ by an hour for instances that span a DST change. dateutil
+has no ends. The set adapter recomputes each end with the RFC rule (`_end`), using the override's own
+DTEND/DURATION for overrides and THISANDFUTURE-reshaped instances, and an RDATE PERIOD's own length
+(an RDATE PERIOD that repeats a rule instance gives that instance its length).
+
+### R2 — recurring-ical-events confuses UTC and local wall times when matching EXDATEs
+
+**CHIS-172, oracle bug.** recurring-ical-events identifies EXDATEs and instances by both their UTC wall
+time and their local wall time and intersects the two sets, so an EXDATE whose UTC wall time equals
+*another* instance's local wall time (or the reverse) removes that instance too: in America/Denver,
+`EXDATE:…T080000` (local) also removes the instance at 02:00 local, which is 08:00 UTC. The kit
+matches by instant. When the engines disagree and every instance recurring-ical-events lost is such a
+collision, the oracle records the disagreement (`disagreement.note`) and keeps dateutil's instances;
+25 of the 5,200 generated rules hit it. None of the 800 sets (recurring-ical-events only) do; a set
+that did would fail the gate.
+
+### G1 — A rule that never matches is an error, not an empty series
+
+**CHIS-172.** `FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30` has no instances. dateutil iterates to year 9999
+and returns DTSTART alone. The kit's iterator gives up after `LIMITS.recurrenceSearchYears` (200) years
+of rule time without a candidate and fails with `InvalidRecurrence`, `details.reason = "noMatch"`
+(about 2 ms). The sparsest real rules (29 February on a given weekday) recur within 40 years. The
+corpus test explains a diff only when the oracle found no rule instance at all (25 of 5,200 rules).
+
+### Choices where both oracles agree (recorded, no adapter)
+
+- RDATE and RECURRENCE-ID values keep the wall time as written: an RDATE at a nonexistent 02:30 is the
+  instance 02:30 (§3.3.5 instant), and its RECURRENCE-ID is 02:30.
+- RECURRENCE-ID matches by instant (a UTC RECURRENCE-ID overrides a zoned instance). An override whose
+  RECURRENCE-ID is not an instance (an orphan) is still emitted; an EXDATE beats an override.
+- A DATE EXDATE on a timed series removes every instance on that local date.
+- Overrides are complete instances: one with no DTEND/DURATION lasts zero time (one day for DATE); it
+  does not inherit the master's length. A cancelled override (`STATUS:CANCELLED`) is still emitted, as
+  recurring-ical-events does; consumers such as free/busy skip it.
+- RANGE=THISANDFUTURE moves later instances by the override's wall-clock offset from its
+  RECURRENCE-ID when both are in the series zone (whole days for DATE series, exact time otherwise),
+  and gives them the override's length.
+- An RRULE instance in a gap is skipped and not counted even when an RDATE repeats that wall time; the
+  RDATE stands on its own (adapter `rule_gap`).
+
 ## Known gaps (realism rule: listed, not gated)
+
+- Rejected with `InvalidRecurrence` rather than expanded: BYWEEKNO outside YEARLY, BYSECOND=60, a
+  sub-daily FREQ or BYHOUR/BYMINUTE/BYSECOND on an all-day series, and sub-daily BYxxx values that
+  INTERVAL can never reach from DTSTART (dateutil raises too).
+- BYDAY ordinals beyond the period (`BYDAY=6MO` monthly) never match, so the rule ends with the
+  no-match error. BYDAY ordinals in DAILY/WEEKLY rules are ignored, as in dateutil.
+- A DTSTART inside a gap combined with a sub-hourly rule can produce two instances at the same instant
+  (DTSTART's §3.3.5 instant and the first rule instance after the gap); both count toward COUNT.
+- An RDATE or EXDATE whose value type differs from DTSTART (other than the DATE EXDATE above) is
+  matched by instant; M4's verifyIntegrity is expected to flag it.
+- A THISANDFUTURE override in a different zone from the series shifts later instances by exact time.
+- COUNT rules are walked from DTSTART on every query (no cache): about 5 ms per 100,000 instances. A
+  query over thousands of long COUNT series far from their DTSTART is slow (see docs/limits.md).
 
 - HOURLY/MINUTELY/SECONDLY rules across a fall-back overlap iterate wall-clock time, as both oracles
   do. The repeated hour is therefore not expanded twice in elapsed time. Sub-daily rules spanning DST

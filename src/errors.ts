@@ -13,6 +13,7 @@ export const ERROR_CODES = [
   "IcsTooLarge",
   "CalendarTooLarge",
   "Unsupported",
+  "TooManyInstances",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

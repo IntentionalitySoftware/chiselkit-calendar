@@ -102,6 +102,60 @@ neither, a DATE lasts one day and a DATE-TIME ends at its start. `eventBounds` r
 interval `[start, end)` as instants, so an all-day event is `[midnight, next midnight)` in the
 evaluation zone (23 or 25 hours across DST, shorter when midnight is in a gap).
 
+## Recurrence (`src/recur/`, M2)
+
+**Schema additions.** `Event.rdate` (and `setRecurrence.rdate`) items are `RdateValue`: a `CalTime`, or
+an RDATE PERIOD as `{ start, end }` or `{ start, dur }`. Instances and overrides gain `xp` (parameters
+of typed properties, for M3's round-trip; recurrence ignores it). `TooManyInstances` joins the error
+codes. The text was agreed with M3 so both PRs make the same change.
+
+**`expand(events, window, evalZone?, options?)`** takes a record of series keyed by UID (the shape of
+`State.events`) and a UTC window `{ from, to }` (epoch seconds, or `CalTime` text; `to: null` is
+unbounded). It returns `Outcome<Expansion>`: values, zones and rules are checked up front, and the
+`Expansion` is a lazy iterable. Instances come in (start instant, UID, RECURRENCE-ID) order. An
+instance is included when it overlaps `[from, to)`; a zero-length one when `from <= start < to`.
+`expandAll` collects into `Outcome<Instance[]>`. Iteration throws `ExpansionError` (its `failure` is
+the typed error) when it reaches `LIMITS.maxInstancesPerQuery` (`TooManyInstances`) or the no-match
+guard (`InvalidRecurrence`, `details.reason = "noMatch"`).
+
+```ts
+type Instance = {
+  uid: string;
+  recurrenceId: string;   // original start, in the DTSTART form
+  start: string; end: string;   // compact CalTime
+  from: number; to: number;     // epoch seconds, [from, to)
+  source: { kind: "single" } | { kind: "rrule"; n: number } | { kind: "rdate"; index: number } | { kind: "override"; key: string };
+  future?: string;        // event.ov key of the THISANDFUTURE override that reshaped this instance
+};
+```
+
+`source` is the provenance M4's `trace` explains: `rrule.n` counts as COUNT does (DTSTART is 0),
+`rdate.index` points into `event.rdate`, `override.key` into `event.ov`.
+
+**Rules** (RFC 5545 §3.3.10, §3.8.5): every FREQ; BYSECOND through BYMONTH, BYWEEKNO, BYYEARDAY,
+negative BYMONTHDAY, BYDAY with ordinals, BYSETPOS and WKST; invalid dates (30 February) are skipped.
+DTSTART is always the first instance and counts toward COUNT. UNTIL follows U1/U2 when its type differs
+from DTSTART. DST policy: D1 (RRULE instances in a gap are skipped and not counted), D1a (a recurring
+DTSTART in a gap keeps the pre-gap offset and counts), RDATE §3.3.5, overlap = first occurrence;
+floating series follow D1b. EXDATE beats everything; overrides replace the instance with their
+RECURRENCE-ID and are complete instances; RANGE=THISANDFUTURE reshapes the later ones. Floating and
+all-day series are placed in `evalZone` (T1, T3). The register in `docs/deviations.md` lists every
+choice.
+
+**`splitSeries(uid, event, recurrenceId, { evalZone?, tailUid? })`** is "this and following" as a pure
+function. It returns `{ head, tail, tailUid }`:
+- `head` is the series before the split, ended by an adjusted COUNT (when it had COUNT) or by an UNTIL
+  one second before the split (UTC for zoned and UTC series); `null` when the split is the first
+  instance.
+- `tail` starts at the split instance, keeps the rule with the remaining COUNT, and takes the RDATEs,
+  EXDATEs and overrides at or after it. A THISANDFUTURE override from before the split is carried onto
+  the tail's first affected instance. The tail's UID defaults to `<uid>_R<recurrence id>`, and it links
+  back with a raw `RELATED-TO;RELTYPE=SIBLING:<uid>` line in `x`.
+
+`expand(head) ∪ expand(tail)` equals `expand(event)`, instance for instance, which
+`test/recur-properties.test.ts` checks. An id that is not an instance (or is excluded) is
+`UnknownInstance`. M4 wires this into `updateEvent{scope: "thisAndFollowing"}`.
+
 ## Time-zone data
 
 `src/tz/tzdb.generated.ts` is the compact table compiled from IANA tzdb **2026f** (see

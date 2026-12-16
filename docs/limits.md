@@ -35,6 +35,54 @@ Results are in [`size.json`](size.json), and `npm run verify` reproduces them.
 - Per-event guards: 1,000 overrides, 1,000 RDATE/EXDATE values, 500 attendees, 64 raw lines of up to
   8 KiB each. These bound worst-case work per series and stay well above real exports.
 
+## Recurrence limits (M2, CHIS-172)
+
+`expand()` is lazy, so a caller that takes the first N instances pays for N. Two limits bound what
+one query can cost:
+
+- `maxInstancesPerQuery = 20,000`. Pulling the 20,001st instance from one `expand()` throws an
+  `ExpansionError` carrying `TooManyInstances` (`details.max`); `expandAll()` returns it as a failure.
+  An instance is about 230 bytes of JSON, so a full query is about 4.6 MB, inside Brain's 10 MiB read
+  and change-set bound. A year of a daily event is 365 instances; a 4,000-series calendar over a month
+  is about 17,000 in the synthetic mix below.
+- `recurrenceSearchYears = 200`. The iteration guard: a rule that searches 200 years of rule time
+  without producing a candidate fails with `InvalidRecurrence`, `details.reason = "noMatch"` (G1 in
+  the deviation register). Real sparse rules (29 February on a weekday) recur within 40 years. The
+  guard costs at most about 73,000 day steps.
+
+Existing per-event guards still apply: `maxCount = 100,000`, `maxRdates = 1,000` (RDATE and EXDATE),
+`maxOverridesPerEvent = 1,000`.
+
+### Measured (`npm run bench:recur`, Mac mini M4, Node 24.24, best of 5, load average about 2.7)
+
+| Typical rule, whole window | Instances | Time | Instances/s |
+|---|---:|---:|---:|
+| weekly MO,WE,FR 09:30, 10 years | 1,564 | 0.9 ms | 1.7M |
+| daily 08:00, 30 years | 10,958 | 4.8 ms | 2.3M |
+| monthly 2nd Tuesday, 50 years | 600 | 0.5 ms | 1.2M |
+| monthly last weekday (BYSETPOS=-1), 50 years | 600 | 0.5 ms | 1.3M |
+| yearly all-day, 200 years | 200 | 0.2 ms | 0.95M |
+| weekly with 50 EXDATEs and 50 overrides, 10 years | 472 | 0.4 ms | 1.1M |
+
+A 4,000-series calendar (60% single events, 20% weekly, 10% daily COUNT=2000 started 2023, 10% monthly
+all-day) expanded over March 2027: 16,828 instances in 52 ms. Most of that is the COUNT series, which
+are walked from DTSTART.
+
+| Worst case allowed under the caps | Time |
+|---|---:|
+| SECONDLY rule pulled to the instance cap (20,000) | 8.6 ms |
+| YEARLY rule with 86,400 times a day, to the cap | 9.2 ms |
+| no-match guard, DAILY `BYMONTH=2;BYMONTHDAY=30` (200 years of days) | 1.1 ms |
+| no-match guard, SECONDLY `BYMONTH=2;BYMONTHDAY=30` | 1.6 ms |
+| no-match guard, YEARLY `BYMONTH=2;BYMONTHDAY=30` | 0.1 ms |
+| COUNT=100,000 DAILY, window at its last year (walks from DTSTART) | 4.8 ms |
+| 1,000 RDATEs + 1,000 EXDATEs + 1,000 overrides on a daily series, 3 years | 2.4 ms |
+
+So one series costs at most a few milliseconds per query. The open end is many long COUNT series in
+one query: each is walked from DTSTART, so 4,000 series of COUNT=100,000 queried at their end would
+take about 19 s. That is far outside real calendars (listed as a known gap); M5 can cache COUNT
+boundaries if free/busy ever needs it.
+
 ## Finding for M4: Brain's `canonical()` refuses common calendar strings
 
 Brain's `canonical()` refuses any string that looks like a URL or path. These were checked against
