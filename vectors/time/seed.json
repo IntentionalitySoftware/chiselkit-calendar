@@ -1,0 +1,7 @@
+{
+  "seed": "chiselkit-calendar/m1/time/1",
+  "fromUtc": "1900-01-01T00:00:00Z",
+  "toUtc": "2101-01-01T00:00:00Z",
+  "instantsPerZone": 300,
+  "farFutureYears": [2150, 2400, 2500, 3000, 5000, 9999]
+}

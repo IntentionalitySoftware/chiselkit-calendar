@@ -18,6 +18,7 @@
     "vectors": "node scripts/vectors.ts",
     "oracle": "node scripts/oracle.ts",
     "measure": "node scripts/measure.ts",
+    "bench": "node scripts/bench.ts",
     "licences": "node scripts/licences.ts",
     "verify": "node scripts/verify.ts",
     "brain:pin": "node scripts/brain-pin.ts"

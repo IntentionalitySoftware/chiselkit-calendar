@@ -21,4 +21,5 @@ export {
   type Inverse,
 } from "./schema.ts";
 export { calendarKit, emptyState, parseEdits, parseState, type Applied, type ApplyOptions, type Inputs } from "./kit.ts";
+export * from "./time/index.ts";
 export { TZDB_VERSION, canonicalZoneName, linkNames, zoneData, zoneNames, type ZoneData, type ZoneType } from "./tz/table.ts";
