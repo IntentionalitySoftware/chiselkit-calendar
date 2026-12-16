@@ -1,0 +1,66 @@
+{
+  "method": "Repeat the VEVENTs of the synthetic corpus files for each shape (fresh UIDs, content unchanged, calendar properties and VTIMEZONEs once) until the next whole series would pass maxIcsBytes (1000000 UTF-8 bytes), then importIcs into an empty calendar. State bytes are canonical JSON (Brain canonical()).",
+  "limits": {
+    "maxIcsBytes": 1000000,
+    "maxEvents": 4000,
+    "maxStateBytes": 3145728
+  },
+  "shapes": {
+    "google": {
+      "sources": [
+        "google.ics"
+      ],
+      "icsBytes": 999715,
+      "series": 1040,
+      "overrides": 70,
+      "stateBytes": 989694,
+      "stateBytesPerSeries": 952,
+      "icsBytesPerSeries": 961,
+      "shareOfMaxStateBytes": 0.315,
+      "shareOfMaxEvents": 0.26
+    },
+    "outlook": {
+      "sources": [
+        "outlook-desktop.ics",
+        "outlook-web.ics"
+      ],
+      "icsBytes": 999964,
+      "series": 929,
+      "overrides": 75,
+      "stateBytes": 972363,
+      "stateBytesPerSeries": 1047,
+      "icsBytesPerSeries": 1076,
+      "shareOfMaxStateBytes": 0.309,
+      "shareOfMaxEvents": 0.232
+    },
+    "apple": {
+      "sources": [
+        "apple.ics"
+      ],
+      "icsBytes": 999966,
+      "series": 1546,
+      "overrides": 141,
+      "stateBytes": 938342,
+      "stateBytesPerSeries": 607,
+      "icsBytesPerSeries": 647,
+      "shareOfMaxStateBytes": 0.298,
+      "shareOfMaxEvents": 0.387
+    },
+    "mixed": {
+      "sources": [
+        "google.ics",
+        "outlook-desktop.ics",
+        "outlook-web.ics",
+        "apple.ics"
+      ],
+      "icsBytes": 999322,
+      "series": 1049,
+      "overrides": 82,
+      "stateBytes": 969996,
+      "stateBytesPerSeries": 925,
+      "icsBytesPerSeries": 953,
+      "shareOfMaxStateBytes": 0.308,
+      "shareOfMaxEvents": 0.262
+    }
+  }
+}

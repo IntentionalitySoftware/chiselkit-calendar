@@ -1,0 +1,6 @@
+{
+  "seed": "chiselkit-calendar/m3/ics/1",
+  "foldCases": 2000,
+  "statesForFixedPoint": 60,
+  "eventsPerState": 40
+}

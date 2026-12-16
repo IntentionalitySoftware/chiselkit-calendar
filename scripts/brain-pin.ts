@@ -3,12 +3,12 @@ import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { at, fail } from "./lib/common.ts";
 
-const SHA = "cba904eebae2fdc41a5ef108d3f50fda5c106e6b";
+const SHA = "34a48eb6b90f213652fee09a2d1a156a5964a22b";
 let pin: string;
 try {
   pin = realpathSync(at("node_modules", "@chiselkit", "brain"));
 } catch {
-  fail("node_modules/@chiselkit/brain is missing; clone Brain at the pinned SHA into ../.pins/chiselkit-brain-cba904e and npm install");
+  fail("node_modules/@chiselkit/brain is missing; clone Brain at the pinned SHA into ../.pins/chiselkit-brain-34a48eb and npm install");
 }
 const head = execFileSync("git", ["-C", pin, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 if (head !== SHA) fail(`${pin} is at ${head}, expected ${SHA}`);

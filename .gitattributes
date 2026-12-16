@@ -1,3 +1,5 @@
 src/tz/tzdb.generated.ts linguist-generated=true
 expected/** linguist-generated=true
 oracle/uv.lock linguist-generated=true
+vectors/ics/** -text
+expected/ics/** -text

@@ -10,6 +10,8 @@ const steps: [string, string, string[]][] = [
   node("scripts/tzdb.ts", "--check"),
   node("scripts/oracle.ts", "--check"),
   node("test/size/measure.ts", "--check"),
+  node("scripts/ics-measure.ts", "--check"),
+  node("scripts/ics-oracle.ts", "--check"),
   ["unit tests", process.execPath, ["--test", "test/**/*.test.ts"]],
 ];
 if (existsSync(at("node_modules", "@chiselkit", "brain", "package.json"))) steps.push(node("scripts/brain-pin.ts"));
