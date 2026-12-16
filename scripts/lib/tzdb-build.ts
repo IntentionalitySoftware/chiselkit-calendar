@@ -91,3 +91,23 @@ export function sourceNames(built: Built): { zones: string[]; links: Record<stri
 export function treeDigest(dir: string): string {
   return sha256(listFiles(dir).map((f) => `${f}\t${sha256(readFileSync(join(dir, f)))}\n`).join(""));
 }
+
+/** UTC bounds of the wide differential range: every offset change from 1900 through 2100. */
+export const WIDE_RANGE: [number, number] = [seconds("1900-01-01T00:00:00Z"), seconds("2101-01-01T00:00:00Z")];
+
+/**
+ * A second, independent zic build (-b fat -r 1900..2101) whose explicit transitions cover the whole
+ * realistic range, with no POSIX footer. Used to check the engine's footer evaluation and segment
+ * table against zic itself.
+ */
+export function buildWideTzif(built: Built): string {
+  const wide = join(built.dir, "zoneinfo-wide");
+  const stamp = join(built.dir, "wide.stamp");
+  const key = sha256(JSON.stringify({ pin, WIDE_RANGE }));
+  if (!existsSync(stamp) || readFileSync(stamp, "utf8") !== key) {
+    rmSync(wide, { recursive: true, force: true });
+    execFileSync(join(built.src, "zic"), ["-d", wide, "-b", "fat", "-r", `@${WIDE_RANGE[0]}/@${WIDE_RANGE[1]}`, ...pin.sources], { cwd: built.src });
+    writeFileSync(stamp, key);
+  }
+  return wide;
+}

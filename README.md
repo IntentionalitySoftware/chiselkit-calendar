@@ -2,16 +2,16 @@
 
 `@chiselkit/calendar` is a headless, deterministic calendar and scheduling engine that follows the ChiselKit standard: RFC 5545 recurrence, IANA time zones from a pinned tzdb release, free/busy, slot finding, semantic edits with exact changes, and `.ics` import/export.
 
-**Status: P0 (contract and oracle lock).** The types, schemas, limits, tzdb pipeline and differential oracle are fixed. The engine itself arrives in M1–M5.
+**Status: M1 (time core).** The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. Recurrence, `.ics`, edits and slot finding arrive in M2–M5.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/` | The kit: Zod schemas and types ([docs/contract.md](docs/contract.md)), errors, limits, engine identity, and the compiled tzdb table (`src/tz/`). Runtime dependency: `zod` only. |
+| `src/` | The kit: Zod schemas and types ([docs/contract.md](docs/contract.md)), errors, limits, engine identity, the compiled tzdb table (`src/tz/`) and the time core (`src/time/`). Runtime dependency: `zod` only. |
 | `tzdb/` | `pin.json` (release, URLs, SHA-256) and `manifest.json`, which records the build outputs. |
 | `oracle/` | uv-locked Python oracle: python-dateutil, icalendar and recurring-ical-events (LGPL, external test oracle only). |
-| `vectors/` | RFC 5545 §3.8.5.3 examples transcribed as data, plus the seed for zone-transition vectors. |
+| `vectors/` | RFC 5545 §3.8.5.3 examples transcribed as data, the seed for zone-transition vectors, and the seed for the time-core property tests (`vectors/time/seed.json`). |
 | `expected/` | Locked oracle outputs. |
 | `docs/` | [Deviation register](docs/deviations.md), [limits](docs/limits.md), [contract](docs/contract.md). |
 | `vendor/brain-types/` | Byte-exact copy of Brain's type surface at cba904e, used to type-check the kit in CI. |
@@ -33,9 +33,11 @@ npm run verify
 - regeneration of the seeded vectors and a re-run of the oracle, compared with `expected/`;
 - the D1 adapter worked cases;
 - the size measurement;
-- the unit tests.
+- the unit tests, including the time-core gate: all 83,352 oracle resolution points in each disambiguation mode, and every offset change from 1900 to 2100 in every zone checked against a second, independent `zic -b fat` build.
 
 Locally it also checks the vendored Brain types against the `file:` pin at `../.pins/chiselkit-brain-cba904e`.
+
+`npm run bench` measures resolver throughput (not part of verify).
 
 To regenerate after an intentional change, run `npm run tzdb`, `npm run oracle` or `node test/size/measure.ts`, then review the diff.
 

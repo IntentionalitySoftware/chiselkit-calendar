@@ -67,6 +67,40 @@ But 17:00Z is 13:00 EDT, so the rule yields only 09:00 and 12:00. `vectors/rfc55
 the published rule, with the erratum's expectation, and adds the corrected
 `UNTIL=19970902T210000Z` as a separate vector.
 
+## M1 — time-core choices where RFC 5545 is silent
+
+The time core has **zero diffs** against the oracle on all 83,352 resolution points, in both the
+`compatible` and `skip` modes (and `reject` maps each gap and overlap to its typed error). These
+entries record choices the RFC leaves open; none changes an oracle output.
+
+### T1 — An all-day day whose midnight does not exist starts when the gap ends
+
+**CHIS-171.** Where midnight is skipped (America/Santiago, Asia/Beirut, America/Havana, Brazil until
+2019), the DATE's busy interval starts at the transition instant, the first instant whose local date is
+that day, not at midnight shifted by the pre-gap offset. A day that a zone skipped entirely
+(Pacific/Apia 2011-12-30) is an empty interval. This matches Temporal's `startOfDay`. Where midnight repeats (Havana's November change), the day starts
+at the first midnight.
+
+### T2 — Zoned arithmetic resolves the wall time, then adds exact time
+
+**CHIS-171.** `value + P1DT1H` moves the wall clock one day, resolves it with §3.3.5 (pre-gap offset,
+first occurrence), then adds one hour of elapsed time. A zoned result is returned as a wall time, so a
+result that lands in the second occurrence of a repeated hour reads back as the first occurrence;
+this is the same limit as an iCalendar `DTSTART;TZID=…`. Busy bounds never round-trip through the wall
+time (`eventBounds` uses `instantAfter`), so they stay exact.
+
+### T3 — Floating values follow the evaluation zone in arithmetic
+
+**CHIS-171.** With an evaluation zone, a floating value is placed in it, so `PT24H` across a DST change
+is 24 elapsed hours there and the result's wall time moves by 23 or 25 hours. Without a zone it is plain
+wall-clock arithmetic, as Python's naive datetimes do.
+
+### T4 — Lenient DURATION parsing
+
+**CHIS-171.** `parseDuration` accepts two forms outside the RFC grammar that exporters write: weeks
+combined with other parts (`P1W2D`) and a skipped time unit (`PT1H30S`). Output is always canonical
+RFC text (`P9D`, `PT1H0M30S`, `P2W`, `PT0S`). Fractions, `P1M`/`Y` and lower case are rejected.
+
 ## Known gaps (realism rule: listed, not gated)
 
 - HOURLY/MINUTELY/SECONDLY rules across a fall-back overlap iterate wall-clock time, as both oracles
@@ -74,9 +108,13 @@ the published rule, with the erratum's expectation, and adds the corrected
   changes are rare in real calendars.
 - Leap seconds (`BYSECOND=60`, `…T235960`) are not modelled. tzdb 2026f declares no further leap seconds.
 - Non-Gregorian `RSCALE` (RFC 7529) is not supported.
-- Zone-transition vectors cover offset changes from 1970-01-01 to 2050-12-31 UTC. Earlier history and
-  later rules come from the same compiled data, through each zone's POSIX footer. M1 extends the
-  differential check beyond the window, using random seeds and outside blocking CI.
+- Oracle resolution vectors cover offset changes from 1970-01-01 to 2050-12-31 UTC. M1 extends the
+  check, in blocking CI, to every offset change from 1900-01-01 to 2100-12-31 in every zone, compared
+  with a second zic build (`-b fat -r @1900/@2101`, no footer). Years outside 1900–2100 are computed
+  from the same data (before 1900: the TZif history; after 2100: the POSIX footer, periodic over 400
+  years) and spot-checked against the footer, but not gated.
+- Times are whole seconds. Sub-second precision is not modelled.
+- Years 0000–9999 parse; only 1900–2100 is gated (realism rule).
 - If a zone has two offset changes less than a gap's width apart, the four sample points per
   transition can overlap the next transition. The generator checks that every point's class matches
   zic's transition data, and none currently collide.
