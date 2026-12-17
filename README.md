@@ -2,7 +2,7 @@
 
 `@chiselkit/calendar` is a headless, deterministic calendar and scheduling engine that follows the ChiselKit standard: RFC 5545 recurrence, IANA time zones from a pinned tzdb release, free/busy, slot finding, semantic edits with exact changes, and `.ics` import/export.
 
-**Status: M3 (.ics import/export) and M2 (recurrence).** The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. M2 adds the recurrence engine in `src/recur/`: full RRULE, RDATE/EXDATE, RECURRENCE-ID overrides including THISANDFUTURE, a lazy `expand` with provenance, and `splitSeries`. M3 adds `src/ics/`: an RFC 5545/7953 parser, `importIcs` into the state (Windows and custom VTIMEZONEs mapped to IANA zones by matching their rules against tzdb), and a deterministic, paged `exportIcs` that generates VTIMEZONEs from tzdb ([contract](docs/contract.md#icalendar-importexport-srcics-m3)). Edits and slot finding arrive in M4 and M5.
+**Status: M4 (semantic edits and the Brain binding).** M4 implements every edit with exact changes, affected windows and inverse edits, plus `describe`, `trace`, `verifyIntegrity`, the pure reads (`expand`, `freeBusy`, paged `exportIcs`) and the optional Brain binding `@chiselkit/calendar/brain` ([contract](docs/contract.md#semantic-edits-and-the-brain-binding-m4)). The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. M2 adds the recurrence engine in `src/recur/`: full RRULE, RDATE/EXDATE, RECURRENCE-ID overrides including THISANDFUTURE, a lazy `expand` with provenance, and `splitSeries`. M3 adds `src/ics/`: an RFC 5545/7953 parser, `importIcs` into the state (Windows and custom VTIMEZONEs mapped to IANA zones by matching their rules against tzdb), and a deterministic, paged `exportIcs` that generates VTIMEZONEs from tzdb ([contract](docs/contract.md#icalendar-importexport-srcics-m3)). Slot finding arrives in M5.
 
 ## Layout
 
@@ -14,7 +14,8 @@
 | `vectors/` | RFC 5545 §3.8.5.3 examples transcribed as data, the seed for zone-transition vectors, the seed for the time-core property tests (`vectors/time/seed.json`), the seed for the generated recurrence corpus (`vectors/recur/seed.json`, generator in `scripts/lib/recur-corpus.ts`), the synthetic `.ics` corpus shaped like Google, Outlook and Apple exports (`vectors/ics/`, byte-exact) and the seed for the `.ics` property tests (`vectors/ics-seed.json`). |
 | `expected/` | Locked oracle outputs, the kit's export of each corpus file (`expected/ics/`) and the icalendar round-trip verdicts (`ics-oracle.jsonl`). |
 | `docs/` | [Deviation register](docs/deviations.md), [limits](docs/limits.md), [contract](docs/contract.md). |
-| `vendor/brain-types/` | Byte-exact copy of Brain's type surface at 34a48eb, used to type-check the kit in CI. |
+| `vendor/brain-types/` | Byte-exact copy of Brain's type surface at 34a48eb, plus `brain.d.ts`, a shim declaring `jsonBackend` and `canonical`, so CI can type-check the kit and `src/brain.ts` without the private Brain repo. |
+| `scripts/brain/`, `proof/brain/` | The Brain proofs and measurements, and their committed results with the tested Brain SHA. |
 
 ## Verify
 
@@ -37,6 +38,24 @@ npm run verify
 - the unit tests, including the time-core gate (all 83,352 oracle resolution points in each disambiguation mode, and every offset change from 1900 to 2100 in every zone checked against a second, independent `zic -b fat` build), the recurrence gate (zero unexplained diffs on the 43 RFC vectors, the 2,066 zone-transition expansions, 5,200 generated rules and 800 generated sets, plus the window-union, COUNT-prefix, EXDATE, override and split properties) and the `.ics` gates (export → import → export byte-exact on the corpus and on seeded random states, folding/escaping properties, generated VTIMEZONEs for all 344 zones).
 
 Locally it also checks the vendored Brain types against the `file:` pin at `../.pins/chiselkit-brain-34a48eb`.
+
+### Brain proofs
+
+```sh
+npm run verify:brain   # needs a chiselkit-brain checkout at 34a48eb6b90f213652fee09a2d1a156a5964a22b
+```
+
+The checkout is found through `CHISELKIT_BRAIN_DIR`, else `../.pins/chiselkit-brain-34a48eb`. The script
+checks its commit, links it as `node_modules/@chiselkit/brain`, type-checks `src/brain.ts` and the proofs
+against the real package, and runs `scripts/brain/proofs.ts --check`. That script uses Brain's own
+`assertEditParity` on a realistic 21-step edit script (thisAndFollowing splits, an import with Zoom and
+Meet URLs and a path-shaped UID, refusals, an atomic batch, a diffLimit import, an undo), comparing the
+standalone kit, Node SQLite and private workerd. It then runs a durability scenario on both hosts:
+restart/replay, snapshot fallback, retry receipts and `RequestMismatch`, `baseTx` `Conflict`,
+`changesSince` and `ChangesUnavailable`, `revertTo` (read equals read at the tx), a fork what-if and
+`destroy`. Results must equal the committed `proof/brain/parity.json` and `durability.json`
+(`npm run prove:brain` rewrites them). `npm run measure:brain` writes `proof/brain/measure.json`
+(see [limits](docs/limits.md#edits-under-brain-m4-measurement-chis-174)).
 
 `npm run bench` measures resolver throughput, `npm run bench:recur` recurrence throughput and worst cases, and `npm run bench:ics` parse/import/export throughput (none is part of verify).
 

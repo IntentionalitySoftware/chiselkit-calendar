@@ -1,0 +1,207 @@
+{
+  "atLimit": {
+    "applyMedianMsByBackend": {
+      "binding": 41.9,
+      "plainJsonBackend": 54.5
+    },
+    "bundleBytes": 1135224,
+    "heapFloorMiB": {
+      "binding": 26,
+      "plainJsonBackend": 28
+    },
+    "kitApplyMs": {
+      "max": 14.7,
+      "median": 13.5,
+      "n": 20,
+      "p95": 14.7
+    },
+    "node": {
+      "applyMs": {
+        "max": 82.2,
+        "median": 59.8,
+        "n": 60,
+        "p95": 67.4
+      },
+      "coldOpen": {
+        "firstApplyMs": 107,
+        "firstReadMs": 88.2,
+        "note": "after a restart; snapshot at tx 64 or the created state, plus the journal tail"
+      },
+      "createMs": 64.7,
+      "events": 3491,
+      "fullReplay": {
+        "ms": 657.5,
+        "tx": 64
+      },
+      "headRpcMs": {
+        "max": 0.1,
+        "median": 0.1,
+        "n": 10,
+        "p95": 0.1
+      },
+      "readMs": {
+        "max": 28.4,
+        "median": 27.8,
+        "n": 5,
+        "p95": 28.4
+      },
+      "stateBytes": 3070272,
+      "verifyIntegrityMs": {
+        "max": 34.5,
+        "median": 33.5,
+        "n": 5,
+        "p95": 34.5
+      }
+    },
+    "workerd": {
+      "applyMs": {
+        "max": 68.1,
+        "median": 41.7,
+        "n": 60,
+        "p95": 45.9
+      },
+      "coldOpen": {
+        "firstApplyMs": 97.4,
+        "firstReadMs": 96.2,
+        "note": "after a restart; snapshot at tx 64 or the created state, plus the journal tail"
+      },
+      "createMs": 90,
+      "events": 3491,
+      "fullReplay": {
+        "ms": 518.6,
+        "tx": 64
+      },
+      "headRpcMs": {
+        "max": 3.8,
+        "median": 0.4,
+        "n": 10,
+        "p95": 3.8
+      },
+      "readMs": {
+        "max": 48.3,
+        "median": 46,
+        "n": 5,
+        "p95": 48.3
+      },
+      "rssMiB": {
+        "idleAfterRestart": 53,
+        "idleAfterStart": 53.1,
+        "peak": 472.8
+      },
+      "stateBytes": 3070272,
+      "verifyIntegrityMs": {
+        "max": 34.1,
+        "median": 26.4,
+        "n": 5,
+        "p95": 34.1
+      }
+    }
+  },
+  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "engine": "chiselkit-calendar/0.0.0 state/1 tzdb/2026f",
+  "limits": {
+    "brainStateCap": 4194304,
+    "maxEvents": 4000,
+    "maxStateBytes": 3145728
+  },
+  "machine": "Apple M4 x10, Node 24.24.0, workerd workerd 2026-12-09",
+  "method": "63 applies per size (moveInstance / series retitle / createEvent / instance patch, round-robin; first 3 dropped), timed from the calling Node process over HTTP to the workerd caller worker (headRpcMs is the round-trip floor). RSS is the whole workerd process (runtime included, garbage not yet collected) sampled every 25 ms. heapFloorMiB is the smallest V8 old-space cap (workerd v8Flags) under which create + 70 applies + restart + read succeed, i.e. the heap the edit path really needs, against Cloudflare's 128 MB isolate limit. applyMedianMsByBackend compares the binding's hooks with jsonBackend(calendarKit) used unchanged.",
+  "typical": {
+    "applyMedianMsByBackend": {
+      "binding": 6.5,
+      "plainJsonBackend": 8
+    },
+    "bundleBytes": 1135224,
+    "heapFloorMiB": {
+      "binding": 16,
+      "plainJsonBackend": 16
+    },
+    "kitApplyMs": {
+      "max": 2.4,
+      "median": 2.1,
+      "n": 20,
+      "p95": 2.4
+    },
+    "node": {
+      "applyMs": {
+        "max": 12.1,
+        "median": 9.3,
+        "n": 60,
+        "p95": 10
+      },
+      "coldOpen": {
+        "firstApplyMs": 16.9,
+        "firstReadMs": 11.9,
+        "note": "after a restart; snapshot at tx 64 or the created state, plus the journal tail"
+      },
+      "createMs": 12.3,
+      "events": 500,
+      "fullReplay": {
+        "ms": 106.3,
+        "tx": 64
+      },
+      "headRpcMs": {
+        "max": 0.1,
+        "median": 0.1,
+        "n": 10,
+        "p95": 0.1
+      },
+      "readMs": {
+        "max": 4.1,
+        "median": 4.1,
+        "n": 5,
+        "p95": 4.1
+      },
+      "stateBytes": 464109,
+      "verifyIntegrityMs": {
+        "max": 6.7,
+        "median": 5.3,
+        "n": 5,
+        "p95": 6.7
+      }
+    },
+    "workerd": {
+      "applyMs": {
+        "max": 8.3,
+        "median": 6.4,
+        "n": 60,
+        "p95": 7.3
+      },
+      "coldOpen": {
+        "firstApplyMs": 23.1,
+        "firstReadMs": 20.7,
+        "note": "after a restart; snapshot at tx 64 or the created state, plus the journal tail"
+      },
+      "createMs": 30.3,
+      "events": 500,
+      "fullReplay": {
+        "ms": 90.1,
+        "tx": 64
+      },
+      "headRpcMs": {
+        "max": 1.4,
+        "median": 0.7,
+        "n": 10,
+        "p95": 1.4
+      },
+      "readMs": {
+        "max": 7.8,
+        "median": 6.8,
+        "n": 5,
+        "p95": 7.8
+      },
+      "rssMiB": {
+        "idleAfterRestart": 53.1,
+        "idleAfterStart": 53.2,
+        "peak": 181.6
+      },
+      "stateBytes": 464109,
+      "verifyIntegrityMs": {
+        "max": 7.6,
+        "median": 5.2,
+        "n": 5,
+        "p95": 7.6
+      }
+    }
+  }
+}

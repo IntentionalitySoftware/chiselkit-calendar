@@ -30,11 +30,13 @@ test("checkpoint and restore are detached copies", () => {
   assert.deepEqual(checkpoint.cals, {});
 });
 
-test("P0 apply refuses valid edits as Unsupported and invalid edits as InvalidEdit", () => {
+test("apply validates edits: a valid edit applies, an invalid one is InvalidEdit and changes nothing", () => {
   const state = emptyState("UTC");
   const valid = calendarKit.apply(state, [{ op: "setCalendarZone", zone: "Europe/Paris" }], inputs);
-  assert.equal(valid.ok, false);
-  assert.equal(!valid.ok && valid.code, "Unsupported");
+  assert.ok(valid.ok);
+  assert.equal(valid.ok && valid.value.state.zone, "Europe/Paris");
+  assert.deepEqual(valid.ok && valid.value.changes, [{ kind: "zone", from: "UTC", to: "Europe/Paris" }]);
+  assert.deepEqual(valid.ok && valid.value.previous, [{ op: "restore", zone: "UTC" }]);
   const invalid = calendarKit.apply(state, [{ op: "setCalendarZone" } as unknown as Edit], inputs);
   assert.equal(!invalid.ok && invalid.code, "InvalidEdit");
   assert.deepEqual(state, emptyState("UTC"));

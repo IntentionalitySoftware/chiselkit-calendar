@@ -1,15 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { at, fail } from "./lib/common.ts";
 
-const SHA = "34a48eb6b90f213652fee09a2d1a156a5964a22b";
-let pin: string;
-try {
-  pin = realpathSync(at("node_modules", "@chiselkit", "brain"));
-} catch {
-  fail("node_modules/@chiselkit/brain is missing; clone Brain at the pinned SHA into ../.pins/chiselkit-brain-34a48eb and npm install");
-}
+import { BRAIN_SHA as SHA, linkBrain } from "./brain/pin.ts";
+
+// Uses CHISELKIT_BRAIN_DIR or ../.pins/chiselkit-brain-34a48eb (scripts/brain/pin.ts), linked as node_modules/@chiselkit/brain.
+const pin = linkBrain();
 const head = execFileSync("git", ["-C", pin, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 if (head !== SHA) fail(`${pin} is at ${head}, expected ${SHA}`);
 const dirty = execFileSync("git", ["-C", pin, "status", "--porcelain"], { encoding: "utf8" }).trim();
@@ -25,4 +22,9 @@ for (const [key, value] of Object.entries(LIMITS as Record<string, number>)) {
   const match = common.match(new RegExp(`${key}: ([\\d_]+),`));
   if (!match || Number((match[1] as string).replaceAll("_", "")) !== value) fail(`test/brain-limits.ts ${key}=${value} does not match ${pin}/src/common.ts`);
 }
+// The CI type-checking shim declares jsonBackend and canonical; they must still have these signatures at the pin.
+const runtime = readFileSync(join(pin, "src", "runtime.ts"), "utf8");
+if (!runtime.includes("export function jsonBackend<S, E extends Json, C extends Json[], P extends Json, I extends Json[] | null>(\n  kit: Kit<S, E, C, P, I>,\n): BackendAdapter {"))
+  fail(`vendor/brain-types/brain.d.ts: jsonBackend's signature changed in ${pin}/src/runtime.ts`);
+if (!common.includes("export function canonical(value: unknown): string {")) fail(`vendor/brain-types/brain.d.ts: canonical's signature changed in ${pin}/src/common.ts`);
 console.log(`vendor/brain-types matches ${pin} at ${SHA}`);

@@ -222,10 +222,36 @@ export const Edit = z.discriminatedUnion("op", [
     .strict(),
 ]);
 
-/** Affected UTC window: instances outside it did not change. to=null means unbounded. */
+/** Affected UTC window: instances outside it did not change. to=null means unbounded; a null window (on a change) means re-expand everything. */
 export const Window = z.object({ from: CalTime, to: CalTime.nullable() }).strict();
 
+const count = z.number().int().min(0);
+const importSummaryFields = {
+  cal: Id,
+  events: count,
+  overrides: count,
+  availability: z.array(z.string()),
+  zones: z.array(
+    z
+      .object({
+        tzid: z.string(),
+        zone: z.string().nullable(),
+        method: z.enum(["name", "prefix", "rules", "utc-fallback"]),
+        years: opt(z.tuple([z.number().int(), z.number().int()])),
+        exact: opt(z.boolean()),
+      })
+      .strict(),
+  ),
+  dropped: z.array(z.object({ uid: opt(z.string()), what: z.string(), reason: z.enum(["rawLineTooLong", "tooManyRawLines"]), length: opt(count) }).strict()),
+  truncated: z.array(z.object({ uid: z.string(), prop: z.string(), length: count }).strict()),
+  orphans: z.array(z.string()),
+  generatedUids: z.array(z.string()),
+};
+/** What an importIcs edit reported (M3 ImportReport without the UID lists, which the event changes already carry). */
+export const ImportSummary = z.object(importSummaryFields).strict();
+
 export const Change = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("import"), ...importSummaryFields }).strict(),
   z
     .object({
       kind: z.literal("event"),
@@ -261,5 +287,6 @@ export type State = z.infer<typeof State>;
 export type EventPatch = z.infer<typeof EventPatch>;
 export type Edit = z.infer<typeof Edit>;
 export type Change = z.infer<typeof Change>;
+export type ImportSummary = z.infer<typeof ImportSummary>;
 /** Inverse edits returned as `previous`; replaying them restores the prior state exactly. */
 export type Inverse = Edit[];

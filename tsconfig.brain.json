@@ -1,0 +1,13 @@
+// Type-checks src/brain.ts and the Brain proofs (scripts/brain) against the real pinned Brain package
+// (npm run verify:brain). Brain's own sources compile with plain strict mode, so the two extra flags of
+// tsconfig.json are off here; tsconfig.json and tsconfig.src.json still check every kit file with them.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {},
+    "exactOptionalPropertyTypes": false,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src", "test", "scripts"],
+  "exclude": []
+}

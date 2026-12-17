@@ -1,10 +1,14 @@
+import { applyEdits } from "./edits.ts";
 import { ENGINE, STATE_VERSION } from "./engine.ts";
+import { describe, trace, verifyIntegrity } from "./inspect.ts";
 import { failure, type Outcome } from "./errors.ts";
 import { Edit as EditSchema, State as StateSchema, type Change, type Edit, type State } from "./schema.ts";
 
 /** Host-supplied inputs (structurally identical to Brain's Inputs). */
 export type Inputs = { clockMs: number; seed: string; timeZone: string };
 export type ApplyOptions = { diffLimit?: number };
+/** JSON value (structurally Brain's Json). */
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type Applied = {
   state: State;
   changes: Change[];
@@ -44,8 +48,9 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /**
  * The calendar kit. Structurally implements Brain's Kit<State, Edit, Change[], State, Edit[] | null>
- * without importing Brain. P0 fixes the contract only: apply validates edits and refuses with
- * Unsupported; behaviour arrives in M1-M5.
+ * without importing Brain. apply is all-or-nothing: a refusal returns a typed failure and the input
+ * state is never modified. describe, trace and verifyIntegrity are the optional Kit hooks that Brain's
+ * jsonBackend forwards.
  */
 export const calendarKit = {
   version: ENGINE.version,
@@ -55,11 +60,21 @@ export const calendarKit = {
   restore(checkpoint: State): State {
     return clone(checkpoint);
   },
-  apply(state: State, edits: Edit[], _inputs: Inputs, _options?: ApplyOptions): Outcome<Applied> {
-    void state;
+  apply(state: State, edits: Edit[], inputs: Inputs, options?: ApplyOptions): Outcome<Applied> {
     const parsed = parseEdits(edits);
     if (!parsed.ok) return parsed;
-    const first = parsed.value[0];
-    return failure("Unsupported", "Calendar edits are not implemented yet", first ? { op: first.op } : {});
+    const r = applyEdits(state, parsed.value, inputs, options?.diffLimit);
+    if (!r.ok) return r;
+    const { state: next, changes, previous, counts, truncated } = r.value;
+    return { ok: true, value: { state: next, changes, previous, counts, ...(truncated ? { truncated } : {}) } };
+  },
+  describe(state: State, budget: number): Outcome<Json> {
+    return describe(state, budget);
+  },
+  trace(state: State, query: Json): Outcome<Json> {
+    return trace(state, query);
+  },
+  verifyIntegrity(state: State): Json {
+    return verifyIntegrity(state);
   },
 };

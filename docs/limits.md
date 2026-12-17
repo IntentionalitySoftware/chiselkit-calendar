@@ -128,3 +128,47 @@ resulting state with Brain's own `canonical()`.
 that holds newly allowed content answers `head()` but refuses `read` (even at tx 0), because its cold
 replay re-hashes through the old guard. The Calendar binding must therefore never run on a Brain build
 older than 34a48eb.
+
+## Edits under Brain (M4 measurement, CHIS-174)
+
+`npm run measure:brain` (`scripts/brain/measure.ts`) writes [`proof/brain/measure.json`](../proof/brain/measure.json).
+It runs the calendar binding in private workerd (`BrainObject` + `calendarBackend`, workerd 2026-12-09)
+and in Node SQLite on the Mac mini (Apple M4, Node 24.24). Two sizes, both built from the synthetic
+mixed export corpus:
+
+- **typical:** 500 series, 464 KB of state (a busy personal calendar);
+- **at the limit:** 3,491 series, 3,070,272 bytes, 97.6% of `maxStateBytes` (three full 1 MB imports plus
+  padding).
+
+The workload is 63 applies (moveInstance, series retitle, createEvent, instance patch, round-robin), timed
+from the calling process over HTTP (a `head` round trip is 0.4–0.7 ms).
+
+| workerd | typical | at the limit |
+|---|---:|---:|
+| apply, median / p95 | 6.4 / 7.3 ms | 41.7 / 45.9 ms |
+| the kit's own work per edit (in-process) | 2.1 ms | 13.5 ms |
+| read (whole state) | 6.8 ms | 46 ms |
+| verifyIntegrity | 5.2 ms | 26.4 ms |
+| create | 30 ms | 90 ms |
+| cold open: first read after a restart (snapshot) | 21 ms | 96 ms |
+| full journal replay of 64 tx (snapshot removed) | 90 ms | 519 ms |
+| **heap floor:** smallest V8 old space that runs create + 70 applies + restart + read | 16 MiB | 26 MiB |
+| workerd process RSS, idle / peak | 53 / 182 MiB | 53 / 473 MiB |
+
+Node SQLite is in the same range (apply 9.3 ms and 59.8 ms; full replay 106 ms and 658 ms).
+
+- **Memory.** The heap floor comes from running workerd with `v8Flags = ["--max-old-space-size=N"]`:
+  the whole near-limit edit path, replay included, completes with a 26 MiB old space (24 MiB fails).
+  That is a fifth of Cloudflare's 128 MB isolate limit. The RSS peak is the whole process with
+  uncollected garbage, because nothing forces V8 to collect; it is not the working set.
+- **Cold open.** Brain snapshots every 64 tx, so a cold open restores the snapshot and replays at most
+  63 journalled edits: about 8 ms each at the limit, so at most about 0.6 s, and 0.1 s typically.
+- **Binding hooks.** `calendarBackend` runs the kit directly on the private copy Brain passes
+  (`src/brain.ts`) instead of through jsonBackend's extra restore/checkpoint copies. At the limit a
+  median apply takes 41.9 ms rather than 54.5 ms, and the heap floor is 26 MiB rather than 28 MiB.
+  The parity proof checks that the results are identical to the standalone kit.
+
+**No limit changes.** At `maxStateBytes` an edit costs about 42 ms and 26 MiB of heap, inside both the
+isolate and Brain's 4 MiB `ResultTooLarge` (the kit refuses `CalendarTooLarge` first, at 3 MiB).
+`maxEvents = 4,000` stays: the near-limit state holds 3,491 series. The numbers would allow a larger
+state, but Brain's 4 MiB whole-state cap is fixed, and the 1 MiB margin under it is kept.

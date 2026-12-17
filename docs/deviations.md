@@ -307,6 +307,71 @@ export → import → export is byte-exact.
 - A DATE-TIME with both a TZID and a trailing `Z` is read as UTC (the `Z` wins). icalendar reads it as
   wall time in the TZID zone. None of the corpus files contain it.
 
+## M4 — semantic edits and the Brain binding (CHIS-174)
+
+RFC 5545 has no edit model; these entries record how the kit's edits map onto iCalendar data where
+clients differ. None changes an oracle output.
+
+### K1 — A series edit propagates into overrides that still had the master's value
+
+**CHIS-174.** `updateEvent{scope: "series"}` changes the master. An override is a complete instance
+(I7), so a field it stores is not inherited. For each patched field other than DTSTART/DTEND/DURATION,
+an override whose value equals the master's *old* value takes the new one; an override that was
+already different keeps its own. So retitling a series reaches an occurrence that was only moved, while
+an occurrence someone retitled keeps its title. Clients differ here; this choice loses no edit.
+
+### K2 — Moving a recurring series moves its exceptions
+
+**CHIS-174.** When a series edit changes DTSTART, every RECURRENCE-ID key, EXDATE and RDATE moves by
+the same wall-clock shift (in the DTSTART frame, rewritten in the new DTSTART form), so exceptions stay
+on the instances they belonged to. An override that was not moved (its DTSTART equals its
+RECURRENCE-ID) moves with the series, keeping its length; an override that had been moved keeps its
+own time. Changing a series between all-day and timed drops its overrides, EXDATEs and RDATEs, since
+they cannot be mapped.
+
+### K3 — setRecurrence drops exceptions that no longer name an instance
+
+**CHIS-174.** After a rule change, an override whose RECURRENCE-ID the new rule, RDATEs or DTSTART no
+longer generate is removed, as are EXDATEs that no longer match a candidate (unless the edit supplies
+`exdate` itself, which is kept as given; a DATE EXDATE on a timed series is always kept). Making the
+event non-recurring drops all of them. The inverse edit restores everything.
+
+### K4 — Instance and split semantics
+
+**CHIS-174.**
+- `updateEvent{scope: "instance"}` and `moveInstance` write a complete override built from the
+  instance as it currently expands (master fields, or the fields of the THISANDFUTURE override that
+  reshaped it), then apply the patch. `moveInstance` without `end` keeps the instance's length as
+  DURATION; moving between all-day and timed needs `end` (`InvalidTime`, `reason: "endRequired"`).
+- On a non-recurring event, an instance edit whose RECURRENCE-ID is the event's start edits the
+  event itself; `cancelInstance` on it is refused (`InvalidEdit`, `reason: "notRecurring"`; use
+  `deleteEvent`, or `updateEvent` with `status: "CANCELLED"`).
+- `cancelInstance` adds an EXDATE (deleting one occurrence, as exported calendars record it) and
+  removes a plain override at that instance; a THISANDFUTURE override stays, since it still shapes the
+  later instances.
+- `thisAndFollowing` uses M2's `splitSeries`. The tail's UID is `<uid>_R<recurrence id>`, or
+  `<uid>_R<recurrence id>-<n>` when that UID is taken. A split at the first instance is a series edit.
+  The patch applies to the tail as a series edit (K1, K2).
+
+### K5 — The affected window is a superset hint
+
+**CHIS-174.** An event change's `window` is a UTC range that contains every instance that changed;
+instances outside it did not change (a blocking property test checks this on 400 seeded edits). It is
+deliberately loose: it adds the series' maximum instance length plus two hours (and a day for
+floating/all-day series) so DST and zone offsets never escape it. `to: null` means the series runs
+without end. `null` means the series could not be evaluated, and a UI should re-expand everything.
+A `zone` change moves every floating and all-day instance and carries no per-event windows: re-expand
+floating and all-day series on a zone change.
+
+### K6 — verifyIntegrity's double-booking horizon is anchored on the data
+
+**CHIS-174.** verifyIntegrity gets no clock. The resource double-booking report covers
+[A − 366 days, A + 367 days) in UTC days, where A is the latest start of any resource-booking series,
+override or RDATE. Newly created bookings are usually the latest, so the horizon follows current use
+and is identical on every host and replay. A CANCELLED instance books nothing; a TRANSPARENT one still
+books its room (free/busy ignores it). An override books only the resources it lists (I7). Double
+bookings are reported in `resourceConflicts` and do not make the state invalid.
+
 ## Known gaps (realism rule: listed, not gated)
 
 - Rejected with `InvalidRecurrence` rather than expanded: BYWEEKNO outside YEARLY, BYSECOND=60, a
@@ -317,7 +382,7 @@ export → import → export is byte-exact.
 - A DTSTART inside a gap combined with a sub-hourly rule can produce two instances at the same instant
   (DTSTART's §3.3.5 instant and the first rule instance after the gap); both count toward COUNT.
 - An RDATE or EXDATE whose value type differs from DTSTART (other than the DATE EXDATE above) is
-  matched by instant; M4's verifyIntegrity is expected to flag it.
+  matched by instant; verifyIntegrity flags it (`exdateTypeMismatch`, `rdateTypeMismatch`).
 - A THISANDFUTURE override in a different zone from the series shifts later instances by exact time.
 - COUNT rules are walked from DTSTART on every query (no cache): about 5 ms per 100,000 instances. A
   query over thousands of long COUNT series far from their DTSTART is slow (see docs/limits.md).
@@ -343,3 +408,7 @@ export → import → export is byte-exact.
   BYMONTH/BYDAY/BYMONTHDAY, are not evaluated. EXRULE (deprecated) and RSCALE are refused.
   Unknown-property TZIDs that map to no zone are kept as written, so the export has no VTIMEZONE for
   them. A series over the per-event guards (500 attendees, 1,000 RDATE/EXDATE or overrides) is refused.
+- **Edits (M4):** a series DTSTART change that moves instances onto other weekdays (a Tuesday start on
+  a `BYDAY=MO` rule) re-keys exceptions by the same shift, so some may no longer name an instance;
+  verifyIntegrity reports them as `overrideWithoutMaster`. Edits never bump SEQUENCE (no iTIP). The
+  free/busy read treats TENTATIVE as busy and has no FBTYPE detail (M5 refines free/busy).
