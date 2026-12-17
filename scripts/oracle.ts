@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { at, fail, readJson, stableLine } from "./lib/common.ts";
+import { ruleVectors, setVectors, type RecurSeed } from "./lib/recur-corpus.ts";
 import { buildTzdb } from "./lib/tzdb-build.ts";
 
 type RfcFile = { vectors: { id: string; zone: string; dtstart: string; rrule: string; exdate?: string[]; listed: string; expect: string[] }[] };
@@ -32,6 +33,12 @@ writeFileSync(
     .join("\n") + "\n",
 );
 
+const recurSeed = readJson<RecurSeed>(at("vectors", "recur", "seed.json"));
+const rules = ruleVectors(recurSeed);
+const sets = setVectors(recurSeed);
+writeFileSync(join(cache, "recur-rules.jsonl"), rules.map(stableLine).join("\n") + "\n");
+writeFileSync(join(cache, "recur-sets.jsonl"), sets.map(stableLine).join("\n") + "\n");
+
 function runOracle(name: string): string[] {
   const input = join(cache, `${name}.jsonl`);
   const output = join(cache, `${name}.out.jsonl`);
@@ -53,6 +60,8 @@ execFileSync(
 const outputs: Record<string, string> = {};
 outputs["rfc5545-rrule.jsonl"] = runOracle("rfc5545-rrule").join("\n") + "\n";
 outputs["zones-expand.jsonl"] = runOracle("zones-expand").join("\n") + "\n";
+outputs["recur-rules.jsonl"] = runOracle("recur-rules").join("\n") + "\n";
+outputs["recur-sets.jsonl"] = runOracle("recur-sets").join("\n") + "\n";
 
 const inputs = readFileSync(join(cache, "zones-resolve.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { id: string; zone: string; local: string; expectClass: string });
 const resolved = runOracle("zones-resolve").map((l) => JSON.parse(l) as Resolved);
@@ -90,4 +99,5 @@ for (const [name, text] of Object.entries(outputs)) {
   } else writeFileSync(path, text);
 }
 if (stale) fail("oracle outputs are stale; run npm run oracle and review the diff");
+console.log(`oracle: recur-rules=${rules.length} recur-sets=${sets.length}`);
 console.log(`oracle: rfc=${rfc.vectors.length} zones-expand=${outputs["zones-expand.jsonl"]?.trim().split("\n").length} zones-resolve=${inputs.length} (${rows.size} shifts) ${check ? "match committed outputs" : "written"}`);

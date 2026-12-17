@@ -15,4 +15,8 @@ export const LIMITS = {
   maxTextLength: 8_192,
   maxIdLength: 255,
   maxCount: 100_000,
+  /** Instances one expand() query may yield before it fails with TooManyInstances. */
+  maxInstancesPerQuery: 20_000,
+  /** Years of rule time a recurrence may search without producing a candidate before it fails with InvalidRecurrence (reason "noMatch"). */
+  recurrenceSearchYears: 200,
 } as const;

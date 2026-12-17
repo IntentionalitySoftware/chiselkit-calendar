@@ -1,0 +1,7 @@
+{
+  "seed": "chiselkit-calendar/m2/recur/1",
+  "rules": 5200,
+  "sets": 800,
+  "fromYear": 1990,
+  "toYear": 2040
+}
