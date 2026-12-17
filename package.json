@@ -1,6 +1,6 @@
 {
   "name": "@chiselkit/calendar",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Headless, deterministic calendar and scheduling engine for the ChiselKit standard.",
   "license": "MIT OR Apache-2.0",
@@ -9,9 +9,22 @@
     "node": ">=24.12"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./brain": "./src/brain.ts"
+    ".": {
+      "types": "./dist/pkg/index.d.ts",
+      "default": "./dist/pkg/index.js"
+    },
+    "./brain": {
+      "types": "./dist/pkg/brain.d.ts",
+      "default": "./dist/pkg/brain.js"
+    },
+    "./contract.json": "./contract/contract.json"
   },
+  "files": [
+    "dist/pkg",
+    "contract/contract.ts",
+    "contract/contract.json",
+    "RELEASES.md"
+  ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --test \"test/**/*.test.ts\"",
@@ -30,13 +43,28 @@
     "prove:brain": "node scripts/brain/proofs.ts",
     "measure:brain": "node scripts/brain/measure.ts",
     "measure:slots": "node scripts/slots-measure.ts",
-    "slots:hosts": "node scripts/slots-hosts.ts"
+    "slots:hosts": "node scripts/slots-hosts.ts",
+    "build:pkg": "node scripts/build-pkg.ts",
+    "prepack": "node scripts/build-pkg.ts",
+    "contract": "node scripts/contract.ts",
+    "consumer": "node scripts/consumer.ts",
+    "build:worker": "node scripts/worker-build.ts",
+    "release:check": "node scripts/release-check.ts"
   },
   "dependencies": {
     "zod": "4.6.7"
   },
+  "peerDependencies": {
+    "@chiselkit/brain": "0.0.1"
+  },
+  "peerDependenciesMeta": {
+    "@chiselkit/brain": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@chiselkit/brain": "file:../.pins/chiselkit-brain-34a48eb",
+    "@cloudflare/workers-types": "5.20261209.1",
     "@types/node": "24.19.5",
     "esbuild": "0.28.2",
     "typescript": "7.0.2",

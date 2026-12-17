@@ -20,7 +20,7 @@ const common = readFileSync(join(pin, "src", "common.ts"), "utf8");
 const { LIMITS } = await import(new URL("../test/brain-limits.ts", import.meta.url).href);
 for (const [key, value] of Object.entries(LIMITS as Record<string, number>)) {
   const match = common.match(new RegExp(`${key}: ([\\d_]+),`));
-  if (!match || Number((match[1] as string).replaceAll("_", "")) !== value) fail(`test/brain-limits.ts ${key}=${value} does not match ${pin}/src/common.ts`);
+  if (!match || Number((match[1] as string).replaceAll("_", "")) !== value) fail(`contract/source.ts BRAIN_LIMITS.${key}=${value} does not match ${pin}/src/common.ts`);
 }
 // The CI type-checking shim declares jsonBackend and canonical; they must still have these signatures at the pin.
 const runtime = readFileSync(join(pin, "src", "runtime.ts"), "utf8");

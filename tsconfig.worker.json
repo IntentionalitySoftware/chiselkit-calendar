@@ -1,0 +1,14 @@
+// Type-checks the hosted Worker (worker/) against the real pinned Brain package and the Workers runtime
+// types (npm run verify:brain). The Worker implements the generated contract's CalendarsContract.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {},
+    "types": ["@cloudflare/workers-types"],
+    "lib": ["ES2023"],
+    "exactOptionalPropertyTypes": false,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["worker", "contract"],
+  "exclude": []
+}

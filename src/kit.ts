@@ -1,7 +1,8 @@
 import { applyEdits } from "./edits.ts";
-import { ENGINE, STATE_VERSION } from "./engine.ts";
+import { ENGINE, STATE_VERSION, engineCheck } from "./engine.ts";
+import { TZDB_VERSION } from "./tz/tzdb.generated.ts";
 import { describe, trace, verifyIntegrity } from "./inspect.ts";
-import { failure, type Outcome } from "./errors.ts";
+import { failure, type Failure, type Outcome } from "./errors.ts";
 import { Edit as EditSchema, State as StateSchema, type Change, type Edit, type State } from "./schema.ts";
 
 /** Host-supplied inputs (structurally identical to Brain's Inputs). */
@@ -18,7 +19,7 @@ export type Applied = {
 };
 
 export function emptyState(zone: string): State {
-  return { v: STATE_VERSION, zone, cals: {}, events: {}, res: {}, avail: {} };
+  return { v: STATE_VERSION, tzdb: TZDB_VERSION, zone, cals: {}, events: {}, res: {}, avail: {} };
 }
 
 /** Validate untrusted checkpoint JSON at the host boundary (create, import, restore from storage). */
@@ -44,6 +45,19 @@ function issues(error: { issues: readonly { path: readonly PropertyKey[]; messag
   return error.issues.slice(0, 8).map((i) => ({ path: i.path.map(String).join("."), message: i.message }));
 }
 
+/**
+ * EngineMismatch unless this engine may evaluate the state (engineCheck). A state stamped with an older
+ * tzdb accepts only a batch whose first edit moves it to this engine's tzdb: migrate, or a restore of the
+ * current tzdb (the undo of the migrate's own inverse, and Brain's revertTo across a migrate).
+ */
+export function engineGate(state: State, edits?: readonly Edit[]): Failure | undefined {
+  const f = engineCheck(state);
+  if (f === undefined) return undefined;
+  const first = edits?.[0];
+  const moves = first !== undefined && (first.op === "migrate" || (first.op === "restore" && first.tzdb === TZDB_VERSION));
+  return moves && f.details?.reason === "older" ? undefined : f;
+}
+
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /**
@@ -63,18 +77,20 @@ export const calendarKit = {
   apply(state: State, edits: Edit[], inputs: Inputs, options?: ApplyOptions): Outcome<Applied> {
     const parsed = parseEdits(edits);
     if (!parsed.ok) return parsed;
+    const stale = engineGate(state, parsed.value);
+    if (stale) return stale;
     const r = applyEdits(state, parsed.value, inputs, options?.diffLimit);
     if (!r.ok) return r;
     const { state: next, changes, previous, counts, truncated } = r.value;
     return { ok: true, value: { state: next, changes, previous, counts, ...(truncated ? { truncated } : {}) } };
   },
   describe(state: State, budget: number): Outcome<Json> {
-    return describe(state, budget);
+    return engineGate(state) ?? describe(state, budget);
   },
   trace(state: State, query: Json): Outcome<Json> {
-    return trace(state, query);
+    return engineGate(state) ?? trace(state, query);
   },
-  verifyIntegrity(state: State): Json {
-    return verifyIntegrity(state);
+  verifyIntegrity(state: State): Json | Outcome<Json> {
+    return engineGate(state) ?? verifyIntegrity(state);
   },
 };

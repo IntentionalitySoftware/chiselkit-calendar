@@ -1,5 +1,5 @@
 {
-  "method": "canonical JSON (sorted keys, no whitespace; byte-identical to Brain canonical()) of a 2000-event state per profile, minus the empty state (102 bytes), divided by 2000. Synthetic data, seed chiselkit-calendar/p0/size/1; no licence-clean real exports were available.",
+  "method": "canonical JSON (sorted keys, no whitespace; byte-identical to Brain canonical()) of a 2000-event state per profile, minus the empty state (117 bytes), divided by 2000. Synthetic data, seed chiselkit-calendar/p0/size/1; no licence-clean real exports were available.",
   "brainStateCap": 4194304,
   "profiles": {
     "simple": {

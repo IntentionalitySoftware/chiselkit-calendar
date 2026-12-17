@@ -56,9 +56,9 @@ The codes are in `src/errors.ts`: `InvalidEdit`, `InvalidState`, `UnknownCalenda
 `UnknownInstance`, `UnknownResource`, `DuplicateId`, `InvalidZone`, `InvalidTime`,
 `InvalidRecurrence`, `IcsParseError`, `IcsTooLarge`, `CalendarTooLarge`, `Unsupported`,
 `TooManyInstances`, and from M4 `InvalidQuery` (a malformed read, trace or describe request) and
-`BudgetTooSmall` (describe), and from M5 `QueryTooLarge` (a freeBusy or findSlots query over a published
-limit). None are
-retryable. Results follow Brain's envelope:
+`BudgetTooSmall` (describe), from M5 `QueryTooLarge` (a freeBusy or findSlots query over a published
+limit), and from M6 `EngineMismatch` (below). None are retryable. The hosted Worker adds Brain's codes and
+`EngineUnavailable`, the only retryable code; `contract/contract.json` lists all 35. Results follow Brain's envelope:
 `{ ok: true, value } | { ok: false, code, message, details? }`.
 
 ## Time core (`src/time/`, M1)
@@ -407,6 +407,41 @@ The answer also holds:
 Availability comes from the queried artifact only. The result carries `sources: [{ artifact, tx, digest }]`.
 
 **describe** lists `reads` and the `participants` the state mentions: organizers, attendees and calendar owners, lower-cased, with event counts. An agent can choose `who` from it without expanding anything.
+
+## Release, engine identity and the hosted Worker (M6)
+
+**Generated contract.** `contract/source.ts` holds the Zod schema for every hosted method (17), every error
+code (35, with its retryability and its origin: Brain, the kit or the Worker) and every published limit (`LIMITS`, with
+Brain's restated under `brain`). `npm run contract` writes `contract/contract.ts` (types, no imports,
+plus the `CalendarsContract` interface the Worker implements) and `contract/contract.json` (JSON Schema
+2020-12). Both are pinned to the engine id, the Brain commit and a SHA-256 of their sources, and
+`verify` fails on drift. See [hosting.md](hosting.md) for the three ways to run the engine.
+
+**Engine id.** `ENGINE.version` = `chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb`, and Brain stamps
+it on every revision. The state records its tzdb release (`State.tzdb`, set by `emptyState`).
+
+**`EngineMismatch`.** Edits, reads, `describe`, `trace` and `verifyIntegrity` on a state this engine
+cannot evaluate are refused with `details: { reason, stored, current, migrate }`:
+
+| `reason` | When | `migrate` |
+|---|---|---|
+| `older` | `State.tzdb` is an older release | `{ op: "migrate", tzdb: "2026f" }` |
+| `newer` | a newer tzdb or state format | `null` (roll forward) |
+| `state` | another state format, or no tzdb stamp (pre-v1) | `null` |
+
+A stale (`older`) state accepts only a batch whose first edit is `migrate`, or a `restore` to the current
+tzdb. `migrate` produces one change `{ kind: "engine", from, to, zones }` (the zones the calendar uses;
+floating and all-day instances follow the calendar zone) and the inverse `restore { tzdb: from }`. Brain's
+own `EngineMismatch` (no `reason`) means it could not reproduce the journal. The Worker's `migrate` method
+re-identifies the journal (manager or system only) and then applies the edit. The procedure is in
+[RELEASES.md](../RELEASES.md).
+
+**Hosted Worker** (`worker/index.ts`, built by `npm run build:worker`). The private entrypoint `Calendars`
+holds the 17 methods (Brain's `trace` is `traceInstance`, V1). There is one SQLite `CalendarObject` per artifact id. Every
+`fetch` returns 404. An input over `maxInputBytes` is refused as `RequestTooLarge` (V2), and anything that throws
+becomes `EngineUnavailable` with `reason` set to `overloaded`, `reset` or `exception`. `freeBusy` and `findSlots` take
+`sources` (at most `maxBusySources`, each with its own context) and fan out to the other artifacts' objects.
+`npm run release:check` checks the config, the bundle and the runtime behaviour in workerd.
 
 ## Time-zone data
 

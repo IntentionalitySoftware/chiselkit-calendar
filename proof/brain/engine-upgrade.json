@@ -1,0 +1,244 @@
+{
+  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "clockMs": 1797422400000,
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "hosts": {
+    "clean": {
+      "afterMigrate": {
+        "week": [
+          "sp-sync 2027-01-04T12:00Z",
+          "chi-sync 2027-01-04T16:00Z"
+        ]
+      },
+      "migrate": {
+        "changes": {
+          "edits": [
+            {
+              "from": "2026e",
+              "kind": "engine",
+              "to": "2026f",
+              "zones": [
+                "America/Chicago",
+                "America/Sao_Paulo"
+              ]
+            }
+          ],
+          "tx": "4"
+        },
+        "digest": "a28bfef327a5233b4fc91c53eb0bb498eba0106da8291b74710baa0e1abbd7e2",
+        "previous": [
+          {
+            "op": "restore",
+            "tzdb": "2026e"
+          }
+        ],
+        "tx": "4"
+      },
+      "opens": {
+        "digestUnchanged": true,
+        "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+        "rawStateTzdb": "2026e",
+        "tx": "3"
+      },
+      "readAtPreMigrateTx": {
+        "code": "EngineMismatch",
+        "migrate": {
+          "op": "migrate",
+          "tzdb": "2026f"
+        },
+        "reason": "older",
+        "retryable": null
+      },
+      "refusedUntilMigrated": {
+        "apply": {
+          "code": "EngineMismatch",
+          "migrate": {
+            "op": "migrate",
+            "tzdb": "2026f"
+          },
+          "reason": "older",
+          "retryable": null
+        },
+        "describe": {
+          "code": "EngineMismatch",
+          "migrate": {
+            "op": "migrate",
+            "tzdb": "2026f"
+          },
+          "reason": "older",
+          "retryable": null
+        },
+        "expand": {
+          "code": "EngineMismatch",
+          "migrate": {
+            "op": "migrate",
+            "tzdb": "2026f"
+          },
+          "reason": "older",
+          "retryable": null
+        },
+        "findSlots": {
+          "code": "EngineMismatch",
+          "migrate": {
+            "op": "migrate",
+            "tzdb": "2026f"
+          },
+          "reason": "older",
+          "retryable": null
+        },
+        "verifyIntegrity": {
+          "code": "EngineMismatch",
+          "migrate": {
+            "op": "migrate",
+            "tzdb": "2026f"
+          },
+          "reason": "older",
+          "retryable": null
+        }
+      },
+      "restartedHead": {
+        "digest": "a28bfef327a5233b4fc91c53eb0bb498eba0106da8291b74710baa0e1abbd7e2",
+        "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+        "tx": "4"
+      },
+      "rollbackToOlderRelease": {
+        "head": {
+          "code": "EngineMismatch",
+          "migrate": null,
+          "reason": null,
+          "retryable": null
+        },
+        "read": {
+          "code": "EngineMismatch",
+          "migrate": null,
+          "reason": null,
+          "retryable": null
+        }
+      }
+    },
+    "diverged": {
+      "afterMigrate": {
+        "fromJan11": [
+          "sp-sync 2027-01-11T12:00Z",
+          "chi-sync 2027-01-11T16:00Z",
+          "sp-sync_R20270118T090000 2027-01-18T12:00Z",
+          "chi-sync 2027-01-18T16:00Z"
+        ]
+      },
+      "editorMigrate": null,
+      "migrate": {
+        "changes": {
+          "edits": [
+            {
+              "from": "2026e",
+              "kind": "engine",
+              "to": "2026f",
+              "zones": [
+                "America/Chicago",
+                "America/Sao_Paulo"
+              ]
+            }
+          ],
+          "tx": "5"
+        },
+        "digest": "1ec84b5c2f5419a0e298fb805f6bba349037f43f6d7a1ff9b323286c92c47977",
+        "journal": "reidentified",
+        "migrated": {
+          "from": "2026e",
+          "to": "2026f"
+        },
+        "tx": "5"
+      },
+      "refused": {
+        "head": {
+          "code": "EngineMismatch",
+          "migrate": null,
+          "reason": null,
+          "retryable": true
+        },
+        "read": {
+          "code": "EngineMismatch",
+          "migrate": null,
+          "reason": null,
+          "retryable": true
+        }
+      },
+      "workerEditorMigrate": {
+        "code": "RoleForbidden",
+        "migrate": null,
+        "reason": "migrate",
+        "retryable": null
+      }
+    },
+    "olderRelease": {
+      "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026e brain/34a48eb",
+      "headA": {
+        "digest": "11cd5320a7020f3c06a5c5c268f33835cf9d89adf5b99221737b5b071b52b291",
+        "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026e brain/34a48eb",
+        "tx": "3"
+      },
+      "headB": {
+        "digest": "63746f6d600427b78b82685638bad587409707dba92c5302c48de9bcf4140ba4",
+        "tx": "4"
+      },
+      "week": [
+        "sp-sync 2027-01-04T11:00Z",
+        "chi-sync 2027-01-04T16:00Z"
+      ]
+    }
+  },
+  "hostsAgree": true,
+  "olderEngine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026e brain/34a48eb",
+  "simulation": "tzdb 2026f relabelled 2026e, with America/Sao_Paulo's footer <-03>3 replaced by its pre-2019 rule <-03>3<-02>,M11.1.0/0,M2.3.0/0",
+  "standalone": {
+    "afterMigrate": {
+      "week": [
+        "sp-sync 2027-01-04T12:00Z",
+        "chi-sync 2027-01-04T16:00Z"
+      ]
+    },
+    "edit": {
+      "code": "EngineMismatch",
+      "migrate": {
+        "op": "migrate",
+        "tzdb": "2026f"
+      },
+      "reason": "older",
+      "retryable": null
+    },
+    "migrate": {
+      "changes": [
+        {
+          "from": "2026e",
+          "kind": "engine",
+          "to": "2026f",
+          "zones": [
+            "America/Chicago",
+            "America/Sao_Paulo"
+          ]
+        }
+      ],
+      "previous": [
+        {
+          "op": "restore",
+          "tzdb": "2026e"
+        }
+      ]
+    },
+    "olderRelease": {
+      "week": [
+        "sp-sync 2027-01-04T11:00Z",
+        "chi-sync 2027-01-04T16:00Z"
+      ]
+    },
+    "read": {
+      "code": "EngineMismatch",
+      "migrate": {
+        "op": "migrate",
+        "tzdb": "2026f"
+      },
+      "reason": "older",
+      "retryable": null
+    }
+  }
+}

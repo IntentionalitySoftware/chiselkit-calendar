@@ -39,6 +39,8 @@ test("only the optional binding imports Brain, and nothing in the kit imports th
   assert.ok(specs.every((s) => s === "@chiselkit/brain" || s.startsWith("./")), specs.join(", "));
   for (const file of sources.filter((f) => f !== BINDING)) assert.doesNotMatch(readFileSync(new URL(file, root), "utf8"), /from\s+"\.\/brain\.ts"|from\s+"\.\.\/brain\.ts"/, file);
   const pkg = JSON.parse(readFileSync(new URL("package.json", root), "utf8"));
-  assert.equal(pkg.exports["."], "./src/index.ts");
-  assert.equal(pkg.exports["./brain"], "./src/brain.ts");
+  assert.deepEqual(pkg.exports["."], { types: "./dist/pkg/index.d.ts", default: "./dist/pkg/index.js" });
+  assert.deepEqual(pkg.exports["./brain"], { types: "./dist/pkg/brain.d.ts", default: "./dist/pkg/brain.js" });
+  const build = readFileSync(new URL("tsconfig.build.json", root), "utf8");
+  for (const option of [/"rootDir": "src"/, /"outDir": "dist\/pkg"/, /"include": \["src"\]/]) assert.match(build, option);
 });

@@ -13,6 +13,8 @@ export const ZoneName = z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-]+(\/[A-
 /** RFC 5545 CAL-ADDRESS, usually "mailto:...". */
 export const CalAddress = z.string().min(1).max(LIMITS.maxIdLength).regex(/^[A-Za-z][A-Za-z0-9+.\-]*:\S+$/);
 export const Text = z.string().max(LIMITS.maxTextLength);
+/** IANA tzdb release name, e.g. "2026f". */
+export const TzdbVersion = z.string().regex(/^\d{4}[a-z]+$/);
 
 /**
  * Compact time value:
@@ -140,6 +142,8 @@ export const Availability = z
 export const State = z
   .object({
     v: z.literal(STATE_VERSION),
+    /** The tzdb release this calendar's instants are placed with. Changed only by the migrate edit (src/engine.ts engineCheck). */
+    tzdb: TzdbVersion,
     /** The calendar's own zone. Changed only by setCalendarZone, never by host inputs. */
     zone: ZoneName,
     cals: z.record(Id, Calendar),
@@ -210,10 +214,12 @@ export const Edit = z.discriminatedUnion("op", [
     })
     .strict(),
   z.object({ op: z.literal("setCalendarZone"), zone: ZoneName }).strict(),
+  z.object({ op: z.literal("migrate"), tzdb: TzdbVersion }).strict(),
   z
     .object({
       op: z.literal("restore"),
       zone: opt(ZoneName),
+      tzdb: opt(TzdbVersion),
       cals: opt(z.record(Id, Calendar.nullable())),
       events: opt(z.record(Uid, Event.nullable())),
       res: opt(z.record(Id, Resource.nullable())),
@@ -272,6 +278,8 @@ export const Change = z.discriminatedUnion("kind", [
     })
     .strict(),
   z.object({ kind: z.literal("zone"), from: ZoneName, to: ZoneName }).strict(),
+  /** The migrate edit moved the calendar to another tzdb release; instances in the listed zones (and floating or all-day ones, placed in the calendar zone) may have moved. */
+  z.object({ kind: z.literal("engine"), from: TzdbVersion, to: TzdbVersion, zones: z.array(ZoneName) }).strict(),
 ]);
 
 export type CalTime = z.infer<typeof CalTime>;

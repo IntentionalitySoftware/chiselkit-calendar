@@ -14,7 +14,7 @@ import type { CallerContext } from "@chiselkit/brain";
 import { readCalendarAcross, readCalendarAt } from "../../src/brain.ts";
 import { ENGINE, calendarKit, canonicalJson, emptyState, readCalendar, type Change, type Edit, type State } from "../../src/index.ts";
 import { at, stableJson } from "../lib/common.ts";
-import { NOW, SEED, context, nodeHost, workerdHost, bundleWorker, type Host } from "./hosts.ts";
+import { NOW, SEED, artifactHost, context, nodeHost, type Host } from "./hosts.ts";
 import { BRAIN_SHA, linkBrain } from "./pin.ts";
 import { STEPS } from "./script.ts";
 
@@ -110,9 +110,8 @@ const hosts: Host[] = [];
 try {
   const wdir = join(tmp, "workerd");
   mkdirSync(wdir);
-  await bundleWorker(wdir, "calendar-brain-proof");
   const node = nodeHost(join(tmp, "node"), ARTIFACT);
-  const workerd = await workerdHost(wdir, ARTIFACT);
+  const workerd = await artifactHost(wdir, ARTIFACT);
   hosts.push(node, workerd);
 
   // ------------------------------------------------------------------------------------------ parity
@@ -174,7 +173,7 @@ try {
   const parity = {
     brain: BRAIN_SHA,
     engine: ENGINE.version,
-    method: "Brain tests/conformance.ts assertEditParity per step: standalone calendarKit vs openNodeBrain (SQLite) and vs private workerd BrainObject + calendarBackend; observations = state digest, describe(4000), verifyIntegrity, expand of one week and freeBusy over four months through readCalendarAt, and the first exportIcs page. Node and workerd receipts (Written) are also compared with each other.",
+    method: "Brain tests/conformance.ts assertEditParity per step: standalone calendarKit vs openNodeBrain (SQLite) and vs the hosted Worker (the local workerd test artifact dist/workerd: CalendarObject + the private Calendars entrypoint, called through its Service Binding); observations = state digest, describe(4000), verifyIntegrity, expand of one week and freeBusy over four months through readCalendarAt, and the first exportIcs page. Node and workerd receipts (Written) are also compared with each other.",
     clockMs: NOW,
     seed: SEED,
     steps,

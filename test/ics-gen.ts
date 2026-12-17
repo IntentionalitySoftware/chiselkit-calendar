@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { formatParams } from "../src/ics/content.ts";
 import type { Attendee, Availability, CalTime, Event, Override, RdateValue, Rrule, State } from "../src/index.ts";
+import { TZDB_VERSION } from "../src/index.ts";
 
 const SEED = (JSON.parse(readFileSync(new URL("../vectors/ics-seed.json", import.meta.url), "utf8")) as { seed: string }).seed;
 
@@ -180,6 +181,7 @@ function availability(r: R): Availability {
 export function randomState(r: R, events: number): State {
   const state: State = {
     v: 1,
+    tzdb: TZDB_VERSION,
     zone: pick(r, ZONES),
     cals: { work: { name: "Work" } },
     events: {},

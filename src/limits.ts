@@ -35,4 +35,6 @@ export const LIMITS = {
   defaultSlotStepSeconds: 900,
   /** External busy intervals one query may carry (QueryTooLarge). */
   maxExternalIntervals: 20_000,
+  /** Other calendar artifacts one freeBusy or findSlots read may draw busy time from (readCalendarAcross, the Worker's sources; QueryTooLarge). */
+  maxBusySources: 16,
 } as const;

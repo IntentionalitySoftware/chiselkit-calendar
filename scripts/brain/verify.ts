@@ -8,7 +8,13 @@ linkBrain();
 const steps: [string, string[]][] = [
   ["Brain pin, vendored types and shim", [at("scripts", "brain-pin.ts")]],
   ["typecheck against the real Brain package", [at("node_modules", "typescript", "bin", "tsc"), "-p", at("tsconfig.brain.json")]],
-  ["parity and durability proofs (standalone, Node SQLite, private workerd)", [at("scripts", "brain", "proofs.ts"), "--check"]],
+  ["typecheck the hosted Worker (Workers types, implements the generated contract)", [at("node_modules", "typescript", "bin", "tsc"), "-p", at("tsconfig.worker.json")]],
+  ["build the hosted Worker and the local workerd test artifact", [at("scripts", "worker-build.ts")]],
+  ["deploy release check (config, bundle, runtime in workerd)", [at("scripts", "release-check.ts")]],
+  ["parity and durability proofs (standalone, Node SQLite, the hosted Worker)", [at("scripts", "brain", "proofs.ts"), "--check"]],
+  ["the hosted Worker's reads, contract schemas, tenancy and limits", [at("scripts", "brain", "worker-proof.ts"), "--check"]],
+  ["engine upgrade from a simulated older tzdb (kit, Node SQLite, the hosted Worker)", [at("scripts", "brain", "engine-upgrade.ts"), "--check"]],
+  ["the standalone consumer's results reproduced by Node SQLite and the hosted Worker", [at("scripts", "brain", "consumer-hosted.ts"), "--check"]],
 ];
 for (const [name, args] of steps) {
   console.log(`\n== ${name}`);

@@ -1,0 +1,1279 @@
+{
+  "isolation": {
+    "checkedFiles": 190,
+    "installed": [
+      "node_modules/@chiselkit/calendar",
+      "node_modules/zod"
+    ],
+    "packageFiles": 75,
+    "typecheck": "strict, exactOptionalPropertyTypes, skipLibCheck false, no ambient types except a URL declaration zod needs",
+    "zod": "zod-4.6.7.tgz"
+  },
+  "method": "npm pack of @chiselkit/calendar (dist/pkg, the contract, licences) and of the locked zod; npm install --offline of only those two tarballs into an empty folder outside the repository; tsc strict with no ambient types and skipLibCheck false; node --no-global-search-paths run.mjs on the shared consumer script.",
+  "result": {
+    "absent": [
+      "@chiselkit/brain",
+      "@chiselkit/brain/node",
+      "workerd",
+      "esbuild",
+      "miniflare",
+      "wrangler",
+      "@cloudflare/workers-types",
+      "@types/node",
+      "typescript"
+    ],
+    "created": {
+      "digest": "6e65f4b7eb7d3575973e9473e819c694695336c0fb7bcccc5089f376e5b19853"
+    },
+    "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+    "final": {
+      "digest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+      "events": 6
+    },
+    "reads": [
+      {
+        "ok": true,
+        "read": "expand",
+        "value": {
+          "count": 7,
+          "instances": [
+            {
+              "end": "20270118T094500@America/Chicago",
+              "from": 1800286200,
+              "recurrenceId": "20270118T093000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 6
+              },
+              "start": "20270118T093000@America/Chicago",
+              "to": 1800287100,
+              "uid": "standup@acme.example"
+            },
+            {
+              "end": "20270119T094500@America/Chicago",
+              "from": 1800372600,
+              "recurrenceId": "20270119T093000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 7
+              },
+              "start": "20270119T093000@America/Chicago",
+              "to": 1800373500,
+              "uid": "standup@acme.example"
+            },
+            {
+              "end": "20270119T143000@America/New_York",
+              "from": 1800385200,
+              "recurrenceId": "20270119T110000@America/New_York",
+              "source": {
+                "key": "20270119T110000@America/New_York",
+                "kind": "override"
+              },
+              "start": "20270119T140000@America/New_York",
+              "to": 1800387000,
+              "uid": "design-sync@acme.example"
+            },
+            {
+              "end": "20270120T094500@America/Chicago",
+              "from": 1800459000,
+              "recurrenceId": "20270120T093000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 8
+              },
+              "start": "20270120T093000@America/Chicago",
+              "to": 1800459900,
+              "uid": "standup@acme.example"
+            },
+            {
+              "end": "20270121T094500@America/Chicago",
+              "from": 1800545400,
+              "recurrenceId": "20270121T093000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 9
+              },
+              "start": "20270121T093000@America/Chicago",
+              "to": 1800546300,
+              "uid": "standup@acme.example"
+            },
+            {
+              "end": "20270121T170000@America/Chicago",
+              "from": 1800568800,
+              "recurrenceId": "20270121T140000@America/Chicago",
+              "source": {
+                "key": "20270121T140000@America/Chicago",
+                "kind": "override"
+              },
+              "start": "20270121T160000@America/Chicago",
+              "to": 1800572400,
+              "uid": "planning@acme.example"
+            },
+            {
+              "end": "20270122T094500@America/Chicago",
+              "from": 1800631800,
+              "recurrenceId": "20270122T093000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 10
+              },
+              "start": "20270122T093000@America/Chicago",
+              "to": 1800632700,
+              "uid": "standup@acme.example"
+            }
+          ],
+          "window": {
+            "from": "20270118T060000Z",
+            "to": "20270125T060000Z"
+          }
+        }
+      },
+      {
+        "ok": true,
+        "read": "freeBusy",
+        "value": {
+          "busy": [
+            {
+              "intervals": [
+                {
+                  "from": "20270118T153000Z",
+                  "to": "20270118T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270119T153000Z",
+                  "to": "20270119T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270120T153000Z",
+                  "to": "20270120T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270121T153000Z",
+                  "to": "20270121T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270121T220000Z",
+                  "to": "20270121T230000Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270122T153000Z",
+                  "to": "20270122T154500Z",
+                  "type": "BUSY"
+                }
+              ],
+              "kind": "participant",
+              "unavailable": [
+                {
+                  "from": "20270118T060000Z",
+                  "to": "20270118T150000Z"
+                },
+                {
+                  "from": "20270118T230000Z",
+                  "to": "20270119T150000Z"
+                },
+                {
+                  "from": "20270119T230000Z",
+                  "to": "20270120T150000Z"
+                },
+                {
+                  "from": "20270120T230000Z",
+                  "to": "20270121T150000Z"
+                },
+                {
+                  "from": "20270121T230000Z",
+                  "to": "20270122T150000Z"
+                },
+                {
+                  "from": "20270122T230000Z",
+                  "to": "20270125T060000Z"
+                }
+              ],
+              "who": "mailto:alex@acme.example"
+            },
+            {
+              "intervals": [
+                {
+                  "from": "20270118T153000Z",
+                  "to": "20270118T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270119T153000Z",
+                  "to": "20270119T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270120T153000Z",
+                  "to": "20270120T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270121T153000Z",
+                  "to": "20270121T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270121T220000Z",
+                  "to": "20270121T230000Z",
+                  "type": "BUSY-TENTATIVE"
+                },
+                {
+                  "from": "20270122T153000Z",
+                  "to": "20270122T154500Z",
+                  "type": "BUSY"
+                }
+              ],
+              "kind": "participant",
+              "unavailable": [
+                {
+                  "from": "20270118T060000Z",
+                  "to": "20270118T090000Z"
+                },
+                {
+                  "from": "20270118T180000Z",
+                  "to": "20270119T090000Z"
+                },
+                {
+                  "from": "20270119T180000Z",
+                  "to": "20270120T090000Z"
+                },
+                {
+                  "from": "20270120T180000Z",
+                  "to": "20270121T090000Z"
+                },
+                {
+                  "from": "20270121T180000Z",
+                  "to": "20270122T090000Z"
+                },
+                {
+                  "from": "20270122T180000Z",
+                  "to": "20270125T060000Z"
+                }
+              ],
+              "who": "mailto:jo@acme.example"
+            },
+            {
+              "intervals": [
+                {
+                  "from": "20270118T153000Z",
+                  "to": "20270118T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270119T153000Z",
+                  "to": "20270119T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270120T153000Z",
+                  "to": "20270120T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270121T153000Z",
+                  "to": "20270121T154500Z",
+                  "type": "BUSY"
+                },
+                {
+                  "from": "20270122T153000Z",
+                  "to": "20270122T154500Z",
+                  "type": "BUSY"
+                }
+              ],
+              "kind": "resource",
+              "unavailable": [],
+              "who": "room-a"
+            }
+          ],
+          "window": {
+            "from": "20270118T060000Z",
+            "to": "20270125T060000Z"
+          },
+          "zone": "America/Chicago"
+        }
+      },
+      {
+        "ok": true,
+        "read": "findSlots",
+        "value": {
+          "buffers": {
+            "after": 600,
+            "before": 0
+          },
+          "count": 5,
+          "duration": 3600,
+          "matched": 125,
+          "results": [
+            {
+              "end": "20270118T164500Z",
+              "local": {
+                "end": "20270118T104500@America/Chicago",
+                "start": "20270118T094500@America/Chicago"
+              },
+              "optional": {
+                "busy": [],
+                "free": [
+                  "mailto:jo@acme.example",
+                  "mailto:sam@acme.example"
+                ]
+              },
+              "preferred": false,
+              "rank": 1,
+              "required": [
+                "mailto:alex@acme.example"
+              ],
+              "resources": [
+                {
+                  "id": "room-b",
+                  "pool": 0
+                }
+              ],
+              "start": "20270118T154500Z"
+            },
+            {
+              "end": "20270118T170000Z",
+              "local": {
+                "end": "20270118T110000@America/Chicago",
+                "start": "20270118T100000@America/Chicago"
+              },
+              "optional": {
+                "busy": [],
+                "free": [
+                  "mailto:jo@acme.example",
+                  "mailto:sam@acme.example"
+                ]
+              },
+              "preferred": false,
+              "rank": 2,
+              "required": [
+                "mailto:alex@acme.example"
+              ],
+              "resources": [
+                {
+                  "id": "room-b",
+                  "pool": 0
+                }
+              ],
+              "start": "20270118T160000Z"
+            },
+            {
+              "end": "20270118T171500Z",
+              "local": {
+                "end": "20270118T111500@America/Chicago",
+                "start": "20270118T101500@America/Chicago"
+              },
+              "optional": {
+                "busy": [],
+                "free": [
+                  "mailto:jo@acme.example",
+                  "mailto:sam@acme.example"
+                ]
+              },
+              "preferred": false,
+              "rank": 3,
+              "required": [
+                "mailto:alex@acme.example"
+              ],
+              "resources": [
+                {
+                  "id": "room-b",
+                  "pool": 0
+                }
+              ],
+              "start": "20270118T161500Z"
+            },
+            {
+              "end": "20270118T173000Z",
+              "local": {
+                "end": "20270118T113000@America/Chicago",
+                "start": "20270118T103000@America/Chicago"
+              },
+              "optional": {
+                "busy": [],
+                "free": [
+                  "mailto:jo@acme.example",
+                  "mailto:sam@acme.example"
+                ]
+              },
+              "preferred": false,
+              "rank": 4,
+              "required": [
+                "mailto:alex@acme.example"
+              ],
+              "resources": [
+                {
+                  "id": "room-b",
+                  "pool": 0
+                }
+              ],
+              "start": "20270118T163000Z"
+            },
+            {
+              "end": "20270118T174500Z",
+              "local": {
+                "end": "20270118T114500@America/Chicago",
+                "start": "20270118T104500@America/Chicago"
+              },
+              "optional": {
+                "busy": [],
+                "free": [
+                  "mailto:jo@acme.example",
+                  "mailto:sam@acme.example"
+                ]
+              },
+              "preferred": false,
+              "rank": 5,
+              "required": [
+                "mailto:alex@acme.example"
+              ],
+              "resources": [
+                {
+                  "id": "room-b",
+                  "pool": 0
+                }
+              ],
+              "start": "20270118T164500Z"
+            }
+          ],
+          "searched": {
+            "blocked": [
+              {
+                "busy": 33,
+                "tentative": 0,
+                "unavailable": 319,
+                "who": "mailto:alex@acme.example"
+              }
+            ],
+            "candidates": 477,
+            "noResource": 0,
+            "outsideBounds": 0
+          },
+          "step": 900,
+          "window": {
+            "from": "20270118T060000Z",
+            "to": "20270123T060000Z"
+          },
+          "zone": "America/Chicago"
+        }
+      },
+      {
+        "ok": true,
+        "read": "exportIcs",
+        "value": {
+          "bytes": 5287,
+          "events": 3,
+          "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ChiselKit//chiselkit-calendar 1.0.0//EN\r\nCALSCALE:GREGORIAN\r\nBEGIN:VTIMEZONE\r\nTZID:America/Chicago\r\nBEGIN:STANDARD\r\nDTSTART:19981025T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:19990404T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:19991031T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20000402T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20001029T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20010401T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20011028T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20020407T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20021027T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20030406T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20031026T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20040404T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20041031T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20050403T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20051030T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20060402T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20061029T020000\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20070311T020000\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nDTSTART:20071104T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0600\r\nTZNAME:CST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:20080309T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\r\nTZOFFSETFROM:-0600\r\nTZOFFSETTO:-0500\r\nTZNAME:CDT\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/London\r\nBEGIN:STANDARD\r\nDTSTART:19981025T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0000\r\nTZNAME:GMT\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:19990328T010000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU\r\nTZOFFSETFROM:+0000\r\nTZOFFSETTO:+0100\r\nTZNAME:BST\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:planning@acme.example\r\nDTSTAMP:20261216T120000Z\r\nDTSTART;TZID=America/Chicago:20270107T140000\r\nDURATION:PT1H\r\nRRULE:FREQ=WEEKLY;COUNT=12;BYDAY=TH\r\nSUMMARY:Planning review\r\nLOCATION:https://zoom.us/j/95550001111\r\nATTENDEE:mailto:alex@acme.example\r\nATTENDEE;PARTSTAT=TENTATIVE:mailto:jo@acme.example\r\nATTENDEE:mailto:sam@acme.example\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:planning@acme.example\r\nDTSTAMP:20261216T120000Z\r\nRECURRENCE-ID;TZID=America/Chicago:20270121T140000\r\nDTSTART;TZID=America/Chicago:20270121T160000\r\nDURATION:PT1H\r\nSUMMARY:Planning review\r\nLOCATION:https://zoom.us/j/95550001111\r\nATTENDEE:mailto:alex@acme.example\r\nATTENDEE;PARTSTAT=TENTATIVE:mailto:jo@acme.example\r\nATTENDEE:mailto:sam@acme.example\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:standup@acme.example\r\nDTSTAMP:20261216T120000Z\r\nDTSTART;TZID=America/Chicago:20270104T093000\r\nDURATION:PT15M\r\nRRULE:FREQ=WEEKLY;UNTIL=20270301T152959Z;BYDAY=MO,TU,WE,TH,FR\r\nSUMMARY:Stand-up\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:alex@acme.example\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:jo@acme.example\r\nRESOURCES:Room A\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:standup@acme.example\r\nDTSTAMP:20261216T120000Z\r\nRECURRENCE-ID;TZID=America/Chicago:20270115T093000\r\nDTSTART;TZID=America/Chicago:20270115T093000\r\nDURATION:PT30M\r\nSUMMARY:Stand-up + demo\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:alex@acme.example\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:jo@acme.example\r\nRESOURCES:Room A\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:standup@acme.example_R20270301T093000\r\nDTSTAMP:20261216T120000Z\r\nDTSTART;TZID=America/Chicago:20270301T090000\r\nDURATION:PT15M\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\nSUMMARY:Stand-up\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:alex@acme.example\r\nATTENDEE;PARTSTAT=ACCEPTED:mailto:jo@acme.example\r\nRESOURCES:Room A\r\nRELATED-TO;RELTYPE=SIBLING:standup@acme.example\r\nEND:VEVENT\r\nBEGIN:VAVAILABILITY\r\nUID:chiselkit-availability:mailto:alex@acme.example\r\nDTSTAMP:20261216T120000Z\r\nORGANIZER:mailto:alex@acme.example\r\nBEGIN:AVAILABLE\r\nUID:chiselkit-availability:mailto:alex@acme.example#1\r\nDTSTAMP:20261216T120000Z\r\nDTSTART;TZID=America/Chicago:20000103T090000\r\nDTEND;TZID=America/Chicago:20000103T170000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\nEND:AVAILABLE\r\nEND:VAVAILABILITY\r\nBEGIN:VAVAILABILITY\r\nUID:chiselkit-availability:mailto:jo@acme.example\r\nDTSTAMP:20261216T120000Z\r\nORGANIZER:mailto:jo@acme.example\r\nBEGIN:AVAILABLE\r\nUID:chiselkit-availability:mailto:jo@acme.example#1\r\nDTSTAMP:20261216T120000Z\r\nDTSTART;TZID=Europe/London:20000103T090000\r\nDTEND;TZID=Europe/London:20000103T180000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\r\nEND:AVAILABLE\r\nEND:VAVAILABILITY\r\nEND:VCALENDAR\r\n",
+          "next": null
+        }
+      }
+    ],
+    "roundTrip": {
+      "bytes": 5287,
+      "cal": "team",
+      "fixedPoint": true,
+      "importedDigest": "4ea435240a60cb5aab4afef256d1c1657ab7fe4ff909c32980095d7d2142a31b",
+      "secondSha256": "2dc31317c9490ddfe2b86669874faa83f9ab4fa9f6ea8f85046a46f2f00f63f6",
+      "sha256": "2dc31317c9490ddfe2b86669874faa83f9ab4fa9f6ea8f85046a46f2f00f63f6"
+    },
+    "steps": [
+      {
+        "changes": [
+          {
+            "after": {
+              "name": "Sam (imported)",
+              "owner": "mailto:sam@acme.example"
+            },
+            "change": "created",
+            "id": "sam",
+            "kind": "calendar"
+          },
+          {
+            "after": {
+              "name": "Platform team",
+              "owner": "mailto:alex@acme.example"
+            },
+            "change": "created",
+            "id": "team",
+            "kind": "calendar"
+          },
+          {
+            "after": {
+              "capacity": 8,
+              "kind": "room",
+              "name": "Room A"
+            },
+            "change": "created",
+            "id": "room-a",
+            "kind": "resource"
+          },
+          {
+            "after": {
+              "capacity": 4,
+              "kind": "room",
+              "name": "Room B"
+            },
+            "change": "created",
+            "id": "room-b",
+            "kind": "resource"
+          },
+          {
+            "after": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "0900",
+                  "to": "1700"
+                }
+              ],
+              "zone": "America/Chicago"
+            },
+            "change": "created",
+            "kind": "availability",
+            "owner": "mailto:alex@acme.example"
+          },
+          {
+            "after": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "0900",
+                  "to": "1800"
+                }
+              ],
+              "zone": "Europe/London"
+            },
+            "change": "created",
+            "kind": "availability",
+            "owner": "mailto:jo@acme.example"
+          }
+        ],
+        "counts": {
+          "availability": 2,
+          "calendars": 2,
+          "changes": 6,
+          "eventsCreated": 0,
+          "eventsDeleted": 0,
+          "eventsUpdated": 0,
+          "imports": 0,
+          "resources": 2,
+          "zone": 0
+        },
+        "digest": "e672bb5ec98ef8c44f333ea92b4c6bcccdf4ee6a707809f2d43be736358e9f0d",
+        "name": "calendars, rooms and working hours",
+        "ok": true,
+        "previous": [
+          {
+            "avail": {
+              "mailto:alex@acme.example": null,
+              "mailto:jo@acme.example": null
+            },
+            "cals": {
+              "sam": null,
+              "team": null
+            },
+            "op": "restore",
+            "res": {
+              "room-a": null,
+              "room-b": null
+            }
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "after": {
+              "att": [
+                {
+                  "addr": "mailto:alex@acme.example"
+                },
+                {
+                  "addr": "mailto:jo@acme.example",
+                  "ps": "TENTATIVE"
+                },
+                {
+                  "addr": "mailto:sam@acme.example"
+                }
+              ],
+              "cal": "team",
+              "dur": "PT1H",
+              "loc": "https://zoom.us/j/95550001111",
+              "rrule": {
+                "byday": [
+                  "TH"
+                ],
+                "count": 12,
+                "freq": "WEEKLY"
+              },
+              "start": "20270107T140000@America/Chicago",
+              "title": "Planning review"
+            },
+            "change": "created",
+            "kind": "event",
+            "uid": "planning@acme.example",
+            "window": {
+              "from": "20270107T200000Z",
+              "to": "20270325T220000Z"
+            }
+          },
+          {
+            "after": {
+              "att": [
+                {
+                  "addr": "mailto:alex@acme.example",
+                  "ps": "ACCEPTED"
+                },
+                {
+                  "addr": "mailto:jo@acme.example",
+                  "ps": "ACCEPTED"
+                }
+              ],
+              "cal": "team",
+              "dur": "PT15M",
+              "res": [
+                "room-a"
+              ],
+              "rrule": {
+                "byday": [
+                  "MO",
+                  "TU",
+                  "WE",
+                  "TH",
+                  "FR"
+                ],
+                "freq": "WEEKLY"
+              },
+              "start": "20270104T093000@America/Chicago",
+              "title": "Stand-up"
+            },
+            "change": "created",
+            "kind": "event",
+            "uid": "standup@acme.example",
+            "window": {
+              "from": "20270104T153000Z",
+              "to": null
+            }
+          }
+        ],
+        "counts": {
+          "availability": 0,
+          "calendars": 0,
+          "changes": 2,
+          "eventsCreated": 2,
+          "eventsDeleted": 0,
+          "eventsUpdated": 0,
+          "imports": 0,
+          "resources": 0,
+          "zone": 0
+        },
+        "digest": "8fcb45b9e9d1028203ec634b61092c9b03bee4c5369385f84c8c7d68b9f2e269",
+        "name": "a weekday stand-up and a weekly planning review",
+        "ok": true,
+        "previous": [
+          {
+            "events": {
+              "planning@acme.example": null,
+              "standup@acme.example": null
+            },
+            "op": "restore"
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "after": {
+              "name": "Sam (imported)",
+              "owner": "mailto:sam@acme.example",
+              "x": [
+                "METHOD:PUBLISH",
+                "X-WR-CALNAME:Sam Rivera",
+                "X-WR-TIMEZONE:America/New_York"
+              ]
+            },
+            "change": "updated",
+            "id": "sam",
+            "kind": "calendar"
+          },
+          {
+            "after": {
+              "cal": "sam",
+              "desc": "/cc legal@acme.example before signing",
+              "dur": "PT45M",
+              "loc": "https://meet.google.com/abc-defg-hij",
+              "start": "20270112T170000Z",
+              "title": "Vendor call"
+            },
+            "change": "created",
+            "kind": "event",
+            "uid": "/calendars/sam/vendor-call.ics",
+            "window": {
+              "from": "20270112T170000Z",
+              "to": "20270112T194500Z"
+            }
+          },
+          {
+            "after": {
+              "att": [
+                {
+                  "addr": "mailto:alex@acme.example",
+                  "cn": "Alex Kim",
+                  "cutype": "INDIVIDUAL",
+                  "ps": "ACCEPTED",
+                  "role": "REQ-PARTICIPANT",
+                  "x": "X-NUM-GUESTS=0"
+                },
+                {
+                  "addr": "mailto:sam@acme.example",
+                  "cn": "Sam Rivera",
+                  "cutype": "INDIVIDUAL",
+                  "ps": "ACCEPTED",
+                  "role": "REQ-PARTICIPANT",
+                  "x": "X-NUM-GUESTS=0"
+                }
+              ],
+              "cal": "sam",
+              "desc": "Join Zoom Meeting\nhttps://zoom.us/j/98765432100?pwd=abcDEF123\n\nMeeting ID: 987 6543 2100\nPasscode: 4242",
+              "end": "20270105T113000@America/New_York",
+              "loc": "https://zoom.us/j/98765432100?pwd=abcDEF123",
+              "org": "mailto:sam@acme.example",
+              "ov": {
+                "20270119T110000@America/New_York": {
+                  "end": "20270119T143000@America/New_York",
+                  "loc": "https://zoom.us/j/98765432100?pwd=abcDEF123",
+                  "seq": 1,
+                  "start": "20270119T140000@America/New_York",
+                  "status": "CONFIRMED",
+                  "title": "Design sync (moved for the offsite)"
+                }
+              },
+              "rrule": {
+                "byday": [
+                  "TU"
+                ],
+                "freq": "WEEKLY"
+              },
+              "seq": 0,
+              "start": "20270105T110000@America/New_York",
+              "status": "CONFIRMED",
+              "title": "Design sync",
+              "transp": "OPAQUE",
+              "x": [
+                "BEGIN:VALARM",
+                "ACTION:DISPLAY",
+                "DESCRIPTION:This is an event reminder",
+                "TRIGGER:-P0DT0H10M0S",
+                "END:VALARM"
+              ],
+              "xp": {
+                "ORGANIZER": "CN=Sam Rivera"
+              }
+            },
+            "change": "created",
+            "kind": "event",
+            "uid": "design-sync@acme.example",
+            "window": {
+              "from": "20270105T160000Z",
+              "to": null
+            }
+          },
+          {
+            "after": {
+              "cal": "sam",
+              "end": "20270203",
+              "loc": "Lakeside Lodge",
+              "start": "20270201",
+              "title": "Team offsite",
+              "transp": "TRANSPARENT"
+            },
+            "change": "created",
+            "kind": "event",
+            "uid": "offsite-2027@acme.example",
+            "window": {
+              "from": "20270131T060000Z",
+              "to": "20270203T080000Z"
+            }
+          },
+          {
+            "availability": [],
+            "cal": "sam",
+            "dropped": [],
+            "events": 3,
+            "generatedUids": [],
+            "kind": "import",
+            "orphans": [],
+            "overrides": 1,
+            "truncated": [],
+            "zones": [
+              {
+                "method": "name",
+                "tzid": "America/New_York",
+                "zone": "America/New_York"
+              }
+            ]
+          }
+        ],
+        "counts": {
+          "availability": 0,
+          "calendars": 1,
+          "changes": 5,
+          "eventsCreated": 3,
+          "eventsDeleted": 0,
+          "eventsUpdated": 0,
+          "imports": 1,
+          "resources": 0,
+          "zone": 0
+        },
+        "digest": "f683c59ed23ef5d6997ccf72bbb20a59852674a63702eef19e8f37a3f4020b3a",
+        "name": "import Sam's Google calendar",
+        "ok": true,
+        "previous": [
+          {
+            "cals": {
+              "sam": {
+                "name": "Sam (imported)",
+                "owner": "mailto:sam@acme.example"
+              }
+            },
+            "events": {
+              "/calendars/sam/vendor-call.ics": null,
+              "design-sync@acme.example": null,
+              "offsite-2027@acme.example": null
+            },
+            "op": "restore"
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "after": {
+              "att": [
+                {
+                  "addr": "mailto:alex@acme.example",
+                  "ps": "ACCEPTED"
+                },
+                {
+                  "addr": "mailto:jo@acme.example",
+                  "ps": "ACCEPTED"
+                }
+              ],
+              "cal": "team",
+              "dur": "PT15M",
+              "ov": {
+                "20270115T093000@America/Chicago": {
+                  "att": [
+                    {
+                      "addr": "mailto:alex@acme.example",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:jo@acme.example",
+                      "ps": "ACCEPTED"
+                    }
+                  ],
+                  "dur": "PT30M",
+                  "res": [
+                    "room-a"
+                  ],
+                  "start": "20270115T093000@America/Chicago",
+                  "title": "Stand-up + demo"
+                }
+              },
+              "res": [
+                "room-a"
+              ],
+              "rrule": {
+                "byday": [
+                  "MO",
+                  "TU",
+                  "WE",
+                  "TH",
+                  "FR"
+                ],
+                "freq": "WEEKLY"
+              },
+              "start": "20270104T093000@America/Chicago",
+              "title": "Stand-up"
+            },
+            "change": "updated",
+            "kind": "event",
+            "uid": "standup@acme.example",
+            "window": {
+              "from": "20270115T153000Z",
+              "to": "20270115T174500Z"
+            }
+          }
+        ],
+        "counts": {
+          "availability": 0,
+          "calendars": 0,
+          "changes": 1,
+          "eventsCreated": 0,
+          "eventsDeleted": 0,
+          "eventsUpdated": 1,
+          "imports": 0,
+          "resources": 0,
+          "zone": 0
+        },
+        "digest": "4d66bc27211fb663675cc42155dcbec2e89f0d00ef3626784bcca6f0c5e62ca0",
+        "name": "retitle one stand-up",
+        "ok": true,
+        "previous": [
+          {
+            "events": {
+              "standup@acme.example": {
+                "att": [
+                  {
+                    "addr": "mailto:alex@acme.example",
+                    "ps": "ACCEPTED"
+                  },
+                  {
+                    "addr": "mailto:jo@acme.example",
+                    "ps": "ACCEPTED"
+                  }
+                ],
+                "cal": "team",
+                "dur": "PT15M",
+                "res": [
+                  "room-a"
+                ],
+                "rrule": {
+                  "byday": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "freq": "WEEKLY"
+                },
+                "start": "20270104T093000@America/Chicago",
+                "title": "Stand-up"
+              }
+            },
+            "op": "restore"
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "after": {
+              "att": [
+                {
+                  "addr": "mailto:alex@acme.example",
+                  "ps": "ACCEPTED"
+                },
+                {
+                  "addr": "mailto:jo@acme.example",
+                  "ps": "ACCEPTED"
+                }
+              ],
+              "cal": "team",
+              "dur": "PT15M",
+              "ov": {
+                "20270115T093000@America/Chicago": {
+                  "att": [
+                    {
+                      "addr": "mailto:alex@acme.example",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:jo@acme.example",
+                      "ps": "ACCEPTED"
+                    }
+                  ],
+                  "dur": "PT30M",
+                  "res": [
+                    "room-a"
+                  ],
+                  "start": "20270115T093000@America/Chicago",
+                  "title": "Stand-up + demo"
+                }
+              },
+              "res": [
+                "room-a"
+              ],
+              "rrule": {
+                "byday": [
+                  "MO",
+                  "TU",
+                  "WE",
+                  "TH",
+                  "FR"
+                ],
+                "freq": "WEEKLY",
+                "until": "20270301T152959Z"
+              },
+              "start": "20270104T093000@America/Chicago",
+              "title": "Stand-up"
+            },
+            "change": "updated",
+            "kind": "event",
+            "uid": "standup@acme.example",
+            "window": {
+              "from": "20270104T153000Z",
+              "to": null
+            }
+          },
+          {
+            "after": {
+              "att": [
+                {
+                  "addr": "mailto:alex@acme.example",
+                  "ps": "ACCEPTED"
+                },
+                {
+                  "addr": "mailto:jo@acme.example",
+                  "ps": "ACCEPTED"
+                }
+              ],
+              "cal": "team",
+              "dur": "PT15M",
+              "res": [
+                "room-a"
+              ],
+              "rrule": {
+                "byday": [
+                  "MO",
+                  "TU",
+                  "WE",
+                  "TH",
+                  "FR"
+                ],
+                "freq": "WEEKLY"
+              },
+              "start": "20270301T090000@America/Chicago",
+              "title": "Stand-up",
+              "x": [
+                "RELATED-TO;RELTYPE=SIBLING:standup@acme.example"
+              ]
+            },
+            "change": "created",
+            "kind": "event",
+            "uid": "standup@acme.example_R20270301T093000",
+            "window": {
+              "from": "20270301T150000Z",
+              "to": null
+            }
+          }
+        ],
+        "counts": {
+          "availability": 0,
+          "calendars": 0,
+          "changes": 2,
+          "eventsCreated": 1,
+          "eventsDeleted": 0,
+          "eventsUpdated": 1,
+          "imports": 0,
+          "resources": 0,
+          "zone": 0
+        },
+        "digest": "4899b07e8aca92a10cb6f29a4a1ade7289173e2d762c71194f87ba75519cf47d",
+        "name": "stand-up moves to 09:00 from March (this and following)",
+        "ok": true,
+        "previous": [
+          {
+            "events": {
+              "standup@acme.example": {
+                "att": [
+                  {
+                    "addr": "mailto:alex@acme.example",
+                    "ps": "ACCEPTED"
+                  },
+                  {
+                    "addr": "mailto:jo@acme.example",
+                    "ps": "ACCEPTED"
+                  }
+                ],
+                "cal": "team",
+                "dur": "PT15M",
+                "ov": {
+                  "20270115T093000@America/Chicago": {
+                    "att": [
+                      {
+                        "addr": "mailto:alex@acme.example",
+                        "ps": "ACCEPTED"
+                      },
+                      {
+                        "addr": "mailto:jo@acme.example",
+                        "ps": "ACCEPTED"
+                      }
+                    ],
+                    "dur": "PT30M",
+                    "res": [
+                      "room-a"
+                    ],
+                    "start": "20270115T093000@America/Chicago",
+                    "title": "Stand-up + demo"
+                  }
+                },
+                "res": [
+                  "room-a"
+                ],
+                "rrule": {
+                  "byday": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "freq": "WEEKLY"
+                },
+                "start": "20270104T093000@America/Chicago",
+                "title": "Stand-up"
+              },
+              "standup@acme.example_R20270301T093000": null
+            },
+            "op": "restore"
+          }
+        ]
+      },
+      {
+        "changes": [
+          {
+            "after": {
+              "att": [
+                {
+                  "addr": "mailto:alex@acme.example"
+                },
+                {
+                  "addr": "mailto:jo@acme.example",
+                  "ps": "TENTATIVE"
+                },
+                {
+                  "addr": "mailto:sam@acme.example"
+                }
+              ],
+              "cal": "team",
+              "dur": "PT1H",
+              "loc": "https://zoom.us/j/95550001111",
+              "ov": {
+                "20270121T140000@America/Chicago": {
+                  "att": [
+                    {
+                      "addr": "mailto:alex@acme.example"
+                    },
+                    {
+                      "addr": "mailto:jo@acme.example",
+                      "ps": "TENTATIVE"
+                    },
+                    {
+                      "addr": "mailto:sam@acme.example"
+                    }
+                  ],
+                  "dur": "PT1H",
+                  "loc": "https://zoom.us/j/95550001111",
+                  "start": "20270121T160000@America/Chicago",
+                  "title": "Planning review"
+                }
+              },
+              "rrule": {
+                "byday": [
+                  "TH"
+                ],
+                "count": 12,
+                "freq": "WEEKLY"
+              },
+              "start": "20270107T140000@America/Chicago",
+              "title": "Planning review"
+            },
+            "change": "updated",
+            "kind": "event",
+            "uid": "planning@acme.example",
+            "window": {
+              "from": "20270121T200000Z",
+              "to": "20270121T230000Z"
+            }
+          }
+        ],
+        "counts": {
+          "availability": 0,
+          "calendars": 0,
+          "changes": 1,
+          "eventsCreated": 0,
+          "eventsDeleted": 0,
+          "eventsUpdated": 1,
+          "imports": 0,
+          "resources": 0,
+          "zone": 0
+        },
+        "digest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+        "name": "move one planning review",
+        "ok": true,
+        "previous": [
+          {
+            "events": {
+              "planning@acme.example": {
+                "att": [
+                  {
+                    "addr": "mailto:alex@acme.example"
+                  },
+                  {
+                    "addr": "mailto:jo@acme.example",
+                    "ps": "TENTATIVE"
+                  },
+                  {
+                    "addr": "mailto:sam@acme.example"
+                  }
+                ],
+                "cal": "team",
+                "dur": "PT1H",
+                "loc": "https://zoom.us/j/95550001111",
+                "rrule": {
+                  "byday": [
+                    "TH"
+                  ],
+                  "count": 12,
+                  "freq": "WEEKLY"
+                },
+                "start": "20270107T140000@America/Chicago",
+                "title": "Planning review"
+              }
+            },
+            "op": "restore"
+          }
+        ]
+      },
+      {
+        "code": "UnknownResource",
+        "details": {
+          "index": 0,
+          "resource": "room-z",
+          "uid": "x@acme.example"
+        },
+        "name": "refused: unknown room",
+        "ok": false
+      }
+    ]
+  },
+  "script": {
+    "reads": [
+      "expand",
+      "freeBusy",
+      "findSlots",
+      "exportIcs"
+    ],
+    "sha256": "493a723d699ef84d955e9c0abd60f0ab691a33f19bf5c6bb45272054c10fdd36",
+    "steps": 7
+  }
+}

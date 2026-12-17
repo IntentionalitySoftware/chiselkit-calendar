@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import type { CallerContext } from "@chiselkit/brain";
@@ -95,6 +95,39 @@ export async function bundleWorker(dir: string, unique: string, v8Flags: string[
   writeFileSync(join(dir, "config.capnp"), configuration(unique, v8Flags));
   writeFileSync(join(dir, "caller.mjs"), `export default { async fetch(req, env) { const { ctx, method, input } = await req.json(); return Response.json(await env.BRAIN.call(ctx, method, input)); } }`);
   return Object.values(result.metafile.outputs).reduce((n, o) => n + o.bytes, 0);
+}
+
+/**
+ * The hosted Worker as host apps run it: the local workerd test artifact (dist/workerd, npm run build:worker)
+ * with its fixed-clock config, called through the Calendars Service Binding by the artifact's host bridge.
+ * module swaps calendar.mjs for another bundle (the engine-upgrade proof's simulated older release).
+ */
+export async function artifactHost(dir: string, artifact: string, module?: string): Promise<Host & { fault(artifact: string, kind: "throw" | "reset"): Promise<boolean>; use(module: string): Promise<void> }> {
+  const { serve, hostCall } = await import("../release-check.ts");
+  mkdirSync(join(dir, "data"), { recursive: true });
+  for (const f of ["host.mjs", "workerd.test.capnp"]) copyFileSync(at("dist", "workerd", f), join(dir, f));
+  const install = (m: string) => copyFileSync(m, join(dir, "calendar.mjs"));
+  install(module ?? at("dist", "workerd", "calendar.mjs"));
+  let served = await serve(dir, "workerd.test.capnp", join(dir, "data"));
+  const rpc = (body: unknown) => hostCall(served.port)(body);
+  const name = (m: string) => (m === "trace" ? "traceInstance" : m);
+  return {
+    name: "workerd",
+    call: (method, input = {}, ctx = context(artifact)) => rpc({ ctx, method: name(method), input }),
+    async fault(target, kind) {
+      return (await rpc({ fault: { artifact: target, kind } })).injected === true;
+    },
+    async restart() {
+      await served.stop();
+      served = await serve(dir, "workerd.test.capnp", join(dir, "data"));
+    },
+    async use(m) {
+      await served.stop();
+      install(m);
+      served = await serve(dir, "workerd.test.capnp", join(dir, "data"));
+    },
+    stop: () => served.stop(),
+  };
 }
 
 export async function workerdHost(dir: string, artifact: string, quiet = false): Promise<Host> {

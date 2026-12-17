@@ -1,0 +1,129 @@
+{
+  "bundle": {
+    "consoleCalls": 0,
+    "exports": [
+      "CalendarObject",
+      "Calendars",
+      "default"
+    ],
+    "imports": [
+      "cloudflare:workers"
+    ],
+    "sameAsTestArtifact": true
+  },
+  "config": {
+    "durableObjects": [
+      {
+        "class_name": "CalendarObject",
+        "name": "ARTIFACTS"
+      }
+    ],
+    "migrations": [
+      {
+        "new_sqlite_classes": [
+          "CalendarObject"
+        ],
+        "tag": "v1"
+      }
+    ],
+    "name": "chiselkit-calendar",
+    "observability": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    },
+    "preview_urls": false,
+    "routes": 0,
+    "staging": "chiselkit-staging-calendar",
+    "workers_dev": false
+  },
+  "contractSha256": "abad77383229afc4d1c064fe3de751b714995bb894f01d2de350a9091870181d",
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "problems": [],
+  "runtime": {
+    "faults": {
+      "created": true,
+      "reset:apply": {
+        "code": "EngineUnavailable",
+        "details": {
+          "reason": "reset",
+          "retryable": true
+        },
+        "injected": true,
+        "recovered": true
+      },
+      "reset:expand": {
+        "code": "EngineUnavailable",
+        "details": {
+          "reason": "reset",
+          "retryable": true
+        },
+        "injected": true,
+        "recovered": true
+      },
+      "retryAfterReset": "ok",
+      "throw:expand": {
+        "code": "EngineUnavailable",
+        "details": {
+          "reason": "exception",
+          "retryable": true
+        },
+        "injected": true,
+        "recovered": true
+      }
+    },
+    "fetch": {
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+        "PATCH",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "paths": [
+        "/",
+        "/calendars",
+        "/admin",
+        "/cdn-cgi/trace",
+        "/__scheduled"
+      ],
+      "statuses": [
+        "404/404/404"
+      ]
+    },
+    "methods": {
+      "badContext": "InvalidContext",
+      "count": 17,
+      "onMissingArtifact": {
+        "apply": "ArtifactNotFound",
+        "changesSince": "ArtifactNotFound",
+        "create": "InvalidRequest",
+        "describe": "ArtifactNotFound",
+        "destroy": "ok",
+        "expand": "ArtifactNotFound",
+        "exportIcs": "ArtifactNotFound",
+        "findSlots": "ArtifactNotFound",
+        "fork": "ArtifactNotFound",
+        "freeBusy": "ArtifactNotFound",
+        "head": "ArtifactNotFound",
+        "lastEdited": "ArtifactNotFound",
+        "migrate": "ArtifactNotFound",
+        "read": "ArtifactNotFound",
+        "revertTo": "ArtifactNotFound",
+        "traceInstance": "ArtifactNotFound",
+        "verifyIntegrity": "ArtifactNotFound"
+      }
+    },
+    "notExposed": [
+      "call",
+      "query",
+      "injectFault",
+      "markTombstone",
+      "tombstonePin",
+      "submitJob",
+      "trace",
+      "alarm"
+    ]
+  }
+}

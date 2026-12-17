@@ -226,3 +226,15 @@ Node's figure includes its TypeScript loader. In workerd, 15 MiB is about an eig
 | `maxExternalIntervals` | 20,000 | Two weeks of this team is about 1,100 intervals, so the limit covers `readCalendarAcross` with ten near-limit sources over several weeks. Longer windows across many artifacts are refused as `QueryTooLarge` rather than slowed down. |
 
 **Across artifacts.** `readCalendarAcross` costs one freeBusy per source artifact plus the findSlots itself. Ten near-limit personal artifacts over two weeks would add about 10 × 7 ms, plus each source's Brain read (a cold open is 21–96 ms in workerd, per the M4 measurement).
+
+## Release limits (M6, CHIS-179)
+
+The contract (`LIMITS` in `contract/source.ts`, published in `contract/contract.json`) adds two limits:
+
+| Limit | Value | Why |
+|---|---:|---|
+| `maxBusySources` | 16 | Other artifacts one `freeBusy`/`findSlots` may read busy time from. Each is a Brain read that may cold-open (21–96 ms in workerd), so 16 sources stay well under a second while covering a team plus its rooms (deviation V3). |
+| `maxInputBytes` | 4,194,304 | The hosted Worker's input guard, equal to Brain's `maxDeltaBytes`, because a larger input could never be committed (V2). Measured: the largest realistic `.ics` import (999,322 bytes, a Google/Outlook/Apple mix) is a 1,062,513-byte request, 25% of the guard (`proof/brain/worker.json`). |
+
+`LIMITS.brain` restates Brain's own limits at 34a48eb. Brain enforces them, and `npm run brain:pin` checks
+every value against the pinned checkout.
