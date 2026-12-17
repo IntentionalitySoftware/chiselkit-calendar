@@ -68,6 +68,12 @@ export const Attendee = z
 /** Unknown properties and components (VALARM, X-*, ...) kept as raw unfolded content lines for round-trip. */
 export const Raw = z.array(z.string().max(LIMITS.maxRawLength)).max(LIMITS.maxRawPerEvent);
 
+/** RDATE value (RFC 5545 3.8.5.2): a DATE / DATE-TIME, or a PERIOD as start/end or start/duration. */
+export const RdateValue = z.union([CalTime, z.object({ start: CalTime, end: CalTime }).strict(), z.object({ start: CalTime, dur: Duration }).strict()]);
+
+/** Unmodelled parameters of typed properties, keyed by property name (e.g. SUMMARY: "LANGUAGE=en-US"), same format as Attendee.x. */
+export const PropParams = z.record(z.string().regex(/^[A-Z][A-Z0-9-]{0,63}$/), z.string().max(LIMITS.maxRawLength));
+
 const instanceFields = {
   start: CalTime,
   end: opt(CalTime),
@@ -83,6 +89,7 @@ const instanceFields = {
   cat: opt(z.array(Text).max(64)),
   seq: opt(z.number().int().min(0)),
   x: opt(Raw),
+  xp: opt(PropParams),
 };
 
 /** A RECURRENCE-ID override. Keyed in Event.ov by the original instance start (CalTime). */
@@ -97,7 +104,7 @@ export const Event = z
     cal: Id,
     ...instanceFields,
     rrule: opt(Rrule),
-    rdate: opt(z.array(CalTime).max(LIMITS.maxRdates)),
+    rdate: opt(z.array(RdateValue).max(LIMITS.maxRdates)),
     exdate: opt(z.array(CalTime).max(LIMITS.maxRdates)),
     ov: opt(z.record(CalTime, Override)),
   })
@@ -158,6 +165,7 @@ const PatchFields = z
     res: opt(z.array(Id).max(LIMITS.maxAttendees).nullable()),
     cat: opt(z.array(Text).max(64).nullable()),
     x: opt(Raw.nullable()),
+    xp: opt(PropParams.nullable()),
   })
   .strict();
 
@@ -187,7 +195,7 @@ export const Edit = z.discriminatedUnion("op", [
       op: z.literal("setRecurrence"),
       uid: Uid,
       rrule: Rrule.nullable(),
-      rdate: opt(z.array(CalTime).max(LIMITS.maxRdates)),
+      rdate: opt(z.array(RdateValue).max(LIMITS.maxRdates)),
       exdate: opt(z.array(CalTime).max(LIMITS.maxRdates)),
     })
     .strict(),
@@ -242,6 +250,7 @@ export const Change = z.discriminatedUnion("kind", [
 
 export type CalTime = z.infer<typeof CalTime>;
 export type Rrule = z.infer<typeof Rrule>;
+export type RdateValue = z.infer<typeof RdateValue>;
 export type Attendee = z.infer<typeof Attendee>;
 export type Override = z.infer<typeof Override>;
 export type Event = z.infer<typeof Event>;

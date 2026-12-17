@@ -21,13 +21,15 @@
     "bench": "node scripts/bench.ts",
     "licences": "node scripts/licences.ts",
     "verify": "node scripts/verify.ts",
-    "brain:pin": "node scripts/brain-pin.ts"
+    "brain:pin": "node scripts/brain-pin.ts",
+    "ics:oracle": "node scripts/ics-oracle.ts",
+    "bench:ics": "node scripts/ics-bench.ts"
   },
   "dependencies": {
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@chiselkit/brain": "file:../.pins/chiselkit-brain-cba904e",
+    "@chiselkit/brain": "file:../.pins/chiselkit-brain-34a48eb",
     "@types/node": "24.19.5",
     "typescript": "7.0.2"
   }

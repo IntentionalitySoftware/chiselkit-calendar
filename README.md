@@ -2,7 +2,7 @@
 
 `@chiselkit/calendar` is a headless, deterministic calendar and scheduling engine that follows the ChiselKit standard: RFC 5545 recurrence, IANA time zones from a pinned tzdb release, free/busy, slot finding, semantic edits with exact changes, and `.ics` import/export.
 
-**Status: M1 (time core).** The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. Recurrence, `.ics`, edits and slot finding arrive in M2–M5.
+**Status: M3 (.ics import/export).** The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. M3 adds `src/ics/`: an RFC 5545/7953 parser, `importIcs` into the state (Windows and custom VTIMEZONEs mapped to IANA zones by matching their rules against tzdb), and a deterministic, paged `exportIcs` that generates VTIMEZONEs from tzdb ([contract](docs/contract.md#icalendar-importexport-srcics-m3)). Recurrence, edits and slot finding arrive in M2, M4 and M5.
 
 ## Layout
 
@@ -11,10 +11,10 @@
 | `src/` | The kit: Zod schemas and types ([docs/contract.md](docs/contract.md)), errors, limits, engine identity, the compiled tzdb table (`src/tz/`) and the time core (`src/time/`). Runtime dependency: `zod` only. |
 | `tzdb/` | `pin.json` (release, URLs, SHA-256) and `manifest.json`, which records the build outputs. |
 | `oracle/` | uv-locked Python oracle: python-dateutil, icalendar and recurring-ical-events (LGPL, external test oracle only). |
-| `vectors/` | RFC 5545 §3.8.5.3 examples transcribed as data, the seed for zone-transition vectors, and the seed for the time-core property tests (`vectors/time/seed.json`). |
-| `expected/` | Locked oracle outputs. |
+| `vectors/` | RFC 5545 §3.8.5.3 examples transcribed as data, the seed for zone-transition vectors, the seed for the time-core property tests (`vectors/time/seed.json`), the synthetic `.ics` corpus shaped like Google, Outlook and Apple exports (`vectors/ics/`, byte-exact) and the seed for the `.ics` property tests (`vectors/ics-seed.json`). |
+| `expected/` | Locked oracle outputs, the kit's export of each corpus file (`expected/ics/`) and the icalendar round-trip verdicts (`ics-oracle.jsonl`). |
 | `docs/` | [Deviation register](docs/deviations.md), [limits](docs/limits.md), [contract](docs/contract.md). |
-| `vendor/brain-types/` | Byte-exact copy of Brain's type surface at cba904e, used to type-check the kit in CI. |
+| `vendor/brain-types/` | Byte-exact copy of Brain's type surface at 34a48eb, used to type-check the kit in CI. |
 
 ## Verify
 
@@ -32,14 +32,15 @@ npm run verify
 - a rebuild of tzdb 2026f from the pinned tarballs, using zic built from the same release, compared byte-for-byte with the committed table and TZif digest;
 - regeneration of the seeded vectors and a re-run of the oracle, compared with `expected/`;
 - the D1 adapter worked cases;
-- the size measurement;
-- the unit tests, including the time-core gate: all 83,352 oracle resolution points in each disambiguation mode, and every offset change from 1900 to 2100 in every zone checked against a second, independent `zic -b fat` build.
+- the size measurement and the largest realistic `.ics` import per export shape (`docs/ics-size.json`);
+- the `.ics` round-trip gate: every corpus file is imported and exported, and the locked icalendar 7.3.3 must find the export semantically equal to the original, with every exported VTIMEZONE matching the pinned tzdb;
+- the unit tests, including the time-core gate (all 83,352 oracle resolution points in each disambiguation mode, and every offset change from 1900 to 2100 in every zone checked against a second, independent `zic -b fat` build) and the `.ics` gates (export → import → export byte-exact on the corpus and on seeded random states, folding/escaping properties, generated VTIMEZONEs for all 344 zones).
 
-Locally it also checks the vendored Brain types against the `file:` pin at `../.pins/chiselkit-brain-cba904e`.
+Locally it also checks the vendored Brain types against the `file:` pin at `../.pins/chiselkit-brain-34a48eb`.
 
-`npm run bench` measures resolver throughput (not part of verify).
+`npm run bench` measures resolver throughput and `npm run bench:ics` parse/import/export throughput (neither is part of verify).
 
-To regenerate after an intentional change, run `npm run tzdb`, `npm run oracle` or `node test/size/measure.ts`, then review the diff.
+To regenerate after an intentional change, run `npm run tzdb`, `npm run oracle`, `npm run ics:oracle`, `node test/size/measure.ts` or `node scripts/ics-measure.ts`, then review the diff.
 
 ## Licence
 

@@ -2,7 +2,7 @@
 
 The kit is `calendarKit` in `src/kit.ts`. It structurally implements Brain's
 `Kit<State, Edit, Change[], State, Edit[] | null>` without importing Brain. `test/kit.test.ts`
-checks assignability against Brain's type surface, vendored at cba904e, and against the generic
+checks assignability against Brain's type surface, vendored at 34a48eb, and against the generic
 constraints of `jsonBackend`. In P0, `apply` validates edits and then returns `Unsupported`.
 Behaviour lands in M1–M5.
 
@@ -21,8 +21,12 @@ Compact JSON. Each series is stored once, and instances are always derived, neve
   `att[]` (`addr`, `cn`, `role`, `ps` = PARTSTAT, `rsvp`, `cutype`, raw `x` params), `res[]`
   (resource ids), `cat[]`, `seq`, `rrule` (structured RFC 5545 rule parts in lower case), `rdate[]`,
   `exdate[]`, and `ov`. `ov` maps a recurrence id to an override, with `range: "THISANDFUTURE"`
-  when needed. Unknown properties and components, such as VALARM and X-props, live in `x[]` as raw
-  unfolded content lines so they round-trip.
+  when needed. An override is a complete instance (RFC 5545): a field it lacks is absent, never
+  inherited from the master. Unknown properties and components, such as VALARM and X-props, live in
+  `x[]` as raw unfolded content lines so they round-trip. `xp` holds the parameters of typed properties
+  that have no typed slot, keyed by property name (`{ SUMMARY: "LANGUAGE=en-US", ORGANIZER: "CN=Lead" }`),
+  in the same format as `Attendee.x`. `rdate[]` items are a `CalTime` or an RDATE;VALUE=PERIOD as
+  `{ start, end }` or `{ start, dur }`.
 - **zone** is the calendar's own zone. Only `setCalendarZone` changes it; host `Inputs.timeZone`
   never does (the Sheet precedent).
 - **Availability** is weekly working windows in a zone, shaped after RFC 7953 VAVAILABILITY.
@@ -101,6 +105,66 @@ floating) and must not precede it; DURATION gives start + duration and must not 
 neither, a DATE lasts one day and a DATE-TIME ends at its start. `eventBounds` returns the busy
 interval `[start, end)` as instants, so an all-day event is `[midnight, next midnight)` in the
 evaluation zone (23 or 25 hours across DST, shorter when midnight is in a gap).
+
+## iCalendar import/export (`src/ics/`, M3)
+
+Pure functions; M4 wires `importIcs` into `apply` and `exportIcs` into the kit-owned read entrypoint.
+
+| Function | What it does |
+|---|---|
+| `decodeIcs(bytes)` | UTF-8 bytes to text. Folds are removed **before** decoding, so a fold that splits a multi-byte character (Google, Outlook) decodes correctly. Invalid UTF-8 is `IcsParseError`. Hosts holding bytes should pass the result to `importIcs`. |
+| `parseIcs(text, { zone?, clockMs?, resources? })` | Text to state records (`events`, `avail`, calendar-level raw lines) plus an `ImportReport`. All-or-nothing. |
+| `importIcs(state, { cal, ics, mode? }, { clockMs? })` | Applies an `importIcs` edit. Returns `{ state, report }` or a failure; the input state is never modified, and nothing partial is ever returned. |
+| `exportIcs(state, { cal?, clockMs, after?, maxBytes? })` | Deterministic iCalendar text, `{ ics, bytes, events, next }`. |
+
+**Import limits and modes.** The `.ics` text is measured in UTF-8 bytes: above `maxIcsBytes` it is
+`IcsTooLarge { limit: "icsBytes", actual, max }`. The resulting state must hold at most `maxEvents`
+series and `maxStateBytes` canonical bytes, else `CalendarTooLarge { limit: "events" | "bytes", actual, max }`.
+A series over a per-event guard (attendees, RDATE/EXDATE, overrides) is `CalendarTooLarge` with
+`details.uid`. `merge` (default) upserts by UID; `replace` first removes the calendar's events. A UID that
+belongs to another calendar is `DuplicateId`. The target calendar must exist (`UnknownCalendar`).
+VCALENDAR properties other than VERSION/PRODID/CALSCALE, and components the kit does not model
+(VTODO, VJOURNAL, X- components, VAVAILABILITY it cannot map), go to the calendar's `x` (replace sets
+them; merge adds units not already present). METHOD is kept as data.
+
+**Mapping.** UID is the key; DTSTART/DTEND/DURATION, RRULE, RDATE, EXDATE, SUMMARY, LOCATION,
+DESCRIPTION, STATUS, TRANSP, ORGANIZER, ATTENDEE (CN, ROLE, PARTSTAT, RSVP, CUTYPE typed, other
+parameters in `x`), CATEGORIES and SEQUENCE are typed; RECURRENCE-ID (with RANGE=THISANDFUTURE) keys an
+override. Everything else is raw, in file order (properties, then components), with TZID parameters
+rewritten to the IANA zone they map to. DTSTAMP is not stored. ATTENDEE/RESOURCES lines that the exporter
+wrote for a state resource map back to `res`. URLs, paths and `data:` URIs are ordinary text and are
+stored unescaped (Brain 34a48eb+, see limits.md).
+
+**Strict where a value would change meaning** (typed refusals naming `uid`, `prop` and `line`):
+invalid DATE/DATE-TIME, DTEND before DTSTART or of a different value type, DTEND with DURATION, no
+DTSTART (`IcsParseError`), invalid or unsupported RRULE parts (RSCALE, SKIP), EXRULE, RANGE=THISANDPRIOR
+(`InvalidRecurrence`), a TZID that cannot be mapped (`InvalidZone`, `details.reason`), two different
+components with one UID or RECURRENCE-ID (`DuplicateId`), a non-Gregorian CALSCALE, malformed lines,
+unbalanced BEGIN/END. **Lenient where exports are sloppy:** CRLF, LF or CR line endings; space or tab
+folds; blank lines; a byte-order mark; lower-case names; a missing final END:VCALENDAR; identical
+duplicate components; a VEVENT without UID (a deterministic `chiselkit-<hash>@generated` UID); unquoted
+`TZID=tzone://…`; lenient DURATION (T4).
+
+**Time zones.** A TZID that is an IANA name or link (any case, or behind a path prefix such as
+`/mozilla.org/20070129_1/Europe/Berlin`) maps directly. Any other TZID with a VTIMEZONE (Windows names,
+"Customized Time Zone", "(UTC-08:00) Pacific Time…") maps by **matching its rules** against every zone
+of the pinned tzdb over the years the file uses (deviation I2). No external mapping data is used: CLDR's
+windowsZones is Unicode-3.0, not MIT/Apache-2.0. `ImportReport.zones` lists each TZID with the zone,
+method (`name`, `prefix`, `rules`, `utc-fallback`), years and whether the match was exact.
+
+**Export.** VCALENDAR (VERSION, PRODID, CALSCALE, preserved calendar properties), then a VTIMEZONE for
+every zone used (generated from the pinned tzdb, valid from the year before the earliest value), VEVENTs
+by UID (each master then its overrides by RECURRENCE-ID), VAVAILABILITY by owner, preserved calendar
+components. Properties in a fixed order with preserved raw lines last; lines folded at 75 octets
+without splitting a character; CRLF; every DTSTAMP is `clockMs`. `exportIcs` → `importIcs` → `exportIcs`
+is byte-exact. **Paging:** events are paged by UID; each page is a complete VCALENDAR of at most
+`maxBytes` (default `maxIcsBytes`, so every page imports back) and holds at least one series; pass
+`next` as `after` for the following page (`null` when done). Availability and calendar-level components
+come on the first page.
+
+**Report** (`ImportReport`): `created`/`updated`/`deleted` UIDs, `events`, `overrides`,
+`availability` owners, `zones`, `dropped` (raw lines over the guards), `truncated` (text over
+`maxTextLength`), `orphans` (RECURRENCE-IDs without a master) and `generatedUids`.
 
 ## Time-zone data
 
