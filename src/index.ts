@@ -25,3 +25,5 @@ export { calendarKit, emptyState, parseEdits, parseState, type Applied, type App
 export * from "./time/index.ts";
 export * from "./recur/index.ts";
 export { TZDB_VERSION, canonicalZoneName, linkNames, zoneData, zoneNames, type ZoneData, type ZoneType } from "./tz/table.ts";
+export * from "./ics/index.ts";
+export { canonicalBytes, canonicalJson, utf8Length } from "./canonical.ts";

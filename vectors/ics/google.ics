@@ -1,0 +1,410 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Platform Team
+X-WR-TIMEZONE:America/Chicago
+X-WR-CALDESC:Shared planning calendar for the example.com platform team (sy
+ nthetic sample)
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+X-LIC-LOCATION:America/Chicago
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270111T100000
+DTEND;TZID=America/Chicago:20270111T103000
+RRULE:FREQ=WEEKLY;BYDAY=MO
+EXDATE;TZID=America/Chicago:20270125T100000
+EXDATE;TZID=America/Chicago:20270531T100000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:e6n98kqdd7t4uc55i0ij69m4dh@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=
+ TRUE;CN=Bea Lindqvist;X-NUM-GUESTS=0:mailto:bea.lindqvist@example.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=OPT-PARTICIPANT;PARTSTAT=TENTATIVE;RSVP=TRU
+ E;CN=Chidi Okonkwo;X-NUM-GUESTS=0:mailto:chidi.okonkwo@example.org
+X-GOOGLE-CONFERENCE:https://meet.google.com/qzx-mwbt-rkd
+CREATED:20260901T150000Z
+DESCRIPTION:Weekly platform sync. Agenda lives in the team doc.\n\n-::~:~::
+ ~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~::~
+ :~::-\nJoin with Google Meet: https://meet.google.com/qzx-mwbt-rkd\nOr dia
+ l: (US) +1 555-010-4182 PIN: 418273956#\nMore phone numbers: https://tel.m
+ eet/qzx-mwbt-rkd?pin=4182739560\n\nLearn more about Meet at: https://suppo
+ rt.google.com/a/users/answer/9282720\n\nPlease do not edit this section.\n
+ -::~:~::~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:
+ ~:~:~::~:~::-
+LAST-MODIFIED:20261130T211512Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Platform weekly sync
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H10M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270209T140000
+DTEND;TZID=America/Chicago:20270209T143000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:e6n98kqdd7t4uc55i0ij69m4dh@google.com
+RECURRENCE-ID;TZID=America/Chicago:20270208T100000
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Bea Lindqvist;X-NUM-GUESTS=0:mailto:bea.lindqvist@example.com
+X-GOOGLE-CONFERENCE:https://meet.google.com/qzx-mwbt-rkd
+CREATED:20260901T150000Z
+DESCRIPTION:Moved to Tuesday because of the release freeze.\n\n-::~:~::~:~:
+ ~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~::~:~::
+ -\nJoin with Google Meet: https://meet.google.com/qzx-mwbt-rkd\nOr dial: (
+ US) +1 555-010-4182 PIN: 418273956#\nMore phone numbers: https://tel.meet/
+ qzx-mwbt-rkd?pin=4182739560\n\nLearn more about Meet at: https://support.g
+ oogle.com/a/users/answer/9282720\n\nPlease do not edit this section.\n-::~
+ :~::~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:
+ ~::~:~::-
+LAST-MODIFIED:20270201T160203Z
+LOCATION:
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Platform weekly sync (moved)
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H10M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20270120T130000
+DTEND;TZID=America/New_York:20270120T140000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=dana.reyes@example.org:mailto:dana.reyes@example.org
+UID:g7on2g1ccd6ks1ib0kj56l6862@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=dana.reyes@example.org;X-NUM-GUESTS=0:mailto:dana.reyes@example.org
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+CREATED:20261210T140100Z
+DESCRIPTION:Dana Reyes is inviting you to a scheduled Zoom meeting.\n\nJoin
+  Zoom Meeting\nhttps://zoom.us/j/95551234567?pwd=dGVzdFBhc3N3b3JkMTIzNDU2N
+ zg5MA.1\n\nMeeting ID: 955 5123 4567\nPasscode: 482913\n\n---\n\nOne tap m
+ obile\n+15550101234\,\,95551234567#\,\,\,\,*482913# US
+LAST-MODIFIED:20261210T140100Z
+LOCATION:https://zoom.us/j/95551234567?pwd=dGVzdFBhc3N3b3JkMTIzNDU2Nzg5MA.1
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Example Org <> Platform: integration review
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H10M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20270315T150000Z
+DTEND:20270315T160000Z
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Platform Team:mailto:c_nae3klos6j1m3rahllato98eqim797hbohhlqi7
+ n@group.calendar.google.com
+UID:43fe4pl8mn9m0keqslj6knq74c@google.com
+CREATED:20270102T090000Z
+DESCRIPTION:<p>Vendor demo of the <b>new routing engine</b>.</p><ul><li>Lat
+ ency\, numbers</li><li>Pricing\; tiers</li></ul><p>Notes: <a href="https:/
+ /docs.example.com/demo?id=42&amp\;v=2">demo notes</a></p>
+LAST-MODIFIED:20270102T090500Z
+LOCATION:Conference Room 4B (12)
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Vendor demo: routing engine
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270705
+DTEND;VALUE=DATE:20270706
+DTSTAMP:20261216T180000Z
+UID:08ta0r9ntmulk58i37vst9jgc3@google.com
+CLASS:PUBLIC
+CREATED:20261120T120000Z
+DESCRIPTION:Office closed
+LAST-MODIFIED:20261120T120000Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Independence Day (observed)
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270922
+DTEND;VALUE=DATE:20270925
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:geubdauiiv4r92mrkl37luap4a@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Élodie Fournier;X-NUM-GUESTS=0:mailto:elodie.fournier@example.org
+CREATED:20270301T080000Z
+DESCRIPTION:Équipe plateforme — séminaire annuel. Départ en navette à
+  08h00 depuis la gare de Saint-Gervais-les-Bains–Le Fayet. Prévoir des 
+ chaussures de randonnée et un coupe-vent\; le dîner du jeudi est au refu
+ ge.
+LAST-MODIFIED:20270301T081500Z
+LOCATION:Hôtel Mont-Blanc\, 62 Allée du Majestic\, Chamonix\, France
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Offsite à Chamonix 🏔️
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270105T150000
+DTEND;TZID=America/Chicago:20270105T160000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20270331T045959Z;BYDAY=TU,TH
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:uidnequ5c34s36er8eg8dklvoj@google.com
+CREATED:20261201T100000Z
+DESCRIPTION:Drop-in help for new hires.\n\n-::~:~::~:~:~:~:~:~:~:~:~:~:~:~:
+ ~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~::~:~::-\nJoin with Google 
+ Meet: https://meet.google.com/hkv-pnod-yta\nOr dial: (US) +1 555-010-7301 
+ PIN: 730114682#\nMore phone numbers: https://tel.meet/hkv-pnod-yta?pin=730
+ 1146820\n\nLearn more about Meet at: https://support.google.com/a/users/an
+ swer/9282720\n\nPlease do not edit this section.\n-::~:~::~:~:~:~:~:~:~:~:
+ ~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~::~:~::-
+X-GOOGLE-CONFERENCE:https://meet.google.com/hkv-pnod-yta
+LAST-MODIFIED:20261201T100000Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Onboarding office hours
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270112T090000
+DTEND;TZID=America/Chicago:20270112T094500
+RRULE:FREQ=MONTHLY;BYDAY=2TU
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:mv05kbtlbdaqhvcq7sc7dmftbe@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+ATTENDEE;CUTYPE=GROUP;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE;CN=S
+ ecurity Rotation;X-NUM-GUESTS=0:mailto:security-rotation@example.com
+CREATED:20261115T190000Z
+DESCRIPTION:Review vendor patches and schedule the rollout window.
+LAST-MODIFIED:20261115T190000Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Patch Tuesday review
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H10M0S
+END:VALARM
+BEGIN:VALARM
+ACTION:EMAIL
+DESCRIPTION:This is an event reminder
+SUMMARY:Alarm notification
+ATTENDEE:mailto:avery.quinn@example.com
+TRIGGER:-P0DT0H30M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;VALUE=DATE:20270418
+DTEND;VALUE=DATE:20270419
+RRULE:FREQ=YEARLY
+DTSTAMP:20261216T180000Z
+UID:pbrntoaq7meefe8n1pb20cdq7f@google.com
+CREATED:20260410T120000Z
+DESCRIPTION:
+LAST-MODIFIED:20260410T120000Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:🎂 Jordan Ellis's birthday
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P1DT15H0M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Zurich:20270602T093000
+DTEND;TZID=Europe/Zurich:20270602T110000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:rjqno0mvt4cqolroocdqjvejab@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Jürgen Müller;X-NUM-GUESTS=0:mailto:juergen.mueller@example.org
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=山田 花子;X-NUM-GUESTS=0:mailto:hanako.yamada@example.jp
+CREATED:20270410T070000Z
+DESCRIPTION:Gemeinsame Planung für das Café-Projekt — bitte Unterlagen 
+ vorab lesen. 日本語チームからの参加者もいます。資料は�
+ ��前に共有します。会議室は３階の「富士」です。🎉�
+ �� Übersetzung folgt\; Grüße aus Zürich ☕☕☕ und 東京 🗼
+LAST-MODIFIED:20270410T070200Z
+LOCATION:Café Grünfeld\, Bahnhofstraße 1\, 8001 Zürich
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Café ☕ sync — Zürich & 日本語チーム 🎉
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H10M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270817T110000
+DTEND;TZID=America/Chicago:20270817T120000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:61q1i4jr9010n0b98qq4iene6b@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=TENTATIVE;RSVP=TRU
+ E;CN=Fatima Haddad;X-NUM-GUESTS=0:mailto:fatima.haddad@example.org
+CREATED:20270801T090000Z
+DESCRIPTION:Tentative — waiting on budget sign-off.
+LAST-MODIFIED:20270801T090000Z
+LOCATION:Room 2A
+SEQUENCE:0
+STATUS:TENTATIVE
+SUMMARY:Budget pre-read
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:EMAIL
+DESCRIPTION:This is an event reminder
+SUMMARY:Alarm notification
+ATTENDEE:mailto:avery.quinn@example.com
+TRIGGER:-P0DT0H30M0S
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H10M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20271012T160000
+DTEND;TZID=America/Chicago:20271012T170000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:g41r9busk4c5von6mios6j3v6v@google.com
+CREATED:20270901T090000Z
+DESCRIPTION:
+LAST-MODIFIED:20271001T090000Z
+LOCATION:
+SEQUENCE:3
+STATUS:CANCELLED
+SUMMARY:Architecture council (cancelled)
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20251103T150000
+DTEND;TZID=America/Chicago:20251103T160000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:ojsjk93ds4m6um5f40spdh0dpl@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+CREATED:20251020T090000Z
+DESCRIPTION:Look back at the Q3 launch.
+LAST-MODIFIED:20251020T090000Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Kickoff retro
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20280111T130000
+DTEND;TZID=America/Chicago:20280111T140000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:1qh3bih5p6rba3sact3ckgk5m3@google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE
+ ;CN=Avery Quinn;X-NUM-GUESTS=0:mailto:avery.quinn@example.com
+ATTENDEE;CUTYPE=RESOURCE;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE;
+ CN=Room 7 North (8);X-NUM-GUESTS=0:mailto:c_q07a93tsaeu870m08co17nnemcvcvk
+ @resource.calendar.google.com
+ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=DECLINED;RSVP=TRUE
+ ;CN=Gus Petrakis;X-NUM-GUESTS=0:mailto:gus.petrakis@example.com
+X-GOOGLE-CONFERENCE:https://meet.google.com/rwe-ktyu-vbn
+CREATED:20271201T090000Z
+DESCRIPTION:-::~:~::~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~
+ :~:~:~:~:~:~:~:~::~:~::-\nJoin with Google Meet: https://meet.google.com/r
+ we-ktyu-vbn\nOr dial: (US) +1 555-010-5520 PIN: 552019384#\nMore phone num
+ bers: https://tel.meet/rwe-ktyu-vbn?pin=5520193840\n\nLearn more about Mee
+ t at: https://support.google.com/a/users/answer/9282720\n\nPlease do not e
+ dit this section.\n-::~:~::~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~:~
+ :~:~:~:~:~:~:~:~:~:~:~:~::~:~::-
+LAST-MODIFIED:20271201T091000Z
+LOCATION:Room 7 North (8)
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:2028 roadmap readout
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:This is an event reminder
+TRIGGER:-P0DT0H10M0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20280311T013000
+DTEND;TZID=America/Chicago:20280311T033000
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:ukav375hnhvavltiflljkv3bfe@google.com
+CREATED:20280201T090000Z
+DESCRIPTION:Maintenance window that spans the spring-forward gap.
+LAST-MODIFIED:20280201T090000Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:DB maintenance window
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270415T080000
+DTEND;TZID=America/Chicago:20270415T083000
+RRULE:FREQ=MONTHLY;COUNT=6;BYMONTHDAY=15
+DTSTAMP:20261216T180000Z
+ORGANIZER;CN=Avery Quinn:mailto:avery.quinn@example.com
+UID:7uc1ntik0pdht3b8lmj5p4ugq7@google.com
+CREATED:20270401T090000Z
+DESCRIPTION:Payroll cut-off reminder.
+LAST-MODIFIED:20270401T090000Z
+LOCATION:
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Payroll cut-off
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

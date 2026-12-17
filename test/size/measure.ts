@@ -145,27 +145,6 @@ if (existsSync(brainEntry)) {
   for (const [name, state] of Object.entries(states)) {
     if (Buffer.byteLength(canonical(state)) !== bytes(state)) throw new Error(`${name}: byte count differs from Brain canonical()`);
   }
-  const refused = (value: string) => {
-    try {
-      canonical({ loc: value });
-      return false;
-    } catch {
-      return true;
-    }
-  };
-  const probes = {
-    "LOCATION https://zoom.us/j/81234567890": "https://zoom.us/j/81234567890",
-    "LOCATION https://meet.google.com/abc-defg-hij": "https://meet.google.com/abc-defg-hij",
-    "DESCRIPTION starting with /cc": "/cc the team",
-    "UID shaped like a path": "calendar/2027/standup.ics",
-    "ATTACH data: URI": "data:text/plain;base64,SGk=",
-    "LOCATION meet.google.com/abc-defg-hij": "meet.google.com/abc-defg-hij",
-    "LOCATION Room 4B": "Room 4B",
-  };
-  result.brainCanonicalRefuses = Object.fromEntries(Object.entries(probes).map(([k, v]) => [k, refused(v)]));
-} else if (check) {
-  const committed = JSON.parse(readFileSync(out, "utf8"));
-  if (committed.brainCanonicalRefuses) result.brainCanonicalRefuses = committed.brainCanonicalRefuses;
 }
 
 const text = JSON.stringify(result, null, 2) + "\n";

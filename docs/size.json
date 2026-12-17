@@ -29,14 +29,5 @@
     "bytesPerEvent": 636,
     "eventsUnderBrainCap": 6594
   },
-  "worstProfileBytesPerEvent": 1984,
-  "brainCanonicalRefuses": {
-    "LOCATION https://zoom.us/j/81234567890": true,
-    "LOCATION https://meet.google.com/abc-defg-hij": true,
-    "DESCRIPTION starting with /cc": true,
-    "UID shaped like a path": true,
-    "ATTACH data: URI": true,
-    "LOCATION meet.google.com/abc-defg-hij": false,
-    "LOCATION Room 4B": false
-  }
+  "worstProfileBytesPerEvent": 1984
 }

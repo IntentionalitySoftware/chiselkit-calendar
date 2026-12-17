@@ -1,4 +1,4 @@
-// Brain LIMITS at cba904e (src/common.ts), restated for CI, which cannot read the private Brain repo.
+// Brain LIMITS at 34a48eb (src/common.ts), restated for CI, which cannot read the private Brain repo.
 // npm run brain:pin checks these values against the local pin.
 export const LIMITS = {
   maxRequestBytes: 1_048_576,
