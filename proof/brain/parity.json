@@ -1,0 +1,579 @@
+{
+  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "clockMs": 1797422400000,
+  "engine": "chiselkit-calendar/0.0.0 state/1 tzdb/2026f",
+  "final": {
+    "conflicts": 1,
+    "state": "332658f60a253f68034db13a5d0452f4ed7bee4c316c07672e7b1506418c86ce",
+    "valid": true,
+    "weekInstances": 8
+  },
+  "method": "Brain tests/conformance.ts assertEditParity per step: standalone calendarKit vs openNodeBrain (SQLite) and vs private workerd BrainObject + calendarBackend; observations = state digest, describe(4000), verifyIntegrity, expand of one week and freeBusy over four months through readCalendarAt, and the first exportIcs page. Node and workerd receipts (Written) are also compared with each other.",
+  "seed": "calendar-proof",
+  "steps": [
+    {
+      "changes": [
+        "calendar:created:sam",
+        "calendar:created:team",
+        "resource:created:room-a",
+        "resource:created:room-b",
+        "availability:created:mailto:alex@acme.example"
+      ],
+      "counts": {
+        "edits": 5
+      },
+      "digest": "ce94cd48ba849025521980a9e3436c9f1ec000c330d12acd876512af3fc5cae8",
+      "domainCounts": {
+        "availability": 1,
+        "calendars": 2,
+        "changes": 5,
+        "eventsCreated": 0,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 0,
+        "resources": 2,
+        "zone": 0
+      },
+      "name": "setup calendars, rooms and working hours",
+      "ok": true,
+      "ops": [
+        "addCalendar",
+        "addCalendar",
+        "addResource",
+        "addResource",
+        "setAvailability"
+      ],
+      "previous": 1,
+      "state": "e889747752fd78b271e7d9a5059a25b7e78c794498d6fdaa6d672b517fda2f51",
+      "step": 1,
+      "tx": "1"
+    },
+    {
+      "changes": [
+        "event:created:standup@acme.example [20270104T153000Z, ∞)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "357175a10d1f5a94703d49c71736757b241426865f3e4cbcc5162cc914086e96",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 1,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "create the daily stand-up",
+      "ok": true,
+      "ops": [
+        "createEvent"
+      ],
+      "previous": 1,
+      "state": "4d102eb6a1eed52181fb7f2ce2b6f22e10aa9df8630903b831e88ca2af3171e1",
+      "step": 2,
+      "tx": "2"
+    },
+    {
+      "changes": [
+        "event:created:1on1-jo@acme.example [20270107T210000Z, ∞)",
+        "event:created:deadline@acme.example [20270128T060000Z, 20270130T080000Z)",
+        "event:created:q1-review@acme.example [20270120T160000Z, 20270120T193000Z)"
+      ],
+      "counts": {
+        "edits": 3
+      },
+      "digest": "a66431f9fe2cb2346cca623e05a29ee3c21e3742bd4d4450dc5823d4ad207a98",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 3,
+        "eventsCreated": 3,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "create a biweekly 1:1, a planning review with a Zoom link and an all-day deadline",
+      "ok": true,
+      "ops": [
+        "createEvent",
+        "createEvent",
+        "createEvent"
+      ],
+      "previous": 1,
+      "state": "f29d34aefa699abfb20ab4978b9abd0e83880f15d7c47311a09254b98513fb8e",
+      "step": 3,
+      "tx": "3"
+    },
+    {
+      "changes": [
+        "calendar:updated:sam",
+        "event:created:/calendars/sam/vendor-call.ics [20270112T170000Z, 20270112T194500Z)",
+        "event:created:design-sync@acme.example [20270105T160000Z, ∞)",
+        "event:created:offsite-2027@acme.example [20270131T060000Z, 20270203T080000Z)",
+        "import:sam"
+      ],
+      "counts": {
+        "edits": 5
+      },
+      "digest": "ac4c43c0d7f1b285d0a06c365653495efba2cd90580db4feef641390f8fa63ed",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 1,
+        "changes": 5,
+        "eventsCreated": 3,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 1,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "import Sam's Google calendar (Zoom/Meet URLs, path-shaped UID)",
+      "ok": true,
+      "ops": [
+        "importIcs"
+      ],
+      "previous": 1,
+      "state": "d5524238dbf5ea7b3b72e0443775415be86c7fa153f89427714f5b028651588f",
+      "step": 4,
+      "tx": "4"
+    },
+    {
+      "changes": [
+        "event:updated:standup@acme.example [20270115T153000Z, 20270115T174500Z)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "bf86cb87bee010ec495a02d662c74c90ee0be428a8fae2437012d8b06c59109b",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 0,
+        "eventsDeleted": 0,
+        "eventsUpdated": 1,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "retitle one stand-up",
+      "ok": true,
+      "ops": [
+        "updateEvent"
+      ],
+      "previous": 1,
+      "state": "96579030ab85323e2f1cf6a3ea4be0f5a45716f26cd7eb9b88ac79d90cac92cd",
+      "step": 5,
+      "tx": "5"
+    },
+    {
+      "changes": [
+        "event:updated:standup@acme.example [20270120T153000Z, 20270120T181500Z)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "00b0a912e87c91d851114becd219f40bd028e9ecda8f8e6e9172c4efaa6c04b8",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 0,
+        "eventsDeleted": 0,
+        "eventsUpdated": 1,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "move a stand-up out of the review's slot",
+      "ok": true,
+      "ops": [
+        "moveInstance"
+      ],
+      "previous": 1,
+      "state": "93b40bafeb3264a76c1ccd49468c8686577e7800ed401141c08e6331ef51e4b9",
+      "step": 6,
+      "tx": "6"
+    },
+    {
+      "changes": [
+        "event:updated:standup@acme.example [20270201T153000Z, 20270201T174500Z)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "f03b475a7b4b5802caf95881f3764a6cda0f17b6d6155b0588438cc4df863d46",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 0,
+        "eventsDeleted": 0,
+        "eventsUpdated": 1,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "cancel the stand-up on the offsite day",
+      "ok": true,
+      "ops": [
+        "cancelInstance"
+      ],
+      "previous": 1,
+      "state": "6ddae92979de341b277373e1f2fd6b533084f6a4a70100ea441f0e2a2f17f5d1",
+      "step": 7,
+      "tx": "7"
+    },
+    {
+      "changes": [
+        "event:updated:standup@acme.example [20270104T153000Z, ∞)",
+        "event:created:standup@acme.example_R20270301T093000 [20270301T150000Z, ∞)"
+      ],
+      "counts": {
+        "edits": 2
+      },
+      "digest": "5e6d29aff8653b487ebd9464b8aff33b1d2094641133a9b3d1da7b689db5192f",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 2,
+        "eventsCreated": 1,
+        "eventsDeleted": 0,
+        "eventsUpdated": 1,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "this and following: stand-up moves to 09:00 from March",
+      "ok": true,
+      "ops": [
+        "updateEvent"
+      ],
+      "previous": 1,
+      "state": "704a87aac8af47467c03d29bd43ec0e737858dae46eeba93a70dc3b7d9533eff",
+      "step": 8,
+      "tx": "8"
+    },
+    {
+      "changes": [
+        "event:updated:standup@acme.example_R20270301T093000 [20270301T150000Z, ∞)",
+        "event:created:standup@acme.example_R20270301T093000_R20270405T090000 [20270405T140000Z, ∞)"
+      ],
+      "counts": {
+        "edits": 2
+      },
+      "digest": "ed188989fb537faecb225be463e748bba1dfb63121a19b5fc98d0f598c6ada1f",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 2,
+        "eventsCreated": 1,
+        "eventsDeleted": 0,
+        "eventsUpdated": 1,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "this and following on the tail: new room from April",
+      "ok": true,
+      "ops": [
+        "updateEvent"
+      ],
+      "previous": 1,
+      "state": "a5151fe4885cd1ca844ff033cdfc0ece1a00da34b17488e72aee877c45b15fa8",
+      "step": 9,
+      "tx": "9"
+    },
+    {
+      "changes": [
+        "event:updated:design-sync@acme.example [20270105T160000Z, ∞)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "c06a3e284bda384e63acc9fc6ac421fed960eb045577b5f2c7545ff2f289b33b",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 0,
+        "eventsDeleted": 0,
+        "eventsUpdated": 1,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "series edit on the imported design sync (propagates to the override)",
+      "ok": true,
+      "ops": [
+        "updateEvent"
+      ],
+      "previous": 1,
+      "state": "f3eae26bc74f4ac47373d1632f0b93cadec075df606c3c598fb88819f77eaadd",
+      "step": 10,
+      "tx": "10"
+    },
+    {
+      "changes": [
+        "event:updated:1on1-jo@acme.example [20270107T210000Z, ∞)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "9f469426eb624a7a0e145d6d298c6f5ad63e2c9e9e180664a0ab38dc0e9c9ed5",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 0,
+        "eventsDeleted": 0,
+        "eventsUpdated": 1,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "end the 1:1 after ten meetings",
+      "ok": true,
+      "ops": [
+        "setRecurrence"
+      ],
+      "previous": 1,
+      "state": "0f90746ae4fec051a5784f5113d42c7ceae25469f904bb26764079b79ee1c527",
+      "step": 11,
+      "tx": "11"
+    },
+    {
+      "code": "DuplicateId",
+      "details": {
+        "index": 0,
+        "uid": "q1-review@acme.example"
+      },
+      "name": "refused: duplicate UID",
+      "ok": false,
+      "ops": [
+        "createEvent"
+      ],
+      "step": 12
+    },
+    {
+      "code": "UnknownInstance",
+      "details": {
+        "index": 0,
+        "recurrenceId": "20270201T093000@America/Chicago",
+        "uid": "standup@acme.example"
+      },
+      "name": "refused: move a cancelled instance",
+      "ok": false,
+      "ops": [
+        "moveInstance"
+      ],
+      "step": 13
+    },
+    {
+      "code": "UnknownResource",
+      "details": {
+        "index": 0,
+        "resource": "room-z",
+        "uid": "x@acme.example"
+      },
+      "name": "refused: unknown room",
+      "ok": false,
+      "ops": [
+        "createEvent"
+      ],
+      "step": 14
+    },
+    {
+      "code": "IcsParseError",
+      "details": {
+        "index": 0,
+        "line": 4
+      },
+      "name": "refused: malformed .ics",
+      "ok": false,
+      "ops": [
+        "importIcs"
+      ],
+      "step": 15
+    },
+    {
+      "code": "UnknownEvent",
+      "details": {
+        "index": 1,
+        "uid": "no-such@acme.example"
+      },
+      "name": "refused atomically: a valid edit then an unknown event",
+      "ok": false,
+      "ops": [
+        "updateEvent",
+        "deleteEvent"
+      ],
+      "step": 16
+    },
+    {
+      "changes": [
+        "event:created:interview-10@acme.example [20270217T190000Z, 20270217T220000Z)",
+        "event:created:interview-11@acme.example [20270218T190000Z, 20270218T220000Z)",
+        "event:created:interview-12@acme.example [20270219T190000Z, 20270219T220000Z)",
+        "event:created:interview-1@acme.example [20270208T190000Z, 20270208T220000Z)",
+        "event:created:interview-2@acme.example [20270209T190000Z, 20270209T220000Z)",
+        "event:created:interview-3@acme.example [20270210T190000Z, 20270210T220000Z)",
+        "event:created:interview-4@acme.example [20270211T190000Z, 20270211T220000Z)",
+        "event:created:interview-5@acme.example [20270212T190000Z, 20270212T220000Z)",
+        "event:created:interview-6@acme.example [20270213T190000Z, 20270213T220000Z)",
+        "event:created:interview-7@acme.example [20270214T190000Z, 20270214T220000Z)",
+        "event:created:interview-8@acme.example [20270215T190000Z, 20270215T220000Z)",
+        "event:created:interview-9@acme.example [20270216T190000Z, 20270216T220000Z)",
+        "import:team"
+      ],
+      "counts": {
+        "edits": 13
+      },
+      "digest": "49b7caf98802206a6a0b0402a6128d0120b77be714f694e601cdd07ec85dad26",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 13,
+        "eventsCreated": 12,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 1,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "import interviews with diffLimit 3 (truncated response, full retained changes)",
+      "ok": true,
+      "ops": [
+        "importIcs"
+      ],
+      "previous": 1,
+      "responseChanges": null,
+      "state": "9e5d2554470be4df9e64fe6c4dac7506c8ae6f43a2c3c6e9495b1eee32164437",
+      "step": 17,
+      "truncated": true,
+      "tx": "12"
+    },
+    {
+      "changes": [
+        "event:created:ops-review@acme.example [20270407T140000Z, 20270407T170000Z)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "6dc0c6715afaf194fb6fc17bf332ce21856942715149c78bfc2028a17400c822",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 1,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "double-book Room B with the April stand-up",
+      "ok": true,
+      "ops": [
+        "createEvent"
+      ],
+      "previous": 1,
+      "state": "efa23187dc6f158ff0ea6cb5ccc6fc7350f52b9d2590d6527cb7f0ee23033097",
+      "step": 18,
+      "tx": "13"
+    },
+    {
+      "changes": [
+        "zone:America/Chicago->America/New_York"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "86ad5bea6b653d9d70cab1e6e1841a597aa9c12659a181ebf45ce5ea70e10f49",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 0,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 0,
+        "resources": 0,
+        "zone": 1
+      },
+      "name": "calendar zone to New York (moves floating and all-day placement)",
+      "ok": true,
+      "ops": [
+        "setCalendarZone"
+      ],
+      "previous": 1,
+      "state": "332658f60a253f68034db13a5d0452f4ed7bee4c316c07672e7b1506418c86ce",
+      "step": 19,
+      "tx": "14"
+    },
+    {
+      "changes": [
+        "event:deleted:deadline@acme.example [20270128T050000Z, 20270130T070000Z)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "677921bcde25b334db3cec952df3c55149574a136ff6f4cb67d1fe10bc93f249",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 0,
+        "eventsDeleted": 1,
+        "eventsUpdated": 0,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "delete the deadline",
+      "ok": true,
+      "ops": [
+        "deleteEvent"
+      ],
+      "previous": 1,
+      "state": "8999bc8a3b155dbeb237998a4ae1cb75b6599bd157a2763e5431ad8aec070f7e",
+      "step": 20,
+      "tx": "15"
+    },
+    {
+      "changes": [
+        "event:created:deadline@acme.example [20270128T050000Z, 20270130T070000Z)"
+      ],
+      "counts": {
+        "edits": 1
+      },
+      "digest": "86ad5bea6b653d9d70cab1e6e1841a597aa9c12659a181ebf45ce5ea70e10f49",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 1,
+        "eventsCreated": 1,
+        "eventsDeleted": 0,
+        "eventsUpdated": 0,
+        "imports": 0,
+        "resources": 0,
+        "zone": 0
+      },
+      "name": "undo the delete with the returned inverse",
+      "ok": true,
+      "ops": [
+        "restore"
+      ],
+      "previous": 1,
+      "state": "332658f60a253f68034db13a5d0452f4ed7bee4c316c07672e7b1506418c86ce",
+      "step": 21,
+      "tx": "16"
+    }
+  ]
+}

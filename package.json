@@ -9,7 +9,8 @@
     "node": ">=24.12"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./brain": "./src/brain.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
@@ -24,7 +25,10 @@
     "verify": "node scripts/verify.ts",
     "brain:pin": "node scripts/brain-pin.ts",
     "ics:oracle": "node scripts/ics-oracle.ts",
-    "bench:ics": "node scripts/ics-bench.ts"
+    "bench:ics": "node scripts/ics-bench.ts",
+    "verify:brain": "node scripts/brain/verify.ts",
+    "prove:brain": "node scripts/brain/proofs.ts",
+    "measure:brain": "node scripts/brain/measure.ts"
   },
   "dependencies": {
     "zod": "4.6.7"
@@ -32,6 +36,8 @@
   "devDependencies": {
     "@chiselkit/brain": "file:../.pins/chiselkit-brain-34a48eb",
     "@types/node": "24.19.5",
-    "typescript": "7.0.2"
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "workerd": "1.20261209.1"
   }
 }

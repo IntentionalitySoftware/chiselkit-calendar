@@ -33,6 +33,26 @@ export function utf8Length(text: string): number {
   return n;
 }
 
+/** utf8Length(canonicalJson(value)), counted while walking the value so no state-sized string is built. */
 export function canonicalBytes(value: unknown): number {
-  return utf8Length(canonicalJson(value));
+  if (value === null || typeof value !== "object") {
+    const text = JSON.stringify(value);
+    return text === undefined ? 0 : utf8Length(text);
+  }
+  if (Array.isArray(value)) {
+    let n = 2 + Math.max(0, value.length - 1);
+    for (const item of value) n += canonicalBytes(item);
+    return n;
+  }
+  const record = value as Record<string, unknown>;
+  let n = 2;
+  let first = true;
+  for (const key in record) {
+    if (!Object.hasOwn(record, key)) continue;
+    const item = record[key];
+    if (item === undefined) continue;
+    n += (first ? 0 : 1) + utf8Length(JSON.stringify(key)) + 1 + canonicalBytes(item);
+    first = false;
+  }
+  return n;
 }

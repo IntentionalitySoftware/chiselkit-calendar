@@ -1,10 +1,9 @@
-# Calendar contract (P0)
+# Calendar contract
 
 The kit is `calendarKit` in `src/kit.ts`. It structurally implements Brain's
 `Kit<State, Edit, Change[], State, Edit[] | null>` without importing Brain. `test/kit.test.ts`
 checks assignability against Brain's type surface, vendored at 34a48eb, and against the generic
-constraints of `jsonBackend`. In P0, `apply` validates edits and then returns `Unsupported`.
-Behaviour lands in M1–M5.
+constraints of `jsonBackend`. Edits, changes, describe, trace and verifyIntegrity are M4 (below).
 
 ## State (`State` in `src/schema.ts`)
 
@@ -47,14 +46,17 @@ Compact JSON. Each series is stored once, and instances are always derived, neve
 Each change names the record (`event`, `calendar`, `resource`, `availability` or `zone`), says
 whether it was created, updated or deleted, and gives the value afterwards. Event changes carry an
 affected UTC `window` (`to: null` means unbounded), so a UI showing one week can tell whether to
-re-expand. `previous` holds the inverse edits, or `null` when they would exceed Brain's response
-bounds.
+re-expand. An `import` change carries what an `importIcs` reported (zones and how they were matched,
+dropped and truncated content, orphans, generated UIDs). `previous` holds the inverse edits; Brain
+returns `null` when they would exceed its response bounds. See "Semantic edits" below.
 
 ## Errors
 
 The codes are in `src/errors.ts`: `InvalidEdit`, `InvalidState`, `UnknownCalendar`, `UnknownEvent`,
 `UnknownInstance`, `UnknownResource`, `DuplicateId`, `InvalidZone`, `InvalidTime`,
-`InvalidRecurrence`, `IcsParseError`, `IcsTooLarge`, `CalendarTooLarge` and `Unsupported`. None are
+`InvalidRecurrence`, `IcsParseError`, `IcsTooLarge`, `CalendarTooLarge`, `Unsupported`,
+`TooManyInstances`, and from M4 `InvalidQuery` (a malformed read, trace or describe request) and
+`BudgetTooSmall` (describe). None are
 retryable. Results follow Brain's envelope:
 `{ ok: true, value } | { ok: false, code, message, details? }`.
 
@@ -219,6 +221,81 @@ come on the first page.
 **Report** (`ImportReport`): `created`/`updated`/`deleted` UIDs, `events`, `overrides`,
 `availability` owners, `zones`, `dropped` (raw lines over the guards), `truncated` (text over
 `maxTextLength`), `orphans` (RECURRENCE-IDs without a master) and `generatedUids`.
+
+## Semantic edits and the Brain binding (M4)
+
+**`calendarKit.apply(state, edits, inputs, { diffLimit? })`** validates the edits (Zod), applies them in
+order and is all-or-nothing: the input state is never modified, and a refusal is a typed failure whose
+`details.index` names the edit. Records are replaced, never mutated, so unchanged records are shared
+with the input.
+
+| Edit | Does | Refuses |
+|---|---|---|
+| `addCalendar`, `addResource` | add a record | `DuplicateId` |
+| `createEvent` | add a series | `DuplicateId`, `UnknownCalendar`, `UnknownResource`, `InvalidZone`, `InvalidTime`, `InvalidRecurrence`, `CalendarTooLarge` (per-event guards) |
+| `updateEvent{series}` | patch the master; DTSTART moves carry the exceptions (K2); other fields reach overrides that had the old value (K1) | as createEvent, `UnknownEvent` |
+| `updateEvent{instance}`, `moveInstance` | write a complete override for that instance (K4) | `UnknownInstance` (not generated, excluded or skipped) |
+| `updateEvent{thisAndFollowing}` | M2 `splitSeries`: the head keeps the UID, the tail is `<uid>_R<rid>` with the patch (K4) | `UnknownInstance` |
+| `cancelInstance` | add an EXDATE, drop a plain override | `InvalidEdit` (`reason: "notRecurring"`) |
+| `deleteEvent` | remove a series | `UnknownEvent` |
+| `setRecurrence` | set RRULE (null removes) and, when given, RDATE/EXDATE; drop exceptions that no longer name an instance (K3) | as createEvent |
+| `setAvailability` | set or (null) remove weekly windows of a calendar address or resource | `UnknownResource`, `InvalidZone`, `InvalidTime` |
+| `importIcs` | M3 `importIcs` with the host clock | as M3 |
+| `setCalendarZone` | change the calendar zone (links resolve to the canonical name) | `InvalidZone` |
+| `restore` | set whole records, null deletes (inverse only) | `InvalidZone` |
+
+After the edits, a state with more than `maxEvents` series or `maxStateBytes` canonical bytes is
+refused with `CalendarTooLarge { limit: "events" | "bytes", actual, max }`, so Brain's `ResultTooLarge`
+is never reached. An edit that does not grow an already over-limit state (a delete) is allowed.
+
+**Result.** `{ state, changes, previous, counts, truncated? }`. `changes` are exact: one change for each
+record whose canonical JSON differs (sorted by kind, then key), then one `import` change per import.
+`previous` is one `restore` edit holding the prior value of every changed record (`[]` when nothing
+changed), so applying it restores the digest. `counts` (Brain `domainCounts`) are `changes`,
+`eventsCreated`, `eventsUpdated`, `eventsDeleted`, `calendars`, `resources`, `availability`, `zone` and
+`imports`. With `diffLimit`, `truncated: true` is set when there are more changes than the limit; the
+kit still returns the complete array, which Brain retains for `changesSince`.
+
+**Affected window** (K5): a superset of every changed instance, in UTC. Created or deleted series: the
+series span. A master field changed: the hull of the old and new spans. Only exceptions changed: the
+hull of those instances (to the series end for THISANDFUTURE). `to: null` is a series without end;
+`window: null` means re-expand everything. A `zone` change means re-expanding floating and all-day
+series.
+
+**`describe(state, budget)`** returns at most `budget` bytes of canonical JSON: engine, zone, counts, size
+against the limits, then calendars, resources, availability owners and series (by start, then UID) until
+the budget runs out (`truncated: true` and `omitted` counts). `BudgetTooSmall` when even the totals do not fit.
+
+**`trace(state, { uid, recurrenceId })`** explains an instance from M2 provenance: `single`, `dtstart`,
+`rrule` (`n`, the rule text), `rdate` (`index`, value) or `override` (`key`, `range`, and what generated
+the instance it replaces), plus `reshapedBy` for a THISANDFUTURE override. A missing instance returns
+`exists: false` with `reason`: `exdate` (which one), `nonexistentLocalTime` (D1) or `notGenerated`.
+
+**`verifyIntegrity(state)`** returns `{ valid, issueCount, issues, limits, resourceConflicts }`. Issues
+(at most 100 listed) are structural: `overrideWithoutMaster`, `orphanOverride` (an imported
+RECURRENCE-ID without master), `exdateTypeMismatch`/`rdateTypeMismatch` (DATE vs DATE-TIME or floating vs
+zoned against DTSTART), `unknownZone`, `danglingCalendar`, `danglingResource`,
+`danglingAvailabilityOwner`, `invalidSeries`, `tooManyEvents`, `stateTooLarge`. `resourceConflicts` lists
+overlapping bookings of one resource (`count`, up to 100 `pairs`) over a horizon anchored on the data,
+because verifyIntegrity has no clock (K6). Double bookings do not make `valid` false.
+
+**Reads (`readCalendar(state, query, { clockMs? })`, `src/read.ts`).** `expand` (`window`, optional
+`cals`, `uids`, `maxInstances`), `freeBusy` (`who`: calendar addresses or resource ids; the union of busy
+intervals of OPAQUE, not CANCELLED instances they organise, attend without declining, own the calendar
+of, or book; slots are M5) and `exportIcs` (`cal`, `after`, `maxBytes`, `clockMs`; paged by UID). Windows
+are `CalTime` text (floating and DATE in the calendar zone) or epoch seconds.
+
+**Binding (`@chiselkit/calendar/brain`, `src/brain.ts`, the only module that imports Brain).**
+- `calendarBackend`: `jsonBackend(calendarKit)` plus `transition(state, target)` (one `restore` edit)
+  for `revertTo`. Its hooks run the kit on the copy Brain passes, without jsonBackend's extra
+  copies (same results; see limits.md).
+- `calendarClient(brain)`: `create` validates the initial state (schema, zone, limits).
+- `readCalendarAt(brain, ctx, { at?, ...query })`: the kit-owned read entrypoint. Brain `read({ at })`
+  → restore → `readCalendar`. It returns `{ tx, digest, engine, value }`. Pass the returned `tx` as `at`,
+  and `next` as `after`, to page an export of one revision. `exportIcs` stamps DTSTAMP with the clock of
+  that transaction (Brain `lastEdited`), so an export at a tx is reproducible.
+
+The Brain proofs are in `proof/brain/` (see the README).
 
 ## Time-zone data
 

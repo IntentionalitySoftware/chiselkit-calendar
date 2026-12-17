@@ -13,8 +13,24 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "lib": ["ES2023"],
-    "types": ["node"]
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@chiselkit/brain": [
+        "./vendor/brain-types/brain.d.ts"
+      ]
+    }
   },
-  "include": ["src", "test", "scripts"]
+  "include": [
+    "src",
+    "test",
+    "scripts"
+  ],
+  "exclude": [
+    "scripts/brain"
+  ]
 }

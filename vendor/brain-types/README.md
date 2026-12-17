@@ -9,7 +9,10 @@ kit against Brain's structural `Kit` without cloning the private Brain repositor
 - `npm run brain:pin` diffs them against the local `file:` pin (`../.pins/chiselkit-brain-34a48eb`) and checks
   that pin's commit.
 
-Running Brain itself in CI arrives with the M4 binding.
+`brain.d.ts` is not a copy: it re-exports these two files and declares the two runtime values the binding
+uses (`jsonBackend`, `canonical`). `tsconfig.json` maps `@chiselkit/brain` to it, so CI type-checks
+`src/brain.ts` without Brain. `npm run brain:pin` checks both signatures against the pin, and
+`npm run verify:brain` type-checks against the real package (`tsconfig.brain.json`).
 
 `src/types.ts` and `src/ports.ts` are unchanged between cba904e and 34a48eb (same SHA-256s); the repin
 changed only `src/common.ts` (CHIS-170, URL/path content allowed in domain state).

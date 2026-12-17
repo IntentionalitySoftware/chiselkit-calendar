@@ -1,0 +1,172 @@
+{
+  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "clockMs": 1797422400000,
+  "engine": "chiselkit-calendar/0.0.0 state/1 tzdb/2026f",
+  "hosts": [
+    "node",
+    "workerd"
+  ],
+  "hostsAgree": true,
+  "result": {
+    "changesSince": {
+      "equalToWrites": true,
+      "from": "0",
+      "items": 40,
+      "sets": 16,
+      "tx": "16"
+    },
+    "changesUnavailable": {
+      "code": "ChangesUnavailable",
+      "details": {
+        "headTx": "1028",
+        "reason": "gap"
+      },
+      "head": "1028",
+      "recentSets": 5,
+      "since": "17"
+    },
+    "conflict": {
+      "baseTx": "3",
+      "code": "Conflict",
+      "details": {
+        "headTx": "16"
+      }
+    },
+    "destroy": {
+      "apply": "Deleted",
+      "create": "Deleted",
+      "destroyAgain": true,
+      "read": "Deleted",
+      "sourceUnaffected": true
+    },
+    "fork": {
+      "compare": {
+        "fork": {
+          "conflicts": 0,
+          "pairs": [],
+          "roomB": [
+            {
+              "from": "20270405T140000Z",
+              "to": "20270405T141500Z"
+            },
+            {
+              "from": "20270406T140000Z",
+              "to": "20270406T141500Z"
+            },
+            {
+              "from": "20270407T140000Z",
+              "to": "20270407T141500Z"
+            },
+            {
+              "from": "20270407T200000Z",
+              "to": "20270407T210000Z"
+            },
+            {
+              "from": "20270408T140000Z",
+              "to": "20270408T141500Z"
+            },
+            {
+              "from": "20270409T140000Z",
+              "to": "20270409T141500Z"
+            }
+          ]
+        },
+        "source": {
+          "conflicts": 1,
+          "pairs": [
+            {
+              "a": {
+                "from": "20270407T140000Z",
+                "recurrenceId": "20270407T090000@America/Chicago",
+                "to": "20270407T150000Z",
+                "uid": "ops-review@acme.example"
+              },
+              "b": {
+                "from": "20270407T140000Z",
+                "recurrenceId": "20270407T090000@America/Chicago",
+                "to": "20270407T141500Z",
+                "uid": "standup@acme.example_R20270301T093000_R20270405T090000"
+              },
+              "resource": "room-b"
+            }
+          ],
+          "roomB": [
+            {
+              "from": "20270405T140000Z",
+              "to": "20270405T141500Z"
+            },
+            {
+              "from": "20270406T140000Z",
+              "to": "20270406T141500Z"
+            },
+            {
+              "from": "20270407T140000Z",
+              "to": "20270407T150000Z"
+            },
+            {
+              "from": "20270408T140000Z",
+              "to": "20270408T141500Z"
+            },
+            {
+              "from": "20270409T140000Z",
+              "to": "20270409T141500Z"
+            }
+          ]
+        }
+      },
+      "forkTx": "1",
+      "reshuffle": [
+        {
+          "op": "moveInstance",
+          "recurrenceId": "20270407T090000@America/Chicago",
+          "start": "20270407T150000@America/Chicago",
+          "uid": "ops-review@acme.example"
+        }
+      ],
+      "sourceTx": "18",
+      "sourceUnchanged": true
+    },
+    "restart": {
+      "digest": "86ad5bea6b653d9d70cab1e6e1841a597aa9c12659a181ebf45ce5ea70e10f49",
+      "observationsEqual": true,
+      "tx": "16"
+    },
+    "retries": {
+      "identicalReceipts": true,
+      "mismatch": "RequestMismatch",
+      "requests": 21
+    },
+    "revertTo": {
+      "changes": {
+        "edits": 19
+      },
+      "digest": "f03b475a7b4b5802caf95881f3764a6cda0f17b6d6155b0588438cc4df863d46",
+      "domainCounts": {
+        "availability": 0,
+        "calendars": 0,
+        "changes": 19,
+        "eventsCreated": 0,
+        "eventsDeleted": 15,
+        "eventsUpdated": 3,
+        "imports": 0,
+        "resources": 0,
+        "zone": 1
+      },
+      "stateEqualsReadAt": true,
+      "target": "7",
+      "tx": "17"
+    },
+    "snapshotFallback": {
+      "corruptedSnapshots": 1,
+      "digest": "00f26ee7213f83740545b846ff90f176b68b1196b65436e9383349515951d209",
+      "head": "1028",
+      "probe": "958",
+      "readsEqual": true
+    },
+    "undoRevert": {
+      "stateEqualsScriptEnd": true,
+      "tx": "18"
+    }
+  },
+  "seed": "calendar-proof"
+}
