@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
 import type { CallerContext } from "@chiselkit/brain";
-import { readCalendarAt } from "../../src/brain.ts";
+import { readCalendarAcross, readCalendarAt } from "../../src/brain.ts";
 import { ENGINE, calendarKit, canonicalJson, emptyState, readCalendar, type Change, type Edit, type State } from "../../src/index.ts";
 import { at, stableJson } from "../lib/common.ts";
 import { NOW, SEED, context, nodeHost, workerdHost, bundleWorker, type Host } from "./hosts.ts";
@@ -31,6 +31,25 @@ const C = "America/Chicago";
 const WEEK = { read: "expand", window: { from: `20270118T000000@${C}`, to: `20270125T000000@${C}` } } as const;
 const BUSY = { read: "freeBusy", who: ["mailto:alex@acme.example", "room-a", "room-b"], window: { from: `20270101T000000@${C}`, to: `20270501T000000@${C}` } } as const;
 const ICS = { read: "exportIcs", maxBytes: 8192, clockMs: NOW } as const;
+/** A week's slot search: Alex required, Jo and Sam optional, a room from a pool, buffers, bounds and a preferred afternoon. */
+const FIND = {
+  read: "findSlots",
+  window: { from: `20270405T000000@${C}`, to: `20270410T000000@${C}` },
+  duration: "PT1H",
+  required: ["mailto:alex@acme.example"],
+  optional: ["mailto:jo@acme.example", "mailto:sam@acme.example"],
+  resources: [{ anyOf: ["room-b", "room-a"] }],
+  bufferAfter: "PT10M",
+  earliest: "0800",
+  latest: "1800",
+  preferred: [{ from: "1300", to: "1700" }],
+  maxResults: 5,
+} as const;
+/** The fork what-if query: an hour with Alex in Room B on the double-booked day. */
+const FORK_FIND = { read: "findSlots", window: { from: `20270407T080000@${C}`, to: `20270407T180000@${C}` }, duration: "PT1H", required: ["mailto:alex@acme.example"], resources: ["room-b"], step: "PT30M", maxResults: 20 } as const;
+const outcome = (r: any) => (r.ok ? { ok: true, value: r.value } : { ok: false, code: r.code, details: r.details ?? null });
+const hostedOutcome = (r: any) => (r.ok ? { ok: true, value: r.value.value } : { ok: false, code: r.code, details: r.details ?? null });
+const starts = (v: any) => v.results.map((x: any) => x.local.start);
 
 function unwrap(r: any): any {
   if (!r.ok) assert.fail(`${r.code}: ${r.message ?? ""}`);
@@ -46,6 +65,7 @@ function observe(state: State) {
     verify: calendarKit.verifyIntegrity(state),
     week: unwrap(readCalendar(state, WEEK)),
     busy: unwrap(readCalendar(state, BUSY)),
+    slots: outcome(readCalendar(state, FIND)),
     ics: { sha256: sha(page.ics), next: page.next },
   };
 }
@@ -61,12 +81,18 @@ async function hostedObserve(host: Host, ctx?: CallerContext) {
     verify: unwrap(await host.call("verifyIntegrity", {}, ctx)),
     week: await via(WEEK),
     busy: await via(BUSY),
+    slots: hostedOutcome(await readCalendarAt(clientOf(host, ctx), ctx ?? context(ARTIFACT), FIND as never)),
     ics: { sha256: sha(page.ics), next: page.next },
   };
 }
 
 function clientOf(host: Host, ctx?: CallerContext): any {
   return new Proxy({}, { get: (_t, method: string) => (_c: unknown, input: unknown) => host.call(method, input, ctx) });
+}
+
+/** A Brain client that sends each call with the context it is given (for reads across artifacts). */
+function routed(host: Host): any {
+  return new Proxy({}, { get: (_t, method: string) => (c: CallerContext, input: unknown) => host.call(method, input, c) });
 }
 
 type Request = { requestId: number; edits: Edit[]; diffLimit?: number };
@@ -94,6 +120,7 @@ try {
   for (const h of hosts) unwrap(await h.call("create", { state: calendarKit.checkpoint(state) }));
   const steps: unknown[] = [];
   const recorded: Recorded[] = [];
+  const history: { tx: string; state: State }[] = [];
   let requestId = 0;
   let lastPrevious: Edit[] = [];
   let txBeforeSplit = "";
@@ -119,6 +146,7 @@ try {
       assert.ok(applied.ok);
       if (step.name.startsWith("this and following: stand-up")) txBeforeSplit = String(Number(w.value.tx) - 1);
       state = applied.value.state;
+      history.push({ tx: w.value.tx, state });
       lastPrevious = applied.value.previous ?? [];
       recorded.push({ request, written: w, changes: applied.value.changes });
     } else recorded.push({ request, written: w, changes: [] });
@@ -163,6 +191,19 @@ try {
     assert.deepEqual(unwrap(await host.call("head")), head);
     assert.deepEqual(await hostedObserve(host), before);
     out.restart = { tx: head.tx, digest: head.digest, observationsEqual: true };
+
+    // Reads at past transactions (after the restart, so through snapshots and replay): freeBusy and findSlots
+    // through readCalendarAt({ at }) equal the pure reads on the script's state at that tx.
+    const past = [];
+    for (const h of history) {
+      const fb = unwrap(await readCalendarAt(clientOf(host), ctx, { at: h.tx, ...BUSY } as never));
+      const slots = await readCalendarAt(clientOf(host), ctx, { at: h.tx, ...FIND } as never);
+      assert.equal(fb.tx, h.tx);
+      assert.deepEqual(fb.value, unwrap(readCalendar(h.state, BUSY)));
+      assert.deepEqual(hostedOutcome(slots), outcome(readCalendar(h.state, FIND)));
+      past.push({ tx: h.tx, busy: sha(JSON.stringify(fb.value)), slots: slots.ok ? starts(slots.value.value) : (slots as any).code });
+    }
+    out.pastReads = { reads: ["freeBusy", "findSlots"], txs: past.length, equalToKitAtTx: true, at: past };
 
     // Retry receipts: the same request returns the original receipt, also after the restart; a different body is RequestMismatch.
     const retried = [];
@@ -215,6 +256,10 @@ try {
     const srcBusy = unwrap(await readCalendarAt(clientOf(host), ctx, roomB as never)).value as any;
     const forkBusy = unwrap(await readCalendarAt(clientOf(host, whatif), whatif, roomB as never)).value as any;
     assert.ok(forkVerify.resourceConflicts.count < srcVerify.resourceConflicts.count);
+    const srcSlots = unwrap(await readCalendarAt(clientOf(host), ctx, FORK_FIND as never)) as any;
+    const forkSlots = unwrap(await readCalendarAt(clientOf(host, whatif), whatif, FORK_FIND as never)) as any;
+    assert.notDeepEqual(starts(forkSlots.value), starts(srcSlots.value));
+    assert.deepEqual(forkSlots.value, unwrap(readCalendar(unwrap(calendarKit.apply(state, reshuffle, inputs)).state, FORK_FIND)));
     out.fork = {
       sourceTx: forked.sourceTx,
       forkTx: moved.tx,
@@ -224,7 +269,28 @@ try {
         source: { conflicts: srcVerify.resourceConflicts.count, pairs: srcVerify.resourceConflicts.pairs, roomB: srcBusy.busy[0].intervals },
         fork: { conflicts: forkVerify.resourceConflicts.count, pairs: forkVerify.resourceConflicts.pairs, roomB: forkBusy.busy[0].intervals },
       },
+      findSlots: { query: FORK_FIND, source: { tx: srcSlots.tx, starts: starts(srcSlots.value), searched: srcSlots.value.searched }, fork: { tx: forkSlots.tx, starts: starts(forkSlots.value), searched: forkSlots.value.searched } },
     };
+
+    // Busy time from another artifact: Sam's personal calendar joins the team artifact's slot search.
+    const personal = context("sam-personal");
+    const samState = unwrap(
+      calendarKit.apply(
+        emptyState(C),
+        [
+          { op: "addCalendar", id: "me", calendar: { name: "Sam (personal)", owner: "mailto:sam@acme.example" } },
+          { op: "createEvent", uid: "dentist@sam.example", event: { cal: "me", start: `20270407T100000@${C}`, dur: "PT90M", title: "Dentist" } },
+          { op: "createEvent", uid: "school-run@sam.example", event: { cal: "me", start: `20270407T150000@${C}`, dur: "PT30M", title: "School run", status: "TENTATIVE" } },
+        ],
+        inputs,
+      ),
+    ).state;
+    unwrap(await host.call("create", { state: calendarKit.checkpoint(samState) }, personal));
+    const withSam = { ...FORK_FIND, required: ["mailto:alex@acme.example", "mailto:sam@acme.example"] };
+    const alone = unwrap(await readCalendarAt(clientOf(host), ctx, withSam as never)) as any;
+    const across = unwrap(await readCalendarAcross(routed(host), ctx, withSam as never, [{ ctx: personal }])) as any;
+    assert.ok(starts(across.value).length < starts(alone.value).length);
+    out.across = { query: withSam, sources: across.sources, teamOnly: starts(alone.value), withPersonal: starts(across.value) };
 
     // 1,010 small writes (an agent rewriting the review agenda): snapshots every 64 tx, then ChangesUnavailable (gap).
     const first = Number(unwrap(await host.call("head")).tx);

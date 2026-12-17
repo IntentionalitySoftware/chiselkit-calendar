@@ -25,7 +25,10 @@ export {
 export { calendarKit, emptyState, parseEdits, parseState, type Applied, type ApplyOptions, type Inputs, type Json } from "./kit.ts";
 export { applyEdits, checkEvent, transitionEdits, type EditResult } from "./edits.ts";
 export { CONFLICT_HORIZON_DAYS, TraceQuery, describe, trace, verifyIntegrity } from "./inspect.ts";
-export { ReadQuery, ReadWindow, readCalendar } from "./read.ts";
+export { ExternalInterval, FindSlotsQuery, FreeBusyQuery, PreferredRange, ReadQuery, ReadWindow, queryWindow, readCalendar } from "./read.ts";
+export { computeBusy, type Busy, type BusyType, type ExternalBusy } from "./freebusy.ts";
+export { availabilityOf, findSlots, type SlotRequest } from "./slots.ts";
+export { availableSpans, gridInstants, wallSpans, weeklySpans, type Span } from "./spans.ts";
 export { affectedWindow, seriesSpan, type AffectedWindow } from "./window.ts";
 export * from "./time/index.ts";
 export * from "./recur/index.ts";

@@ -172,3 +172,57 @@ Node SQLite is in the same range (apply 9.3 ms and 59.8 ms; full replay 106 ms a
 isolate and Brain's 4 MiB `ResultTooLarge` (the kit refuses `CalendarTooLarge` first, at 3 MiB).
 `maxEvents = 4,000` stays: the near-limit state holds 3,491 series. The numbers would allow a larger
 state, but Brain's 4 MiB whole-state cap is fixed, and the 1 MiB margin under it is kept.
+
+## Free/busy and slot finding (M5 measurement, CHIS-175)
+
+`npm run measure:slots` (`scripts/slots-measure.ts`) writes [`docs/slots-measure.json`](slots-measure.json).
+
+**Workload.** A team artifact near `maxEvents`, built by `scripts/lib/slots-team.ts`: 3,960 series and 1,164,589 bytes of state.
+- 10 people with their own calendars and 09:00–17:00 weekday hours: 4 in Chicago, 3 in London, 3 in Kolkata.
+- 3 rooms.
+- About 395 series per person: a daily stand-up, 20 weekly or biweekly meetings, 5 monthly meetings, 2 all-day holidays, and a year of one-off meetings.
+- Meetings carry 0–6 attendees with mixed PARTSTAT, plus rooms, and every STATUS and TRANSP appears.
+
+**Queries.**
+- The two-week window, 2027-03-08 to 2027-03-22 Chicago, crosses the US DST change. The step is 15 minutes.
+- freeBusy asks for all 13 participants and rooms.
+- findSlots asks for a one-hour meeting with one Chicago and one London person required, the other 8 optional, a pool of 3 rooms, a 10-minute buffer and a preferred range.
+- A second findSlots makes all 10 people required.
+- Worst cases: a year of freeBusy, and findSlots over the full 92-day `maxSlotWindowDays` at the 5-minute `minSlotStepSeconds`, with 100 results.
+
+**Method.** Mac mini M4, Node 24.24, workerd 2026-12-09, load average about 3. Each query is run 20 times after warm-up. workerd times are wall-clock from the caller and include about 0.2 ms of local HTTP; the first call is reported separately.
+
+| Read | Node median / p95 | workerd median / p95 (first) | Answer |
+|---|---:|---:|---|
+| freeBusy, 13 who, 2 weeks | 7.2 / 9.3 ms | 6.8 / 10.4 (29) ms | 1,120 intervals, 82 KB |
+| findSlots, 2 required + 8 optional + pool, 2 weeks | 6.1 / 7.0 ms | 5.4 / 6.1 (8.8) ms | 1,337 candidates, 1 slot |
+| findSlots, 10 required + pool, 2 weeks | 6.9 / 8.6 ms | 5.9 / 16.1 (6.4) ms | 1,339 candidates, none (`searched` says why) |
+| findSlots, 92 days at 5 min, 100 results | 17.2 / 28.8 ms | 15.2 / 16.7 (19) ms | 26,473 candidates, 33 slots, 24 KB |
+| findSlots, 10 required, 92 days at 5 min | 26.7 / 29.9 ms | 23.5 / 24.6 (23) ms | 26,479 candidates, none |
+| freeBusy, 13 who, 1 year | 48 / 61 ms | 56 / 63 (51) ms | 28,263 intervals, 2.0 MB |
+| freeBusy, 64 who, 1 year | 49 / 60 ms | 55 / 60 (50) ms | 28,263 intervals, 2.0 MB |
+
+Most of the cost is M2 expansion of the participants' series over the window. Candidate checks are binary searches over merged span lists, so even 26k candidates for 13 parties take a few milliseconds.
+
+**Heap floor.** This is the smallest V8 old space (`--max-old-space-size`, MiB) under which loading the state and running every query above succeeds:
+
+| Host | State only | With every query |
+|---|---:|---:|
+| workerd | 7 MiB | 15 MiB |
+| Node | 14 MiB | 41 MiB |
+
+Node's figure includes its TypeScript loader. In workerd, 15 MiB is about an eighth of the 128 MB isolate limit.
+
+**Limits, recalibrated from these numbers.**
+
+| Limit | Value | Why |
+|---|---:|---|
+| `maxQueryParticipants` | 64 | Kept. Cost follows the series that mention the participants, not their count, so 64 cost the same as 13 here. Real meetings rarely search more than a few dozen people. |
+| `maxFreeBusyDays` | 366 | A year of a near-limit team takes about 50 ms. A denser window meets `maxInstancesPerQuery` (`TooManyInstances`) first. |
+| `maxFreeBusyIntervals` | 50,000 | New. It bounds the answer at about 3.5 MB, well under Brain's 10 MiB read bound. A year for 13 people is 28k intervals and 2 MB. |
+| `maxSlotWindowDays` | 92 | Raised from the provisional 31: a quarter at the smallest step costs 25–30 ms. "Find a time next quarter" is a plausible agent request. |
+| `minSlotStepSeconds` | 300 | 5 minutes is the finest grid clients offer. At 92 days it gives 26k candidates. |
+| `maxSlotResults` | 100 | 100 results are about 75 KB; agents rarely need more than the top 10 (the default). |
+| `maxExternalIntervals` | 20,000 | Two weeks of this team is about 1,100 intervals, so the limit covers `readCalendarAcross` with ten near-limit sources over several weeks. Longer windows across many artifacts are refused as `QueryTooLarge` rather than slowed down. |
+
+**Across artifacts.** `readCalendarAcross` costs one freeBusy per source artifact plus the findSlots itself. Ten near-limit personal artifacts over two weeks would add about 10 × 7 ms, plus each source's Brain read (a cold open is 21–96 ms in workerd, per the M4 measurement).

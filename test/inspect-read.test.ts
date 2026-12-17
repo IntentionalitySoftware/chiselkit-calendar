@@ -92,9 +92,9 @@ test("readCalendar: expand, freeBusy and paged exportIcs", () => {
   const one = ok(readCalendar(s, { read: "expand", window: w, uids: ["focus"] })) as any;
   assert.equal(one.count, 1);
   const fb = ok(readCalendar(s, { read: "freeBusy", who: ["mailto:DEV@example.com", "mailto:pm@example.com", "room-4b"], window: w })) as any;
-  assert.deepEqual(fb.busy[0].intervals, [{ from: "20270106T153000Z", to: "20270106T161500Z" }], "stand-up and review merge; the transparent focus block is free");
+  assert.deepEqual(fb.busy[0].intervals, [{ from: "20270106T153000Z", to: "20270106T161500Z", type: "BUSY" }], "stand-up and review merge; the transparent focus block is free");
   assert.deepEqual(fb.busy[1].intervals, []);
-  assert.deepEqual(fb.busy[2].intervals, [{ from: "20270106T153000Z", to: "20270106T160000Z" }]);
+  assert.deepEqual(fb.busy[2].intervals, [{ from: "20270106T153000Z", to: "20270106T160000Z", type: "BUSY" }]);
   const bad = readCalendar(s, { read: "freeBusy", who: [], window: w });
   assert.equal(!bad.ok && bad.code, "InvalidQuery");
   let many = s;

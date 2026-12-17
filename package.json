@@ -28,7 +28,9 @@
     "bench:ics": "node scripts/ics-bench.ts",
     "verify:brain": "node scripts/brain/verify.ts",
     "prove:brain": "node scripts/brain/proofs.ts",
-    "measure:brain": "node scripts/brain/measure.ts"
+    "measure:brain": "node scripts/brain/measure.ts",
+    "measure:slots": "node scripts/slots-measure.ts",
+    "slots:hosts": "node scripts/slots-hosts.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

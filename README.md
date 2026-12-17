@@ -2,7 +2,7 @@
 
 `@chiselkit/calendar` is a headless, deterministic calendar and scheduling engine that follows the ChiselKit standard: RFC 5545 recurrence, IANA time zones from a pinned tzdb release, free/busy, slot finding, semantic edits with exact changes, and `.ics` import/export.
 
-**Status: M4 (semantic edits and the Brain binding).** M4 implements every edit with exact changes, affected windows and inverse edits, plus `describe`, `trace`, `verifyIntegrity`, the pure reads (`expand`, `freeBusy`, paged `exportIcs`) and the optional Brain binding `@chiselkit/calendar/brain` ([contract](docs/contract.md#semantic-edits-and-the-brain-binding-m4)). The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. M2 adds the recurrence engine in `src/recur/`: full RRULE, RDATE/EXDATE, RECURRENCE-ID overrides including THISANDFUTURE, a lazy `expand` with provenance, and `splitSeries`. M3 adds `src/ics/`: an RFC 5545/7953 parser, `importIcs` into the state (Windows and custom VTIMEZONEs mapped to IANA zones by matching their rules against tzdb), and a deterministic, paged `exportIcs` that generates VTIMEZONEs from tzdb ([contract](docs/contract.md#icalendar-importexport-srcics-m3)). Slot finding arrives in M5.
+**Status: M5 (free/busy and slot finding).** M5 adds `freeBusy` with FBTYPE detail and availability, `findSlots` for required and optional participants and resources with buffers, bounds, steps, preferred ranges and a deterministic ranking, published query limits, and `readCalendarAcross` for busy time from other artifacts ([contract](docs/contract.md#freebusy-and-slot-finding-m5)). M4 implements every edit with exact changes, affected windows and inverse edits, plus `describe`, `trace`, `verifyIntegrity`, the pure reads (`expand`, `freeBusy`, paged `exportIcs`) and the optional Brain binding `@chiselkit/calendar/brain` ([contract](docs/contract.md#semantic-edits-and-the-brain-binding-m4)). The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. M2 adds the recurrence engine in `src/recur/`: full RRULE, RDATE/EXDATE, RECURRENCE-ID overrides including THISANDFUTURE, a lazy `expand` with provenance, and `splitSeries`. M3 adds `src/ics/`: an RFC 5545/7953 parser, `importIcs` into the state (Windows and custom VTIMEZONEs mapped to IANA zones by matching their rules against tzdb), and a deterministic, paged `exportIcs` that generates VTIMEZONEs from tzdb ([contract](docs/contract.md#icalendar-importexport-srcics-m3)).
 
 ## Layout
 
@@ -35,7 +35,8 @@ npm run verify
 - the D1 adapter worked cases;
 - the size measurement and the largest realistic `.ics` import per export shape (`docs/ics-size.json`);
 - the `.ics` round-trip gate: every corpus file is imported and exported, and the locked icalendar 7.3.3 must find the export semantically equal to the original, with every exported VTIMEZONE matching the pinned tzdb;
-- the unit tests, including the time-core gate (all 83,352 oracle resolution points in each disambiguation mode, and every offset change from 1900 to 2100 in every zone checked against a second, independent `zic -b fat` build), the recurrence gate (zero unexplained diffs on the 43 RFC vectors, the 2,066 zone-transition expansions, 5,200 generated rules and 800 generated sets, plus the window-union, COUNT-prefix, EXDATE, override and split properties) and the `.ics` gates (export → import → export byte-exact on the corpus and on seeded random states, folding/escaping properties, generated VTIMEZONEs for all 344 zones).
+- the host determinism check (`scripts/slots-hosts.ts`): 240 seeded freeBusy and findSlots reads give byte-identical JSON in Node (twice) and in a private workerd isolate, matching `expected/slots-hosts.json`;
+- the unit tests, including the free/busy and slot-finding gate (400 seeded scenarios around DST days in Chicago, London, Kolkata, New York and Lord Howe, each findSlots and freeBusy answer compared with a minute-grid brute force: completeness, ranking, no busy overlap including buffers, inside everyone's availability),  the time-core gate (all 83,352 oracle resolution points in each disambiguation mode, and every offset change from 1900 to 2100 in every zone checked against a second, independent `zic -b fat` build), the recurrence gate (zero unexplained diffs on the 43 RFC vectors, the 2,066 zone-transition expansions, 5,200 generated rules and 800 generated sets, plus the window-union, COUNT-prefix, EXDATE, override and split properties) and the `.ics` gates (export → import → export byte-exact on the corpus and on seeded random states, folding/escaping properties, generated VTIMEZONEs for all 344 zones).
 
 Locally it also checks the vendored Brain types against the `file:` pin at `../.pins/chiselkit-brain-34a48eb`.
 
@@ -52,14 +53,16 @@ against the real package, and runs `scripts/brain/proofs.ts --check`. That scrip
 Meet URLs and a path-shaped UID, refusals, an atomic batch, a diffLimit import, an undo), comparing the
 standalone kit, Node SQLite and private workerd. It then runs a durability scenario on both hosts:
 restart/replay, snapshot fallback, retry receipts and `RequestMismatch`, `baseTx` `Conflict`,
-`changesSince` and `ChangesUnavailable`, `revertTo` (read equals read at the tx), a fork what-if and
-`destroy`. Results must equal the committed `proof/brain/parity.json` and `durability.json`
+`changesSince` and `ChangesUnavailable`, `revertTo` (read equals read at the tx), freeBusy and findSlots
+through `readCalendarAt` at every past tx (equal to the pure reads on the script's state at that tx), a fork
+what-if (verifyIntegrity, freeBusy and findSlots on the source and the fork), `readCalendarAcross` with a
+second artifact's busy time, and `destroy`. Results must equal the committed `proof/brain/parity.json` and `durability.json`
 (`npm run prove:brain` rewrites them). `npm run measure:brain` writes `proof/brain/measure.json`
 (see [limits](docs/limits.md#edits-under-brain-m4-measurement-chis-174)).
 
-`npm run bench` measures resolver throughput, `npm run bench:recur` recurrence throughput and worst cases, and `npm run bench:ics` parse/import/export throughput (none is part of verify).
+`npm run measure:slots` writes `docs/slots-measure.json` (see [limits](docs/limits.md#freebusy-and-slot-finding-m5-measurement-chis-175)). `npm run bench` measures resolver throughput, `npm run bench:recur` recurrence throughput and worst cases, and `npm run bench:ics` parse/import/export throughput (none is part of verify).
 
-To regenerate after an intentional change, run `npm run tzdb`, `npm run oracle`, `npm run ics:oracle`, `node test/size/measure.ts` or `node scripts/ics-measure.ts`, then review the diff.
+To regenerate after an intentional change, run `npm run tzdb`, `npm run oracle`, `npm run ics:oracle`, `node test/size/measure.ts`, `node scripts/ics-measure.ts` or `npm run slots:hosts`, then review the diff.
 
 ## Licence
 

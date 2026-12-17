@@ -8,6 +8,57 @@
   ],
   "hostsAgree": true,
   "result": {
+    "across": {
+      "query": {
+        "duration": "PT1H",
+        "maxResults": 20,
+        "read": "findSlots",
+        "required": [
+          "mailto:alex@acme.example",
+          "mailto:sam@acme.example"
+        ],
+        "resources": [
+          "room-b"
+        ],
+        "step": "PT30M",
+        "window": {
+          "from": "20270407T080000@America/Chicago",
+          "to": "20270407T180000@America/Chicago"
+        }
+      },
+      "sources": [
+        {
+          "artifact": "sam-personal",
+          "digest": "f5f18551d29ca232f2d1abedb424f999f2b6d519dee63b62faace04cb1e55e5d",
+          "tx": "0"
+        }
+      ],
+      "teamOnly": [
+        "20270407T110000@America/New_York",
+        "20270407T113000@America/New_York",
+        "20270407T120000@America/New_York",
+        "20270407T123000@America/New_York",
+        "20270407T130000@America/New_York",
+        "20270407T133000@America/New_York",
+        "20270407T140000@America/New_York",
+        "20270407T143000@America/New_York",
+        "20270407T150000@America/New_York",
+        "20270407T153000@America/New_York",
+        "20270407T160000@America/New_York",
+        "20270407T163000@America/New_York",
+        "20270407T170000@America/New_York"
+      ],
+      "withPersonal": [
+        "20270407T123000@America/New_York",
+        "20270407T130000@America/New_York",
+        "20270407T133000@America/New_York",
+        "20270407T140000@America/New_York",
+        "20270407T143000@America/New_York",
+        "20270407T150000@America/New_York",
+        "20270407T163000@America/New_York",
+        "20270407T170000@America/New_York"
+      ]
+    },
     "changesSince": {
       "equalToWrites": true,
       "from": "0",
@@ -47,27 +98,33 @@
           "roomB": [
             {
               "from": "20270405T140000Z",
-              "to": "20270405T141500Z"
+              "to": "20270405T141500Z",
+              "type": "BUSY"
             },
             {
               "from": "20270406T140000Z",
-              "to": "20270406T141500Z"
+              "to": "20270406T141500Z",
+              "type": "BUSY"
             },
             {
               "from": "20270407T140000Z",
-              "to": "20270407T141500Z"
+              "to": "20270407T141500Z",
+              "type": "BUSY"
             },
             {
               "from": "20270407T200000Z",
-              "to": "20270407T210000Z"
+              "to": "20270407T210000Z",
+              "type": "BUSY"
             },
             {
               "from": "20270408T140000Z",
-              "to": "20270408T141500Z"
+              "to": "20270408T141500Z",
+              "type": "BUSY"
             },
             {
               "from": "20270409T140000Z",
-              "to": "20270409T141500Z"
+              "to": "20270409T141500Z",
+              "type": "BUSY"
             }
           ]
         },
@@ -93,25 +150,120 @@
           "roomB": [
             {
               "from": "20270405T140000Z",
-              "to": "20270405T141500Z"
+              "to": "20270405T141500Z",
+              "type": "BUSY"
             },
             {
               "from": "20270406T140000Z",
-              "to": "20270406T141500Z"
+              "to": "20270406T141500Z",
+              "type": "BUSY"
             },
             {
               "from": "20270407T140000Z",
-              "to": "20270407T150000Z"
+              "to": "20270407T150000Z",
+              "type": "BUSY"
             },
             {
               "from": "20270408T140000Z",
-              "to": "20270408T141500Z"
+              "to": "20270408T141500Z",
+              "type": "BUSY"
             },
             {
               "from": "20270409T140000Z",
-              "to": "20270409T141500Z"
+              "to": "20270409T141500Z",
+              "type": "BUSY"
             }
           ]
+        }
+      },
+      "findSlots": {
+        "fork": {
+          "searched": {
+            "blocked": [
+              {
+                "busy": 5,
+                "tentative": 0,
+                "unavailable": 3,
+                "who": "mailto:alex@acme.example"
+              },
+              {
+                "busy": 5,
+                "tentative": 0,
+                "unavailable": 0,
+                "who": "room-b"
+              }
+            ],
+            "candidates": 19,
+            "noResource": 0,
+            "outsideBounds": 0
+          },
+          "starts": [
+            "20270407T103000@America/New_York",
+            "20270407T110000@America/New_York",
+            "20270407T113000@America/New_York",
+            "20270407T120000@America/New_York",
+            "20270407T123000@America/New_York",
+            "20270407T130000@America/New_York",
+            "20270407T133000@America/New_York",
+            "20270407T140000@America/New_York",
+            "20270407T143000@America/New_York",
+            "20270407T150000@America/New_York",
+            "20270407T170000@America/New_York"
+          ],
+          "tx": "1"
+        },
+        "query": {
+          "duration": "PT1H",
+          "maxResults": 20,
+          "read": "findSlots",
+          "required": [
+            "mailto:alex@acme.example"
+          ],
+          "resources": [
+            "room-b"
+          ],
+          "step": "PT30M",
+          "window": {
+            "from": "20270407T080000@America/Chicago",
+            "to": "20270407T180000@America/Chicago"
+          }
+        },
+        "source": {
+          "searched": {
+            "blocked": [
+              {
+                "busy": 3,
+                "tentative": 0,
+                "unavailable": 3,
+                "who": "mailto:alex@acme.example"
+              },
+              {
+                "busy": 3,
+                "tentative": 0,
+                "unavailable": 0,
+                "who": "room-b"
+              }
+            ],
+            "candidates": 19,
+            "noResource": 0,
+            "outsideBounds": 0
+          },
+          "starts": [
+            "20270407T110000@America/New_York",
+            "20270407T113000@America/New_York",
+            "20270407T120000@America/New_York",
+            "20270407T123000@America/New_York",
+            "20270407T130000@America/New_York",
+            "20270407T133000@America/New_York",
+            "20270407T140000@America/New_York",
+            "20270407T143000@America/New_York",
+            "20270407T150000@America/New_York",
+            "20270407T153000@America/New_York",
+            "20270407T160000@America/New_York",
+            "20270407T163000@America/New_York",
+            "20270407T170000@America/New_York"
+          ],
+          "tx": "18"
         }
       },
       "forkTx": "1",
@@ -125,6 +277,192 @@
       ],
       "sourceTx": "18",
       "sourceUnchanged": true
+    },
+    "pastReads": {
+      "at": [
+        {
+          "busy": "cd70adfacf82ffb71aa984e700236b688bf0316352a0a46c8ac37420d709341c",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "1"
+        },
+        {
+          "busy": "0dbf5351c0b7ab26756c93f8eecc4b41fb8ea4a7fc4430fe48925522f6c584be",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "2"
+        },
+        {
+          "busy": "c7a393ca034da66f0d5aad48c4cd2a5ede3f96f011df1103cb3534a00de72a0a",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "3"
+        },
+        {
+          "busy": "be7841cecb01224c76bb7cf01cc7d78c2298f83ac694f8e7657957730844a150",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "4"
+        },
+        {
+          "busy": "270cfaec59e098fb82b780f4ea5786efc9a030760137af307a17e7fa4e146c0b",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "5"
+        },
+        {
+          "busy": "c4190bc2c0aa42bebc9c45ca2f680df5d8e96b44ea110147098dca5a541efb89",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "6"
+        },
+        {
+          "busy": "567eeeba0b620471e1d074d7a3c77771400f172b0f4deba8a293366ffd601320",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "7"
+        },
+        {
+          "busy": "7538741314f7d620a0006bdc0d9205d28139428e130832bdc3a8a33085eedcc7",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "8"
+        },
+        {
+          "busy": "c14c2b181fce8e1313de8c50a4304cd251ce17d92eb0fe294798a8ed264f1ff9",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "9"
+        },
+        {
+          "busy": "c14c2b181fce8e1313de8c50a4304cd251ce17d92eb0fe294798a8ed264f1ff9",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "10"
+        },
+        {
+          "busy": "c14c2b181fce8e1313de8c50a4304cd251ce17d92eb0fe294798a8ed264f1ff9",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "11"
+        },
+        {
+          "busy": "deea7ed233418118a141f483594bab2da56156dc8915f383f393dde1d077e2b0",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "12"
+        },
+        {
+          "busy": "1eebc7847666f761dfffd6c6e49e820d0d63a210c9682aecd1a1c389224dabd7",
+          "slots": [
+            "20270405T130000@America/Chicago",
+            "20270405T131500@America/Chicago",
+            "20270405T133000@America/Chicago",
+            "20270405T134500@America/Chicago",
+            "20270405T140000@America/Chicago"
+          ],
+          "tx": "13"
+        },
+        {
+          "busy": "3ca830e6337d78d1c1ae3a829bfa5c92337b369f1cb4647b76659a0935a4d507",
+          "slots": [
+            "20270405T130000@America/New_York",
+            "20270405T131500@America/New_York",
+            "20270405T133000@America/New_York",
+            "20270405T134500@America/New_York",
+            "20270405T140000@America/New_York"
+          ],
+          "tx": "14"
+        },
+        {
+          "busy": "3ca830e6337d78d1c1ae3a829bfa5c92337b369f1cb4647b76659a0935a4d507",
+          "slots": [
+            "20270405T130000@America/New_York",
+            "20270405T131500@America/New_York",
+            "20270405T133000@America/New_York",
+            "20270405T134500@America/New_York",
+            "20270405T140000@America/New_York"
+          ],
+          "tx": "15"
+        },
+        {
+          "busy": "3ca830e6337d78d1c1ae3a829bfa5c92337b369f1cb4647b76659a0935a4d507",
+          "slots": [
+            "20270405T130000@America/New_York",
+            "20270405T131500@America/New_York",
+            "20270405T133000@America/New_York",
+            "20270405T134500@America/New_York",
+            "20270405T140000@America/New_York"
+          ],
+          "tx": "16"
+        }
+      ],
+      "equalToKitAtTx": true,
+      "reads": [
+        "freeBusy",
+        "findSlots"
+      ],
+      "txs": 16
     },
     "restart": {
       "digest": "86ad5bea6b653d9d70cab1e6e1841a597aa9c12659a181ebf45ce5ea70e10f49",

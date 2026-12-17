@@ -1,0 +1,441 @@
+{
+  "engine": "chiselkit-calendar/0.0.0 state/1 tzdb/2026f",
+  "heapFloorMiB": {
+    "node": {
+      "stateOnly": 14,
+      "withQueries": 41
+    },
+    "note": "smallest --max-old-space-size (MiB) under which loading the state (and running every query) succeeds",
+    "workerd": {
+      "stateOnly": 7,
+      "withQueries": 15
+    }
+  },
+  "limits": {
+    "maxExternalIntervals": 20000,
+    "maxFreeBusyDays": 366,
+    "maxFreeBusyIntervals": 50000,
+    "maxQueryParticipants": 64,
+    "maxSlotResults": 100,
+    "maxSlotWindowDays": 92,
+    "minSlotStepSeconds": 300
+  },
+  "machine": {
+    "cpu": "Apple M4",
+    "cpus": 10,
+    "node": "v24.24.0",
+    "workerd": "workerd 2026-12-09"
+  },
+  "node": {
+    "findSlots": {
+      "bytes": 1150,
+      "candidates": 1337,
+      "matched": 1,
+      "max": 7,
+      "median": 6.1,
+      "n": 20,
+      "p95": 7,
+      "results": 1
+    },
+    "findSlotsAllRequired": {
+      "bytes": 1098,
+      "candidates": 1339,
+      "matched": 0,
+      "max": 8.57,
+      "median": 6.85,
+      "n": 20,
+      "p95": 8.57,
+      "results": 0
+    },
+    "findSlotsMaxWindow": {
+      "bytes": 24349,
+      "candidates": 26473,
+      "matched": 33,
+      "max": 28.76,
+      "median": 17.18,
+      "n": 20,
+      "p95": 28.76,
+      "results": 33
+    },
+    "findSlotsMaxWindowAllRequired": {
+      "bytes": 1144,
+      "candidates": 26479,
+      "matched": 0,
+      "max": 29.86,
+      "median": 26.7,
+      "n": 20,
+      "p95": 29.86,
+      "results": 0
+    },
+    "freeBusy": {
+      "bytes": 82338,
+      "intervals": 1120,
+      "max": 9.26,
+      "median": 7.15,
+      "n": 20,
+      "p95": 9.26
+    },
+    "freeBusyYear": {
+      "bytes": 2046426,
+      "intervals": 28263,
+      "max": 60.85,
+      "median": 47.68,
+      "n": 20,
+      "p95": 60.85
+    },
+    "freeBusyYearMaxParticipants": {
+      "bytes": 2051057,
+      "intervals": 28263,
+      "max": 60.19,
+      "median": 48.8,
+      "n": 20,
+      "p95": 60.19
+    }
+  },
+  "queries": {
+    "findSlots": {
+      "bufferAfter": "PT10M",
+      "duration": "PT1H",
+      "maxResults": 10,
+      "optional": [
+        "mailto:person1@acme.example",
+        "mailto:person2@acme.example",
+        "mailto:person3@acme.example",
+        "mailto:person5@acme.example",
+        "mailto:person6@acme.example",
+        "mailto:person7@acme.example",
+        "mailto:person8@acme.example",
+        "mailto:person9@acme.example"
+      ],
+      "preferred": [
+        {
+          "from": "1000",
+          "to": "1200"
+        }
+      ],
+      "read": "findSlots",
+      "required": [
+        "mailto:person0@acme.example",
+        "mailto:person4@acme.example"
+      ],
+      "resources": [
+        {
+          "anyOf": [
+            "room-a",
+            "room-b",
+            "room-c"
+          ]
+        }
+      ],
+      "step": "PT15M",
+      "window": {
+        "from": "20270308T000000@America/Chicago",
+        "to": "20270322T000000@America/Chicago"
+      }
+    },
+    "findSlotsAllRequired": {
+      "duration": "PT30M",
+      "maxResults": 100,
+      "read": "findSlots",
+      "required": [
+        "mailto:person0@acme.example",
+        "mailto:person1@acme.example",
+        "mailto:person2@acme.example",
+        "mailto:person3@acme.example",
+        "mailto:person4@acme.example",
+        "mailto:person5@acme.example",
+        "mailto:person6@acme.example",
+        "mailto:person7@acme.example",
+        "mailto:person8@acme.example",
+        "mailto:person9@acme.example"
+      ],
+      "resources": [
+        {
+          "anyOf": [
+            "room-a",
+            "room-b",
+            "room-c"
+          ]
+        }
+      ],
+      "step": "PT15M",
+      "window": {
+        "from": "20270308T000000@America/Chicago",
+        "to": "20270322T000000@America/Chicago"
+      }
+    },
+    "findSlotsMaxWindow": {
+      "bufferAfter": "PT10M",
+      "duration": "PT1H",
+      "maxResults": 100,
+      "optional": [
+        "mailto:person1@acme.example",
+        "mailto:person2@acme.example",
+        "mailto:person3@acme.example",
+        "mailto:person5@acme.example",
+        "mailto:person6@acme.example",
+        "mailto:person7@acme.example",
+        "mailto:person8@acme.example",
+        "mailto:person9@acme.example"
+      ],
+      "preferred": [
+        {
+          "from": "1000",
+          "to": "1200"
+        }
+      ],
+      "read": "findSlots",
+      "required": [
+        "mailto:person0@acme.example",
+        "mailto:person4@acme.example"
+      ],
+      "resources": [
+        {
+          "anyOf": [
+            "room-a",
+            "room-b",
+            "room-c"
+          ]
+        }
+      ],
+      "step": "PT5M",
+      "window": {
+        "from": "20270301T000000@America/Chicago",
+        "to": "20270601T000000@America/Chicago"
+      }
+    },
+    "findSlotsMaxWindowAllRequired": {
+      "duration": "PT30M",
+      "maxResults": 100,
+      "read": "findSlots",
+      "required": [
+        "mailto:person0@acme.example",
+        "mailto:person1@acme.example",
+        "mailto:person2@acme.example",
+        "mailto:person3@acme.example",
+        "mailto:person4@acme.example",
+        "mailto:person5@acme.example",
+        "mailto:person6@acme.example",
+        "mailto:person7@acme.example",
+        "mailto:person8@acme.example",
+        "mailto:person9@acme.example"
+      ],
+      "resources": [
+        {
+          "anyOf": [
+            "room-a",
+            "room-b",
+            "room-c"
+          ]
+        }
+      ],
+      "step": "PT5M",
+      "window": {
+        "from": "20270301T000000@America/Chicago",
+        "to": "20270601T000000@America/Chicago"
+      }
+    },
+    "freeBusy": {
+      "read": "freeBusy",
+      "who": [
+        "mailto:person0@acme.example",
+        "mailto:person1@acme.example",
+        "mailto:person2@acme.example",
+        "mailto:person3@acme.example",
+        "mailto:person4@acme.example",
+        "mailto:person5@acme.example",
+        "mailto:person6@acme.example",
+        "mailto:person7@acme.example",
+        "mailto:person8@acme.example",
+        "mailto:person9@acme.example",
+        "room-a",
+        "room-b",
+        "room-c"
+      ],
+      "window": {
+        "from": "20270308T000000@America/Chicago",
+        "to": "20270322T000000@America/Chicago"
+      }
+    },
+    "freeBusyYear": {
+      "read": "freeBusy",
+      "who": [
+        "mailto:person0@acme.example",
+        "mailto:person1@acme.example",
+        "mailto:person2@acme.example",
+        "mailto:person3@acme.example",
+        "mailto:person4@acme.example",
+        "mailto:person5@acme.example",
+        "mailto:person6@acme.example",
+        "mailto:person7@acme.example",
+        "mailto:person8@acme.example",
+        "mailto:person9@acme.example",
+        "room-a",
+        "room-b",
+        "room-c"
+      ],
+      "window": {
+        "from": "20270101T000000@America/Chicago",
+        "to": "20280101T000000@America/Chicago"
+      }
+    },
+    "freeBusyYearMaxParticipants": {
+      "read": "freeBusy",
+      "who": [
+        "mailto:person0@acme.example",
+        "mailto:person1@acme.example",
+        "mailto:person2@acme.example",
+        "mailto:person3@acme.example",
+        "mailto:person4@acme.example",
+        "mailto:person5@acme.example",
+        "mailto:person6@acme.example",
+        "mailto:person7@acme.example",
+        "mailto:person8@acme.example",
+        "mailto:person9@acme.example",
+        "room-a",
+        "room-b",
+        "room-c",
+        "mailto:guest0@acme.example",
+        "mailto:guest1@acme.example",
+        "mailto:guest2@acme.example",
+        "mailto:guest3@acme.example",
+        "mailto:guest4@acme.example",
+        "mailto:guest5@acme.example",
+        "mailto:guest6@acme.example",
+        "mailto:guest7@acme.example",
+        "mailto:guest8@acme.example",
+        "mailto:guest9@acme.example",
+        "mailto:guest10@acme.example",
+        "mailto:guest11@acme.example",
+        "mailto:guest12@acme.example",
+        "mailto:guest13@acme.example",
+        "mailto:guest14@acme.example",
+        "mailto:guest15@acme.example",
+        "mailto:guest16@acme.example",
+        "mailto:guest17@acme.example",
+        "mailto:guest18@acme.example",
+        "mailto:guest19@acme.example",
+        "mailto:guest20@acme.example",
+        "mailto:guest21@acme.example",
+        "mailto:guest22@acme.example",
+        "mailto:guest23@acme.example",
+        "mailto:guest24@acme.example",
+        "mailto:guest25@acme.example",
+        "mailto:guest26@acme.example",
+        "mailto:guest27@acme.example",
+        "mailto:guest28@acme.example",
+        "mailto:guest29@acme.example",
+        "mailto:guest30@acme.example",
+        "mailto:guest31@acme.example",
+        "mailto:guest32@acme.example",
+        "mailto:guest33@acme.example",
+        "mailto:guest34@acme.example",
+        "mailto:guest35@acme.example",
+        "mailto:guest36@acme.example",
+        "mailto:guest37@acme.example",
+        "mailto:guest38@acme.example",
+        "mailto:guest39@acme.example",
+        "mailto:guest40@acme.example",
+        "mailto:guest41@acme.example",
+        "mailto:guest42@acme.example",
+        "mailto:guest43@acme.example",
+        "mailto:guest44@acme.example",
+        "mailto:guest45@acme.example",
+        "mailto:guest46@acme.example",
+        "mailto:guest47@acme.example",
+        "mailto:guest48@acme.example",
+        "mailto:guest49@acme.example",
+        "mailto:guest50@acme.example"
+      ],
+      "window": {
+        "from": "20270101T000000@America/Chicago",
+        "to": "20280101T000000@America/Chicago"
+      }
+    }
+  },
+  "workerd": {
+    "findSlots": {
+      "candidates": 1337,
+      "first": 8.83,
+      "identicalToNode": true,
+      "matched": 1,
+      "max": 6.14,
+      "median": 5.37,
+      "n": 20,
+      "p95": 6.14,
+      "results": 1
+    },
+    "findSlotsAllRequired": {
+      "candidates": 1339,
+      "first": 6.42,
+      "identicalToNode": true,
+      "matched": 0,
+      "max": 16.08,
+      "median": 5.91,
+      "n": 20,
+      "p95": 16.08,
+      "results": 0
+    },
+    "findSlotsMaxWindow": {
+      "candidates": 26473,
+      "first": 19.1,
+      "identicalToNode": true,
+      "matched": 33,
+      "max": 16.66,
+      "median": 15.21,
+      "n": 20,
+      "p95": 16.66,
+      "results": 33
+    },
+    "findSlotsMaxWindowAllRequired": {
+      "candidates": 26479,
+      "first": 23.4,
+      "identicalToNode": true,
+      "matched": 0,
+      "max": 24.63,
+      "median": 23.49,
+      "n": 20,
+      "p95": 24.63,
+      "results": 0
+    },
+    "freeBusy": {
+      "first": 29.13,
+      "identicalToNode": true,
+      "intervals": 1120,
+      "max": 10.37,
+      "median": 6.78,
+      "n": 20,
+      "p95": 10.37
+    },
+    "freeBusyYear": {
+      "first": 51.16,
+      "identicalToNode": true,
+      "intervals": 28263,
+      "max": 62.64,
+      "median": 55.59,
+      "n": 20,
+      "p95": 62.64
+    },
+    "freeBusyYearMaxParticipants": {
+      "first": 49.61,
+      "identicalToNode": true,
+      "intervals": 28263,
+      "max": 60.35,
+      "median": 55.43,
+      "n": 20,
+      "p95": 60.35
+    }
+  },
+  "workload": {
+    "events": 3960,
+    "maxEvents": 4000,
+    "people": 10,
+    "rooms": 3,
+    "stateBytes": 1164589,
+    "zones": [
+      "America/Chicago x4",
+      "Europe/London x3",
+      "Asia/Kolkata x3"
+    ]
+  }
+}
