@@ -13,6 +13,7 @@ const steps: [string, string, string[]][] = [
   node("scripts/ics-measure.ts", "--check"),
   node("scripts/ics-oracle.ts", "--check"),
   ["unit tests", process.execPath, ["--test", "test/**/*.test.ts"]],
+  node("scripts/slots-hosts.ts", "--check"),
 ];
 if (existsSync(at("node_modules", "@chiselkit", "brain", "package.json"))) steps.push(node("scripts/brain-pin.ts"));
 else console.log("verify: Brain pin not installed (expected in CI); vendored types are checked by their SHA-256 instead");

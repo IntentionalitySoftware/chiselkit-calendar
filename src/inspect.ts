@@ -39,9 +39,18 @@ export function describe(state: State, budget: number): Outcome<J> {
   }
   const perCal: Record<string, number> = {};
   for (const [, e] of events) perCal[e.cal] = (perCal[e.cal] ?? 0) + 1;
+  const people = new Map<string, number>();
+  for (const [, e] of events) {
+    const seen = new Set<string>();
+    const owner = state.cals[e.cal]?.owner;
+    for (const src of [e, ...Object.values(e.ov ?? {})]) for (const a of [src.org, ...(src.att ?? []).map((x) => x.addr)]) if (a !== undefined) seen.add(a.toLowerCase());
+    if (owner !== undefined) seen.add(owner.toLowerCase());
+    for (const a of seen) people.set(a, (people.get(a) ?? 0) + 1);
+  }
   const core: { [k: string]: J } = {
     engine: ENGINE.version,
     zone: state.zone,
+    reads: ["expand", "freeBusy", "findSlots", "exportIcs"],
     counts: { calendars: Object.keys(state.cals).length, events: events.length, recurring, overrides, resources: Object.keys(state.res).length, availability: Object.keys(state.avail).length },
     size: { bytes: canonicalBytes(state), maxBytes: LIMITS.maxStateBytes, events: events.length, maxEvents: LIMITS.maxEvents },
   };
@@ -50,6 +59,7 @@ export function describe(state: State, budget: number): Outcome<J> {
   const lists: [string, J[]][] = [
     ["calendars", Object.keys(state.cals).sort(cmp).map((id) => clean({ id, name: short(state.cals[id]?.name), owner: state.cals[id]?.owner, events: perCal[id] ?? 0 }))],
     ["resources", Object.keys(state.res).sort(cmp).map((id) => clean({ id, name: short(state.res[id]?.name), kind: state.res[id]?.kind, capacity: state.res[id]?.capacity }))],
+    ["participants", [...people.keys()].sort(cmp).map((addr) => ({ addr, events: people.get(addr) as number }))],
     ["availability", Object.keys(state.avail).sort(cmp).map((owner) => clean({ owner, zone: state.avail[owner]?.zone, windows: state.avail[owner]?.windows.length }))],
     [
       "events",
@@ -86,9 +96,9 @@ export function describe(state: State, budget: number): Outcome<J> {
   }
   // The 40-byte reserve covers truncated/omitted; trim if a rare overshoot remains.
   while (utf8Length(canonicalJson(out)) > budget) {
-    const name = ["events", "availability", "resources", "calendars"].find((n) => Array.isArray(out[n]) && (out[n] as J[]).length);
+    const name = ["events", "availability", "participants", "resources", "calendars"].find((n) => Array.isArray(out[n]) && (out[n] as J[]).length);
     if (!name) {
-      for (const n of ["events", "availability", "resources", "calendars", "omitted"]) delete out[n];
+      for (const n of ["events", "availability", "participants", "resources", "calendars", "omitted"]) delete out[n];
       out.truncated = true;
       break;
     }

@@ -56,7 +56,8 @@ The codes are in `src/errors.ts`: `InvalidEdit`, `InvalidState`, `UnknownCalenda
 `UnknownInstance`, `UnknownResource`, `DuplicateId`, `InvalidZone`, `InvalidTime`,
 `InvalidRecurrence`, `IcsParseError`, `IcsTooLarge`, `CalendarTooLarge`, `Unsupported`,
 `TooManyInstances`, and from M4 `InvalidQuery` (a malformed read, trace or describe request) and
-`BudgetTooSmall` (describe). None are
+`BudgetTooSmall` (describe), and from M5 `QueryTooLarge` (a freeBusy or findSlots query over a published
+limit). None are
 retryable. Results follow Brain's envelope:
 `{ ok: true, value } | { ok: false, code, message, details? }`.
 
@@ -280,9 +281,7 @@ overlapping bookings of one resource (`count`, up to 100 `pairs`) over a horizon
 because verifyIntegrity has no clock (K6). Double bookings do not make `valid` false.
 
 **Reads (`readCalendar(state, query, { clockMs? })`, `src/read.ts`).** `expand` (`window`, optional
-`cals`, `uids`, `maxInstances`), `freeBusy` (`who`: calendar addresses or resource ids; the union of busy
-intervals of OPAQUE, not CANCELLED instances they organise, attend without declining, own the calendar
-of, or book; slots are M5) and `exportIcs` (`cal`, `after`, `maxBytes`, `clockMs`; paged by UID). Windows
+`cals`, `uids`, `maxInstances`, `evalZone`), `freeBusy` and `findSlots` (M5, below) and `exportIcs` (`cal`, `after`, `maxBytes`, `clockMs`; paged by UID). Windows
 are `CalTime` text (floating and DATE in the calendar zone) or epoch seconds.
 
 **Binding (`@chiselkit/calendar/brain`, `src/brain.ts`, the only module that imports Brain).**
@@ -294,8 +293,120 @@ are `CalTime` text (floating and DATE in the calendar zone) or epoch seconds.
   → restore → `readCalendar`. It returns `{ tx, digest, engine, value }`. Pass the returned `tx` as `at`,
   and `next` as `after`, to page an export of one revision. `exportIcs` stamps DTSTAMP with the clock of
   that transaction (Brain `lastEdited`), so an export at a tx is reproducible.
+- `readCalendarAcross(brain, ctx, query, sources)` (M5): freeBusy or findSlots with busy time from other
+  calendar artifacts (below).
 
 The Brain proofs are in `proof/brain/` (see the README).
+
+## Free/busy and slot finding (M5)
+
+Both are pure reads (`src/freebusy.ts`, `src/slots.ts`, `src/spans.ts`) behind `readCalendar` and
+`readCalendarAt`. Windows are `[from, to)`, as `CalTime` text or epoch seconds. Every query takes an
+optional `evalZone`, which defaults to the calendar zone:
+- floating values, DATE values and all-day events are placed in it (M1 T1/T3);
+- findSlots uses it for its step grid, for `earliest`/`latest`, and for preferred ranges that have no zone of their own.
+
+Output instants are UTC text. findSlots also gives each slot in the evaluation zone.
+
+**Who is busy.** Only instances that are neither `STATUS:CANCELLED` nor `TRANSP:TRANSPARENT` count, and an override's own values decide for its instance. Among those:
+- A resource id is busy when the instance books it (`res`).
+- A calendar address is compared case-insensitively. If it has an ATTENDEE entry, that entry decides:
+  - `DECLINED`, `DELEGATED` and `ROLE=NON-PARTICIPANT` are free;
+  - `TENTATIVE` is tentative;
+  - `NEEDS-ACTION`, `ACCEPTED` or no PARTSTAT is busy.
+- Without an entry, the organizer and the owner of the event's calendar are busy.
+- `STATUS:TENTATIVE` makes every busy participant of that instance tentative instead (FB1).
+
+**`freeBusy`** takes `{ who: [address | resource id], window, evalZone?, external? }`. It returns one record per `who`, in request order: `{ who, kind: "participant" | "resource", intervals: [{ from, to, type: "BUSY" | "BUSY-TENTATIVE" }], unavailable: [{ from, to }] }`.
+- **intervals:** clipped to the window, merged per type, ordered and non-overlapping. Where busy and tentative overlap, busy wins; touching intervals of different types stay separate.
+- **unavailable:** the time the owner's availability leaves out (RFC 7953 BUSY-UNAVAILABLE). It is empty when the owner has no availability.
+- **external:** read-only busy intervals `{ who, from, to, type? }` from outside the artifact; `type` defaults to `BUSY`.
+
+**Availability** (`setAvailability`, the RFC 7953 shape M3 imports) is weekly wall-clock windows in the owner's own zone. A window holds every instant whose local time in that zone falls inside it (AV1):
+- on a spring-forward day, the skipped hour is not available;
+- on a fall-back day, the repeated hour is available twice.
+
+Outside the record's `start`/`end` the owner is unconstrained, and an owner without availability is always available (AV2). Owners are matched exactly, then case-insensitively for addresses.
+
+**`findSlots`** request:
+
+| Field | Meaning |
+|---|---|
+| `window` | the search window |
+| `duration` | meeting length, as elapsed time (a day is 86,400 s) |
+| `required`, `optional` | calendar addresses; a resource id here is treated as a participant |
+| `resources` | each entry is a resource id (required) or `{ anyOf: [ids] }`, a pool from which one member is chosen in listed preference order. Members are distinct across the request. |
+| `bufferBefore`, `bufferAfter` | time around the meeting that must also be free (not necessarily available); at most a day each |
+| `step` | candidate starts are whole steps after local midnight in the evaluation zone; default PT15M |
+| `earliest`, `latest` | daily bounds as `HHMM` in the evaluation zone; the meeting must lie inside them |
+| `preferred` | weekly ranges `{ from, to, days?, zone? }` or absolute ranges `{ window }` |
+| `tentative` | `"busy"` (default) or `"free"`: whether tentative time blocks |
+| `maxResults` | default 10 |
+| `external` | read-only busy intervals, as for freeBusy |
+
+A candidate is returned when all of these hold:
+- every required participant and named resource is free over `[start − bufferBefore, end + bufferAfter)`;
+- each of them is available over `[start, end)`;
+- each pool can supply a distinct member that is free and available.
+
+Pools take the first assignment in pool order, then member order. It is found with bipartite matching, so an earlier pool's choice never starves a later pool.
+
+**Ranking**, in order of precedence:
+1. most optional participants free;
+2. entirely inside a preferred range;
+3. earliest start;
+4. the chosen resource ids. There is one result per start, so the order is total.
+
+Each result explains itself:
+
+```json
+{ "rank": 1, "start": "20270104T190000Z", "end": "20270104T200000Z",
+  "local": { "start": "20270104T130000@America/Chicago", "end": "…" },
+  "required": ["mailto:lead@…"], "optional": { "free": ["mailto:dev@…"], "busy": [{ "who": "…", "reason": "busy" | "tentative" | "unavailable" }] },
+  "resources": [{ "id": "room-4b", "pool": 0 }], "preferred": true }
+```
+
+The answer also holds:
+- `count`;
+- `matched`, the number of qualifying starts;
+- `searched`: `candidates`, `outsideBounds`, `noResource`, and for each required participant or resource how many candidates it blocked as busy, tentative or unavailable. An empty answer therefore says why.
+
+**Refusals.**
+- `InvalidQuery` with `details.reason`:
+  - `noParticipants`
+  - `duplicateParticipant`
+  - `durationNotPositive`
+  - `durationExceedsWindow`
+  - `emptyBounds`
+  - `durationExceedsBounds`
+  - `step` (not whole minutes, or over a day)
+  - `buffer`
+  - `negativeDuration`
+  - `emptyPool` (every member is also named directly)
+
+  A schema mismatch is also `InvalidQuery`.
+- `UnknownResource` for a resource id the state lacks.
+- `InvalidZone`.
+- M2's `TooManyInstances` when the window expands to more than `maxInstancesPerQuery` instances.
+- `QueryTooLarge { read, limit, actual, max | min }` for each published limit:
+
+| `limit` | Constant | Value |
+|---|---|---:|
+| `participants` | `maxQueryParticipants` (people plus resources, pool members included) | 64 |
+| `window` | `maxFreeBusyDays` / `maxSlotWindowDays` | 366 / 92 days |
+| `intervals` | `maxFreeBusyIntervals` (busy plus unavailable in one freeBusy answer) | 50,000 |
+| `results` | `maxSlotResults` | 100 |
+| `step` | `minSlotStepSeconds` | 300 s |
+| `external` | `maxExternalIntervals` | 20,000 |
+
+**Across artifacts.** `readCalendarAcross(brain, ctx, { at?, ...freeBusy | findSlots }, [{ ctx, at? }])`:
+1. reads each source artifact at its own tx;
+2. takes that source's freeBusy for the query's participants and resources, over the window (plus a day each side for findSlots) in the query's evaluation zone;
+3. adds those intervals to the query as `external`.
+
+Availability comes from the queried artifact only. The result carries `sources: [{ artifact, tx, digest }]`.
+
+**describe** lists `reads` and the `participants` the state mentions: organizers, attendees and calendar owners, lower-cased, with event counts. An agent can choose `who` from it without expanding anything.
 
 ## Time-zone data
 

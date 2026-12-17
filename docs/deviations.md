@@ -372,6 +372,60 @@ and is identical on every host and replay. A CANCELLED instance books nothing; a
 books its room (free/busy ignores it). An override books only the resources it lists (I7). Double
 bookings are reported in `resourceConflicts` and do not make the state invalid.
 
+## M5 — free/busy and slot finding (CHIS-175)
+
+RFC 5545 (FREEBUSY, FBTYPE) and RFC 7953 define the vocabulary but not a scheduler. These entries record the kit's choices. The minute-grid brute force in `test/slots-properties.test.ts` encodes the same rules independently and gates them.
+
+### FB1 — TENTATIVE is reported as BUSY-TENTATIVE and blocks slots by default
+
+Two things produce `BUSY-TENTATIVE` intervals: `STATUS:TENTATIVE` on an instance, or `PARTSTAT=TENTATIVE` on the participant's attendee entry. findSlots treats them as busy unless the request sets `tentative: "free"`.
+
+Google's and Outlook's scheduling assistants both show tentative time as occupied, so blocking is the safe default. Keeping a separate type lets an agent relax it. Where busy and tentative overlap, busy wins.
+
+### FB2 — The participant's own attendee entry decides
+
+- `PARTSTAT=DECLINED` is free, even for the organizer or calendar owner. Google lists organizers as attendees and records their decline there.
+- `DELEGATED` is free, because the delegate attends instead.
+- `ROLE=NON-PARTICIPANT` is free (copied for information only).
+- `NEEDS-ACTION` is busy, as in every mainstream client.
+- The calendar owner is busy for every event in the calendar unless an attendee entry says otherwise, as in M4's freeBusy.
+
+### AV1 — Availability windows are wall-clock sets of instants
+
+A window `0100–0400` holds every instant whose local time falls inside it. In Chicago:
+- on 2027-03-14 that is two hours, because 02:00–03:00 does not exist;
+- on 2027-11-07 it is four hours, because 01:00–02:00 happens twice.
+
+The alternative is to resolve the window's two ends with §3.3.5 and take the span between them. That differs when an end falls inside a gap: `compatible` resolution of 02:30 lands at 03:30 daylight time, while the wall-clock set starts at 03:00.
+
+The same rule shapes `earliest`/`latest`, weekly preferred ranges and the step grid. A repeated wall time yields two candidate starts; a skipped one yields none.
+
+### AV2 — Outside an availability record's range the owner is available
+
+RFC 7953 says a VAVAILABILITY constrains only the time between its DTSTART and DTEND. The kit treats time outside that range as available, and an owner with no availability as always available. Floating and DATE `start`/`end` values are placed in the availability's own zone.
+
+### SL1 — Buffers must be free, not available
+
+The meeting itself must lie inside the availability of every required participant and chosen resource. `bufferBefore`/`bufferAfter` only need to be free of busy time.
+
+So a 09:00 start with a 15-minute buffer is allowed for someone who starts work at 09:00. The buffer is travel or preparation time, not meeting time.
+
+### SL2 — The step grid starts at local midnight in the evaluation zone
+
+Candidates are whole steps after local midnight in the evaluation zone, not after the window start. A window starting at 08:07 still offers 08:15, 08:30 and so on.
+
+- With `step: PT1H` and `evalZone: Asia/Kolkata`, starts fall on the half hour UTC.
+- A step that does not divide the day restarts at each local midnight.
+
+### SL3 — Slot durations are elapsed time
+
+findSlots durations, buffers and steps count a day as 86,400 s and a week as 7 of those, so a meeting does not stretch across a DST change. Event instances keep M2's RFC rules (E1).
+
+### SL4 — Pools choose in listed order; availability comes from the queried artifact
+
+- A pool's members are tried in the order given, which is the caller's preference. The first complete assignment over all pools wins.
+- `readCalendarAcross` merges only busy time from other artifacts. Working hours are read from the queried artifact, which owns its people's and rooms' availability.
+
 ## Known gaps (realism rule: listed, not gated)
 
 - Rejected with `InvalidRecurrence` rather than expanded: BYWEEKNO outside YEARLY, BYSECOND=60, a
@@ -410,5 +464,8 @@ bookings are reported in `resourceConflicts` and do not make the state invalid.
   them. A series over the per-event guards (500 attendees, 1,000 RDATE/EXDATE or overrides) is refused.
 - **Edits (M4):** a series DTSTART change that moves instances onto other weekdays (a Tuesday start on
   a `BYDAY=MO` rule) re-keys exceptions by the same shift, so some may no longer name an instance;
-  verifyIntegrity reports them as `overrideWithoutMaster`. Edits never bump SEQUENCE (no iTIP). The
-  free/busy read treats TENTATIVE as busy and has no FBTYPE detail (M5 refines free/busy).
+  verifyIntegrity reports them as `overrideWithoutMaster`. Edits never bump SEQUENCE (no iTIP).
+- **Free/busy (M5):** times are whole seconds and intervals are reported in UTC only (no FREEBUSY
+  property export). findSlots returns one result per start time (the first resource assignment), not
+  every room combination, and multi-day meetings are bounded by the window limit. RFC 7953 PRIORITY and
+  overlapping VAVAILABILITY components are kept raw by import (I7) and are not evaluated.

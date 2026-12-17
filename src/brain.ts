@@ -10,8 +10,9 @@ import { describe, trace, verifyIntegrity } from "./inspect.ts";
 import { failure } from "./errors.ts";
 import { calendarKit, parseEdits, parseState } from "./kit.ts";
 import { LIMITS } from "./limits.ts";
-import { readCalendar } from "./read.ts";
+import { queryWindow, readCalendar } from "./read.ts";
 import type { State } from "./schema.ts";
+import { SECONDS_PER_DAY } from "./time/civil.ts";
 import { canonicalZoneName } from "./tz/table.ts";
 
 /**
@@ -68,7 +69,7 @@ export type CalendarRead = Revision & { value: Json };
 
 /**
  * The kit-owned read entrypoint: Brain read({ at }) → restore → the pure domain read (readCalendar).
- * query is a ReadQuery (expand | freeBusy | exportIcs) plus an optional at tx. exportIcs pages by UID:
+ * query is a ReadQuery (expand | freeBusy | findSlots | exportIcs) plus an optional at tx. exportIcs pages by UID:
  * pass the returned tx as at and next as after to read the following page of the same revision. Its
  * DTSTAMP defaults to the clock of the transaction read (Brain lastEdited), so an export at a tx is
  * reproducible.
@@ -87,4 +88,43 @@ export async function readCalendarAt(brain: Brain, ctx: CallerContext, query: { 
   const state = calendarKit.restore(read.value.state as unknown as State);
   const value = readCalendar(state, q, clockMs === undefined ? {} : { clockMs });
   return value.ok ? { ok: true, value: { tx, digest, engine, value: value.value } } : value;
+}
+
+/** Another calendar artifact whose busy time a freeBusy or findSlots read includes, read at its own optional tx. */
+export type BusySource = { ctx: CallerContext; at?: string };
+export type CalendarReadAcross = CalendarRead & { sources: { artifact: string; tx: string; digest: string }[] };
+
+/**
+ * readCalendarAt for freeBusy and findSlots with busy time from other calendar artifacts (one schedule
+ * per artifact, so a team's calendars may live in several). Each source is read at its own tx with a
+ * freeBusy for the query's participants and resources over the query window (a day wider each side for
+ * findSlots buffers, in the query's evaluation zone), and its intervals join the query as read-only
+ * external busy time. Availability comes from this artifact only. A source refusal (permission, Deleted,
+ * QueryTooLarge) is returned as is, with details.source naming it.
+ */
+export async function readCalendarAcross(brain: Brain, ctx: CallerContext, query: { at?: string; [key: string]: Json | undefined }, sources: BusySource[]): Promise<Outcome<CalendarReadAcross>> {
+  const { at, ...q } = query ?? {};
+  if (q.read !== "freeBusy" && q.read !== "findSlots") return failure("InvalidQuery", "readCalendarAcross answers freeBusy and findSlots");
+  const read = await brain.read(ctx, at === undefined ? {} : { at });
+  if (!read.ok) return read;
+  const { tx, digest, engine } = read.value;
+  const state = calendarKit.restore(read.value.state as unknown as State);
+  const w = queryWindow(state, q);
+  if (!w.ok) return w;
+  const pad = q.read === "findSlots" ? SECONDS_PER_DAY : 0;
+  const strings = (v: Json | undefined): string[] => (Array.isArray(v) ? v.flatMap((x) => (typeof x === "string" ? [x] : x && typeof x === "object" && !Array.isArray(x) && Array.isArray(x.anyOf) ? x.anyOf.filter((y): y is string => typeof y === "string") : [])) : []);
+  const who = [...new Set(q.read === "freeBusy" ? strings(q.who) : [...strings(q.required), ...strings(q.optional), ...strings(q.resources)])];
+  const external: Json[] = Array.isArray(q.external) ? [...q.external] : [];
+  const used: CalendarReadAcross["sources"] = [];
+  for (const [i, src] of sources.entries()) {
+    const r = await brain.read(src.ctx, src.at === undefined ? {} : { at: src.at });
+    if (!r.ok) return { ...r, details: { ...r.details, source: i } };
+    const fb = readCalendar(calendarKit.restore(r.value.state as unknown as State), { read: "freeBusy", who, window: { from: w.value.from - pad, to: w.value.to + pad }, evalZone: w.value.zone });
+    if (!fb.ok) return { ...fb, details: { ...fb.details, source: i } };
+    for (const b of (fb.value as { busy: { who: string; intervals: { from: string; to: string; type: string }[] }[] }).busy)
+      for (const iv of b.intervals) external.push({ who: b.who, from: iv.from, to: iv.to, type: iv.type });
+    used.push({ artifact: src.ctx.artifact, tx: r.value.tx, digest: r.value.digest });
+  }
+  const value = readCalendar(state, { ...q, external });
+  return value.ok ? { ok: true, value: { tx, digest, engine, value: value.value, sources: used } } : value;
 }

@@ -19,4 +19,20 @@ export const LIMITS = {
   maxInstancesPerQuery: 20_000,
   /** Years of rule time a recurrence may search without producing a candidate before it fails with InvalidRecurrence (reason "noMatch"). */
   recurrenceSearchYears: 200,
+  /** Participants plus resources (pool members included) in one freeBusy or findSlots query (QueryTooLarge). */
+  maxQueryParticipants: 64,
+  /** Days one freeBusy window may span (QueryTooLarge). */
+  maxFreeBusyDays: 366,
+  /** Busy plus unavailable intervals one freeBusy answer may hold, about 3.5 MB of JSON (QueryTooLarge). */
+  maxFreeBusyIntervals: 50_000,
+  /** Days one findSlots search window may span (QueryTooLarge). */
+  maxSlotWindowDays: 92,
+  /** Results one findSlots query may ask for (QueryTooLarge); the default is defaultSlotResults. */
+  maxSlotResults: 100,
+  defaultSlotResults: 10,
+  /** Smallest findSlots step (QueryTooLarge); the default step is defaultSlotStepSeconds. */
+  minSlotStepSeconds: 300,
+  defaultSlotStepSeconds: 900,
+  /** External busy intervals one query may carry (QueryTooLarge). */
+  maxExternalIntervals: 20_000,
 } as const;
