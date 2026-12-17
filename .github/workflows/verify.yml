@@ -45,6 +45,10 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      # The runner image has no ssh client, which the deploy-key checkout needs. This installs it inside
+      # this repo's runner container only (passwordless sudo there); the shared image is not rebuilt.
+      - name: Ensure an ssh client
+        run: command -v ssh || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends openssh-client)
       - uses: actions/checkout@v4
         with:
           repository: IntentionalitySoftware/chiselkit-brain
