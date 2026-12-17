@@ -31,3 +31,35 @@ jobs:
           version: 0.9.28
       - run: npm ci
       - run: npm run verify
+
+  verify-brain:
+    # Blocking: the Brain proofs (parity, durability) against the pinned private Brain checkout. Brain is
+    # fetched read-only with the BRAIN_DEPLOY_KEY deploy key. It needs no npm install of its own: its sources
+    # import only Node built-ins, and workerd/esbuild come from this repo's devDependencies.
+    runs-on: [self-hosted, linux, ARM64, chiselkit-heavy]
+    timeout-minutes: 30
+    env:
+      BRAIN_SHA: 34a48eb6b90f213652fee09a2d1a156a5964a22b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: IntentionalitySoftware/chiselkit-brain
+          ref: ${{ env.BRAIN_SHA }}
+          ssh-key: ${{ secrets.BRAIN_DEPLOY_KEY }}
+          path: .brain
+          persist-credentials: false
+      - name: Brain checkout is exactly the pinned commit
+        run: test "$(git -C .brain rev-parse HEAD)" = "$BRAIN_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - run: npm ci
+      - run: npm run verify:brain
+        env:
+          CHISELKIT_BRAIN_DIR: ${{ github.workspace }}/.brain
+      - name: Committed proof JSON reproduces unchanged
+        run: git diff --exit-code -- proof/brain
