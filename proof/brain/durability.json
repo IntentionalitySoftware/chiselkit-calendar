@@ -1,7 +1,7 @@
 {
   "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
   "clockMs": 1797422400000,
-  "engine": "chiselkit-calendar/0.0.0 state/1 tzdb/2026f",
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
   "hosts": [
     "node",
     "workerd"
@@ -29,7 +29,7 @@
       "sources": [
         {
           "artifact": "sam-personal",
-          "digest": "f5f18551d29ca232f2d1abedb424f999f2b6d519dee63b62faace04cb1e55e5d",
+          "digest": "cf5eaec3a1b523a61a1150b32a2bfcb38da1846af2297f064840422ca93b347c",
           "tx": "0"
         }
       ],
@@ -465,7 +465,7 @@
       "txs": 16
     },
     "restart": {
-      "digest": "86ad5bea6b653d9d70cab1e6e1841a597aa9c12659a181ebf45ce5ea70e10f49",
+      "digest": "226137ad1b9f351a2db34c885e1a44b52fefabd441d9614a86adf4ffcd97acdd",
       "observationsEqual": true,
       "tx": "16"
     },
@@ -478,7 +478,7 @@
       "changes": {
         "edits": 19
       },
-      "digest": "f03b475a7b4b5802caf95881f3764a6cda0f17b6d6155b0588438cc4df863d46",
+      "digest": "222d51411fe185db3533d3e912e9ed5f635bd5fd8ef9befb88cc3d4d6462d658",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -496,7 +496,7 @@
     },
     "snapshotFallback": {
       "corruptedSnapshots": 1,
-      "digest": "00f26ee7213f83740545b846ff90f176b68b1196b65436e9383349515951d209",
+      "digest": "2ae9ca3d503eabecccf28196fecbff97eb4b400b9e280d96bb98ce21b498cdf0",
       "head": "1028",
       "probe": "958",
       "readsEqual": true

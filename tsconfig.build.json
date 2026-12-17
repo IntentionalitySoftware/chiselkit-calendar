@@ -1,0 +1,16 @@
+// Emits the published package (npm pack runs it through prepack): dist/pkg/*.js and *.d.ts from src/,
+// with the .ts import specifiers rewritten to .js. The kit (".") needs only zod at runtime; "./brain" also
+// needs a @chiselkit/brain checkout (an optional peer dependency).
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist/pkg",
+    "rootDir": "src",
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "types": []
+  },
+  "include": ["src"],
+  "exclude": []
+}

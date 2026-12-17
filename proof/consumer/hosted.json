@@ -1,0 +1,46 @@
+{
+  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "equalToStandalone": true,
+  "hosts": [
+    "node",
+    "workerd"
+  ],
+  "method": "The shared consumer script on Node SQLite (reads through readCalendarAt) and on the hosted Worker (the workerd test artifact; reads through its expand, freeBusy, findSlots and exportIcs methods). Every step's changes, inverse, domain counts and revision digest, the refusal, every read value and the .ics round trip equal proof/consumer/standalone.json, the packed package run with no Brain.",
+  "result": {
+    "head": {
+      "digest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+      "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+      "tx": "6"
+    },
+    "reads": [
+      "expand",
+      "freeBusy",
+      "findSlots",
+      "exportIcs"
+    ],
+    "refusals": [
+      "UnknownResource"
+    ],
+    "roundTrip": {
+      "bytes": 5287,
+      "cal": "team",
+      "fixedPoint": true,
+      "importedDigest": "4ea435240a60cb5aab4afef256d1c1657ab7fe4ff909c32980095d7d2142a31b",
+      "secondSha256": "2dc31317c9490ddfe2b86669874faa83f9ab4fa9f6ea8f85046a46f2f00f63f6",
+      "sha256": "2dc31317c9490ddfe2b86669874faa83f9ab4fa9f6ea8f85046a46f2f00f63f6"
+    },
+    "steps": 7
+  },
+  "script": {
+    "reads": [
+      "expand",
+      "freeBusy",
+      "findSlots",
+      "exportIcs"
+    ],
+    "sha256": "493a723d699ef84d955e9c0abd60f0ab691a33f19bf5c6bb45272054c10fdd36",
+    "steps": 7
+  },
+  "standaloneEngine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb"
+}

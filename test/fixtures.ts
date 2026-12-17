@@ -1,4 +1,5 @@
 import type { Edit, Event, State } from "../src/index.ts";
+import { TZDB_VERSION } from "../src/index.ts";
 
 export const weekly: Event = {
   cal: "work",
@@ -22,6 +23,7 @@ export const weekly: Event = {
 
 export const state: State = {
   v: 1,
+  tzdb: TZDB_VERSION,
   zone: "America/Chicago",
   cals: { work: { name: "Work", owner: "mailto:lead@example.com" } },
   events: { "standup-1@example.com": weekly },
@@ -47,4 +49,6 @@ export const edits: Edit[] = [
   { op: "importIcs", cal: "home", ics: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//x//y//EN\r\nEND:VCALENDAR\r\n", mode: "merge" },
   { op: "setCalendarZone", zone: "Europe/Paris" },
   { op: "restore", events: { "dentist@example.com": null } },
+  { op: "restore", tzdb: "2026e" },
+  { op: "migrate", tzdb: TZDB_VERSION },
 ];

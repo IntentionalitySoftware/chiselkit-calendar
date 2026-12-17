@@ -17,6 +17,7 @@ export const ERROR_CODES = [
   "InvalidQuery",
   "BudgetTooSmall",
   "QueryTooLarge",
+  "EngineMismatch",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

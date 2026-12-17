@@ -1,4 +1,4 @@
-export { ENGINE, PACKAGE_VERSION, STATE_VERSION } from "./engine.ts";
+export { BRAIN_COMMIT, ENGINE, PACKAGE_VERSION, STATE_VERSION, compareTzdb, engineCheck } from "./engine.ts";
 export { ERROR_CODES, RETRYABLE, failure, type ErrorCode, type Failure, type Outcome } from "./errors.ts";
 export { LIMITS } from "./limits.ts";
 export {
@@ -19,11 +19,12 @@ export {
   Rrule,
   State,
   Window,
+  TzdbVersion,
   ZoneName,
   type Inverse,
 } from "./schema.ts";
-export { calendarKit, emptyState, parseEdits, parseState, type Applied, type ApplyOptions, type Inputs, type Json } from "./kit.ts";
-export { applyEdits, checkEvent, transitionEdits, type EditResult } from "./edits.ts";
+export { calendarKit, emptyState, engineGate, parseEdits, parseState, type Applied, type ApplyOptions, type Inputs, type Json } from "./kit.ts";
+export { applyEdits, checkEvent, transitionEdits, zonesUsed, type EditResult } from "./edits.ts";
 export { CONFLICT_HORIZON_DAYS, TraceQuery, describe, trace, verifyIntegrity } from "./inspect.ts";
 export { ExternalInterval, FindSlotsQuery, FreeBusyQuery, PreferredRange, ReadQuery, ReadWindow, queryWindow, readCalendar } from "./read.ts";
 export { computeBusy, type Busy, type BusyType, type ExternalBusy } from "./freebusy.ts";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { engineCheck } from "./engine.ts";
 import { failure, type Outcome } from "./errors.ts";
 import { computeBusy, instancesOf, typed, type ExternalBusy } from "./freebusy.ts";
 import { exportIcs } from "./ics/export.ts";
@@ -123,6 +124,8 @@ function externals(list: z.infer<typeof ExternalInterval>[] | undefined, zone: s
 
 /** The UTC window [from, to) a read query covers (findSlots without its buffers), for hosts that assemble external busy time. */
 export function queryWindow(state: State, query: unknown): Outcome<{ from: number; to: number; zone: string }> {
+  const stale = engineCheck(state);
+  if (stale) return stale;
   const parsed = ReadQuery.safeParse(query);
   if (!parsed.success) return invalidQuery(parsed.error);
   const q = parsed.data;
@@ -144,8 +147,11 @@ function invalidQuery(error: z.ZodError): Outcome<never> {
  *   BUSY-TENTATIVE, plus the time its availability leaves unavailable; external intervals are merged in.
  * - findSlots: ranked meeting times for required and optional participants and resources (src/slots.ts).
  * - exportIcs: one page of iCalendar text (M3), with DTSTAMP from clockMs.
+ * A state this engine may not evaluate (another tzdb or state format) is refused with EngineMismatch.
  */
 export function readCalendar(state: State, query: unknown, inputs: { clockMs?: number } = {}): Outcome<J> {
+  const stale = engineCheck(state);
+  if (stale) return stale;
   const parsed = ReadQuery.safeParse(query);
   if (!parsed.success) return invalidQuery(parsed.error);
   const q = parsed.data;

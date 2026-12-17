@@ -5,7 +5,10 @@ import { existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync, rmSync, s
 import { dirname, resolve } from "node:path";
 import { at, fail } from "../lib/common.ts";
 
-export const BRAIN_SHA = "34a48eb6b90f213652fee09a2d1a156a5964a22b";
+import { BRAIN_COMMIT } from "../../src/engine.ts";
+
+/** The pinned Brain commit, defined once in src/engine.ts (it is part of the engine release id). */
+export const BRAIN_SHA = BRAIN_COMMIT;
 export const BRAIN_ENV = "CHISELKIT_BRAIN_DIR";
 
 export function brainDir(): string {

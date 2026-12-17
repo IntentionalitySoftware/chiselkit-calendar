@@ -426,6 +426,62 @@ findSlots durations, buffers and steps count a day as 86,400 s and a week as 7 o
 - A pool's members are tried in the order given, which is the caller's preference. The first complete assignment over all pools wins.
 - `readCalendarAcross` merges only busy time from other artifacts. Working hours are read from the queried artifact, which owns its people's and rooms' availability.
 
+## M6 — release, contract and the hosted Worker (CHIS-179)
+
+These are choices about packaging and hosting, not about calendar semantics. None of them changes an instant.
+
+### V1 — Brain's `trace` is `traceInstance` on the Worker
+
+`trace` is a reserved handler name on a Workers `WorkerEntrypoint`, the same list as `fetch`, `scheduled`
+and `queue`, so a `Calendars.trace` RPC method cannot be declared. The Worker exposes Brain's `trace` as
+`traceInstance` with the same input and result. Node hosts and the kit keep `trace`. The contract and
+`release-check` record the rename, and `trace` is in the release check's not-exposed list.
+
+### V2 — The Worker's input guard is Brain's delta cap (`maxInputBytes` = 4 MiB)
+
+Brain's `maxRequestBytes` (1 MiB) applies only to job payloads. Over RPC, Brain bounds what it commits
+(`maxDeltaBytes`, 4 MiB) and what it returns (`maxResultBytes`, 10 MiB). Any input larger than 4 MiB could
+never be committed, so the Worker refuses it as `RequestTooLarge` before it reaches an object. `create`
+carries a whole state of up to `maxStateBytes` (3 MiB). A 1 MB `.ics` import is a 1.06 MB request, 25% of the guard
+(`proof/brain/worker.json`).
+
+### V3 — `maxBusySources` = 16
+
+`readCalendarAcross` and the Worker's `sources` read one other artifact per source, and each may cold-open
+(21–96 ms in workerd, M4). Sixteen covers a team's personal calendars plus rooms. A larger request is
+refused as `QueryTooLarge` with `limit: "sources"`. It is not served slowly.
+
+### V4 — The engine gate is not applied on journal replay
+
+Brain replays a journal by calling the backend with no options, and the binding only gates calls that
+carry options (live edits and reads). If the gate also ran on replay, a calendar written under an older
+tzdb could never be opened to be migrated. Brain's own digest check still guards replay: a tzdb change that
+moves a recorded instant makes the replay differ, Brain refuses the artifact, and only a manager or system
+`migrate` re-identifies it (`proof/brain/engine-upgrade.json`, the diverged scenario).
+
+### V5 — An older tzdb is simulated in the upgrade proof
+
+The repository pins one tzdb release. `scripts/brain/engine-upgrade.ts` builds an "older" engine from the same
+2026f table, relabelled 2026e. It replaces America/Sao_Paulo's POSIX footer with the rule it had before
+Brazil dropped DST in 2019, so a weekly Sao Paulo meeting really moves (11:00Z under "2026e", 12:00Z after
+migrate). The data is real, but the release label is invented.
+
+### V6 — A calendar without a tzdb stamp is not migratable
+
+A state with no `tzdb` predates v1. Such a state is refused with `EngineMismatch` and `reason: "state"`, and it cannot be migrated:
+its inverse would have to restore a missing stamp, and v1 never writes one. No such artifact was deployed.
+
+### V7 — Observability samples 5% of requests
+
+`observability.head_sampling_rate` is 0.05 in both environments. The Worker never logs inputs or calendar
+content (the release check fails on any `console` call in the bundle), so this is request metadata only.
+
+### V8 — The standalone consumer declares `URL`
+
+The consumer proof type-checks with no ambient types: no Node types, no DOM. Zod 4's declarations name the
+global `URL`, so `consumer/zod-globals.d.ts` declares that one interface. The proof's isolation check
+allows exactly that file, the package, zod and TypeScript's own lib files.
+
 ## Known gaps (realism rule: listed, not gated)
 
 - Rejected with `InvalidRecurrence` rather than expanded: BYWEEKNO outside YEARLY, BYSECOND=60, a

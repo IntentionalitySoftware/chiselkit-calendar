@@ -243,7 +243,7 @@
     "case-99/findSlots": "374ba491952c1ea7ac168ce85ae4a60343c9d243c786e05ddea9f1a2202af91f",
     "case-99/freeBusy": "d1ca88bb5604c70ad10a06f312a03c6faf334f228f07f0a461f63f3d23104068"
   },
-  "engine": "chiselkit-calendar/0.0.0 state/1 tzdb/2026f",
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
   "hosts": [
     "node",
     "workerd"

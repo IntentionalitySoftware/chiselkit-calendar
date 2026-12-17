@@ -9,7 +9,8 @@ import { CalAddress, Event as EventSchema, type Availability, type Calendar, typ
 import { SECONDS_PER_DAY } from "./time/civil.ts";
 import { formatDuration } from "./time/duration.ts";
 import { difference, eventEnd, formatTime, parseTime, type TimeValue } from "./time/value.ts";
-import { canonicalZoneName } from "./tz/table.ts";
+import { compareTzdb } from "./engine.ts";
+import { TZDB_VERSION, canonicalZoneName } from "./tz/table.ts";
 import { affectedWindow } from "./window.ts";
 
 type Coll = "cals" | "events" | "res" | "avail";
@@ -428,7 +429,16 @@ function applyOne(w: Work, edit: Edit, inputs: { clockMs: number }): Step {
       st.zone = zone;
       return OK;
     }
+    case "migrate":
+      if (edit.tzdb !== TZDB_VERSION) return failure("InvalidEdit", `this engine migrates to tzdb ${TZDB_VERSION}, not ${edit.tzdb}`, { reason: "tzdb", tzdb: edit.tzdb, current: TZDB_VERSION });
+      if (typeof st.tzdb === "string" && compareTzdb(st.tzdb, TZDB_VERSION) > 0) return failure("EngineMismatch", `the calendar was written with tzdb ${st.tzdb}, newer than this engine's ${TZDB_VERSION}`, { reason: "newer", stored: { tzdb: st.tzdb }, current: { tzdb: TZDB_VERSION }, migrate: null });
+      st.tzdb = edit.tzdb;
+      return OK;
     case "restore": {
+      if (edit.tzdb !== undefined) {
+        if (compareTzdb(edit.tzdb, TZDB_VERSION) > 0) return failure("InvalidEdit", `tzdb ${edit.tzdb} is newer than this engine's ${TZDB_VERSION}`, { reason: "tzdb", tzdb: edit.tzdb, current: TZDB_VERSION });
+        st.tzdb = edit.tzdb;
+      }
       if (edit.zone !== undefined) {
         if (canonicalZoneName(edit.zone) === undefined) return failure("InvalidZone", `unknown zone ${edit.zone}`, { zone: edit.zone });
         st.zone = edit.zone;
@@ -476,6 +486,11 @@ export function applyEdits(state: State, edits: readonly Edit[], inputs: { clock
     inverse.zone = state.zone;
     counts.zone = 1;
   }
+  if (st.tzdb !== state.tzdb) {
+    changes.push({ kind: "engine", from: state.tzdb, to: st.tzdb, zones: zonesUsed(st) });
+    inverse.tzdb = state.tzdb;
+    (counts as Record<string, number>).engine = 1;
+  }
   let grew = false;
   for (const c of COLLS) {
     const m = w.before[c] as Map<string, Rec[typeof c] | null>;
@@ -519,6 +534,7 @@ export function applyEdits(state: State, edits: readonly Edit[], inputs: { clock
 export function transitionEdits(from: State, to: State): Edit[] {
   const edit: Extract<Edit, { op: "restore" }> = { op: "restore" };
   if (from.zone !== to.zone) edit.zone = to.zone;
+  if (from.tzdb !== to.tzdb) edit.tzdb = to.tzdb;
   for (const c of COLLS) {
     const a = from[c] as Record<string, unknown>;
     const b = to[c] as Record<string, unknown>;
@@ -531,4 +547,23 @@ export function transitionEdits(from: State, to: State): Edit[] {
     if (Object.keys(section).length) (edit as Record<string, unknown>)[c] = section;
   }
   return Object.keys(edit).length > 1 ? [edit] : [];
+}
+
+/** Every zone a state's instants depend on: the calendar zone, availability zones and each zoned time in its events, sorted. */
+export function zonesUsed(state: State): string[] {
+  const zones = new Set<string>([state.zone]);
+  for (const a of Object.values(state.avail)) zones.add(a.zone);
+  const visit = (v: unknown): void => {
+    if (typeof v === "string") {
+      const at = v.indexOf("@");
+      if (at > 0 && /^\d{8}T\d{6}@/.test(v)) zones.add(v.slice(at + 1));
+    } else if (Array.isArray(v)) v.forEach(visit);
+    else if (v !== null && typeof v === "object")
+      for (const [k, x] of Object.entries(v)) {
+        visit(k);
+        visit(x);
+      }
+  };
+  for (const e of Object.values(state.events)) visit(e);
+  return [...zones].sort();
 }

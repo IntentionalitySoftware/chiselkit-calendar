@@ -1,0 +1,165 @@
+{
+  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "clockMs": 1797422400000,
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "method": "Worker = the local workerd test artifact (dist/workerd) called through its Calendars Service Binding; Node = openNodeBrain with calendarBackend; both run the parity script.",
+  "result": {
+    "limits": {
+      "largestImport": {
+        "digestEqualsNode": true,
+        "domainCounts": {
+          "availability": 0,
+          "calendars": 1,
+          "changes": 1051,
+          "eventsCreated": 1049,
+          "eventsDeleted": 0,
+          "eventsUpdated": 0,
+          "imports": 1,
+          "resources": 0,
+          "zone": 0
+        },
+        "icsBytes": 999322,
+        "requestJsonBytes": 1062513,
+        "series": 1049,
+        "shareOfMaxInputBytes": 0.253,
+        "tx": "1"
+      },
+      "maxBusySources": {
+        "atLimit": "ok",
+        "details": {
+          "limit": "sources",
+          "max": 16,
+          "read": "freeBusy"
+        },
+        "limit": 16,
+        "overLimit": "QueryTooLarge"
+      },
+      "maxInputBytes": {
+        "details": {
+          "actual": 4805498,
+          "limit": "input",
+          "max": 4194304
+        },
+        "limit": 4194304,
+        "overLimit": "RequestTooLarge"
+      }
+    },
+    "methods": {
+      "migrateOnCurrentState": {
+        "digest": "a5d89869cc103ab51f668bfff20746cfda2b2e8882e40a682bdd20b743eda997",
+        "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+        "journal": "replayed",
+        "migrated": null,
+        "tx": "2",
+        "written": null
+      },
+      "schemaChecked": [
+        "apply",
+        "changesSince",
+        "create",
+        "describe",
+        "destroy",
+        "expand",
+        "exportIcs",
+        "findSlots",
+        "fork",
+        "freeBusy",
+        "head",
+        "lastEdited",
+        "migrate",
+        "read",
+        "revertTo",
+        "traceInstance",
+        "verifyIntegrity"
+      ]
+    },
+    "reads": {
+      "across": {
+        "equalToReadCalendarAcross": true,
+        "sources": [
+          {
+            "artifact": "sam-personal",
+            "digest": "3c1ef824a3d3d10da965c1a0bf84dc57eab80b06559ee54459b0107d1c682576",
+            "tx": "0"
+          }
+        ],
+        "teamOnly": [
+          "20270407T110000@America/New_York",
+          "20270407T113000@America/New_York",
+          "20270407T120000@America/New_York",
+          "20270407T123000@America/New_York",
+          "20270407T130000@America/New_York",
+          "20270407T133000@America/New_York",
+          "20270407T140000@America/New_York",
+          "20270407T143000@America/New_York",
+          "20270407T150000@America/New_York",
+          "20270407T153000@America/New_York",
+          "20270407T160000@America/New_York",
+          "20270407T163000@America/New_York",
+          "20270407T170000@America/New_York"
+        ],
+        "withPersonal": [
+          "20270407T123000@America/New_York",
+          "20270407T130000@America/New_York",
+          "20270407T133000@America/New_York",
+          "20270407T140000@America/New_York",
+          "20270407T143000@America/New_York",
+          "20270407T150000@America/New_York",
+          "20270407T153000@America/New_York",
+          "20270407T160000@America/New_York",
+          "20270407T163000@America/New_York",
+          "20270407T170000@America/New_York"
+        ]
+      },
+      "at": {
+        "expand@5": {
+          "tx": "5",
+          "value": "e651acd2efe08426"
+        },
+        "expand@head": {
+          "tx": "15",
+          "value": "2fd649f3ee71fc3a"
+        },
+        "exportIcs@5": {
+          "tx": "5",
+          "value": "8023d8cc28a231e8"
+        },
+        "exportIcs@head": {
+          "tx": "15",
+          "value": "d847c0a7be7d601c"
+        },
+        "findSlots@5": {
+          "tx": "5",
+          "value": "80f2f21d567030e5"
+        },
+        "findSlots@head": {
+          "tx": "15",
+          "value": "f4e8b6dbe45e1d40"
+        },
+        "freeBusy@5": {
+          "tx": "5",
+          "value": "270cfaec59e098fb"
+        },
+        "freeBusy@head": {
+          "tx": "15",
+          "value": "3ca830e6337d78d1"
+        }
+      },
+      "equalToNode": true
+    },
+    "tenancy": {
+      "otherTenantRead": "TenantMismatch",
+      "otherTenantSource": {
+        "code": "TenantMismatch",
+        "source": 0
+      },
+      "staleContext": {
+        "code": "InvalidContext",
+        "reason": "stale"
+      },
+      "viewerApply": "RoleForbidden",
+      "viewerMigrate": "RoleForbidden",
+      "viewerRead": "ok"
+    }
+  }
+}

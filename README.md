@@ -2,7 +2,7 @@
 
 `@chiselkit/calendar` is a headless, deterministic calendar and scheduling engine that follows the ChiselKit standard: RFC 5545 recurrence, IANA time zones from a pinned tzdb release, free/busy, slot finding, semantic edits with exact changes, and `.ics` import/export.
 
-**Status: M5 (free/busy and slot finding).** M5 adds `freeBusy` with FBTYPE detail and availability, `findSlots` for required and optional participants and resources with buffers, bounds, steps, preferred ranges and a deterministic ranking, published query limits, and `readCalendarAcross` for busy time from other artifacts ([contract](docs/contract.md#freebusy-and-slot-finding-m5)). M4 implements every edit with exact changes, affected windows and inverse edits, plus `describe`, `trace`, `verifyIntegrity`, the pure reads (`expand`, `freeBusy`, paged `exportIcs`) and the optional Brain binding `@chiselkit/calendar/brain` ([contract](docs/contract.md#semantic-edits-and-the-brain-binding-m4)). The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. M2 adds the recurrence engine in `src/recur/`: full RRULE, RDATE/EXDATE, RECURRENCE-ID overrides including THISANDFUTURE, a lazy `expand` with provenance, and `splitSeries`. M3 adds `src/ics/`: an RFC 5545/7953 parser, `importIcs` into the state (Windows and custom VTIMEZONEs mapped to IANA zones by matching their rules against tzdb), and a deterministic, paged `exportIcs` that generates VTIMEZONEs from tzdb ([contract](docs/contract.md#icalendar-importexport-srcics-m3)).
+**Status: v1.0.0 (M6, release).** Engine `chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb`. M6 adds the generated contract (`contract/contract.ts`, `contract/contract.json`), the hosted Worker (`worker/`, private `Calendars` entrypoint, one SQLite Durable Object per calendar) with a deploy release check and a local workerd test artifact, engine identity with `EngineMismatch` and the `migrate` edit for tzdb upgrades ([RELEASES.md](RELEASES.md)), and a standalone consumer proof of the packed package. Host integrators start at [docs/hosting.md](docs/hosting.md); CanvasView at [docs/canvasview.md](docs/canvasview.md). M5 adds `freeBusy` with FBTYPE detail and availability, `findSlots` for required and optional participants and resources with buffers, bounds, steps, preferred ranges and a deterministic ranking, published query limits, and `readCalendarAcross` for busy time from other artifacts ([contract](docs/contract.md#freebusy-and-slot-finding-m5)). M4 implements every edit with exact changes, affected windows and inverse edits, plus `describe`, `trace`, `verifyIntegrity`, the pure reads (`expand`, `freeBusy`, paged `exportIcs`) and the optional Brain binding `@chiselkit/calendar/brain` ([contract](docs/contract.md#semantic-edits-and-the-brain-binding-m4)). The contract, tzdb pipeline and differential oracle are fixed (P0). M1 adds the time core in `src/time/`: DATE, floating, UTC and zoned values, RFC 5545 durations, and a resolver over the pinned tzdb table. M2 adds the recurrence engine in `src/recur/`: full RRULE, RDATE/EXDATE, RECURRENCE-ID overrides including THISANDFUTURE, a lazy `expand` with provenance, and `splitSeries`. M3 adds `src/ics/`: an RFC 5545/7953 parser, `importIcs` into the state (Windows and custom VTIMEZONEs mapped to IANA zones by matching their rules against tzdb), and a deterministic, paged `exportIcs` that generates VTIMEZONEs from tzdb ([contract](docs/contract.md#icalendar-importexport-srcics-m3)).
 
 ## Layout
 
@@ -16,6 +16,10 @@
 | `docs/` | [Deviation register](docs/deviations.md), [limits](docs/limits.md), [contract](docs/contract.md). |
 | `vendor/brain-types/` | Byte-exact copy of Brain's type surface at 34a48eb, plus `brain.d.ts`, a shim declaring `jsonBackend` and `canonical`, so CI can type-check the kit and `src/brain.ts` without the private Brain repo. |
 | `scripts/brain/`, `proof/brain/` | The Brain proofs and measurements, and their committed results with the tested Brain SHA. |
+| `contract/` | `source.ts` (Zod schemas for the 17 hosted methods, 35 error codes, every published limit) and the generated `contract.ts` / `contract.json`. |
+| `worker/` | The hosted Worker. `npm run build:worker` writes `dist/worker/` (deploy bundle, `wrangler.json`, manifest) and `dist/workerd/` (the same bundle behind a local Service Binding). |
+| `consumer/`, `proof/consumer/` | The standalone consumer (the packed package and zod only) and its committed results, which Node SQLite and the Worker must reproduce. |
+| `proof/release/` | The release check's record of the built Worker: config, bundle, and runtime behaviour in workerd. |
 
 ## Verify
 
@@ -36,6 +40,9 @@ npm run verify
 - the size measurement and the largest realistic `.ics` import per export shape (`docs/ics-size.json`);
 - the `.ics` round-trip gate: every corpus file is imported and exported, and the locked icalendar 7.3.3 must find the export semantically equal to the original, with every exported VTIMEZONE matching the pinned tzdb;
 - the host determinism check (`scripts/slots-hosts.ts`): 240 seeded freeBusy and findSlots reads give byte-identical JSON in Node (twice) and in a private workerd isolate, matching `expected/slots-hosts.json`;
+- the contract drift check (`contract/contract.ts` and `.json` equal a fresh generation);
+- the release check's self-test (a good config and Worker pass; 33 config and 9 Worker mutants are refused, run in workerd);
+- the standalone consumer proof: `npm pack`, install the tarball and zod into an empty directory, type-check strictly with no ambient types, run the shared script, compare with `proof/consumer/standalone.json`;
 - the unit tests, including the free/busy and slot-finding gate (400 seeded scenarios around DST days in Chicago, London, Kolkata, New York and Lord Howe, each findSlots and freeBusy answer compared with a minute-grid brute force: completeness, ranking, no busy overlap including buffers, inside everyone's availability),  the time-core gate (all 83,352 oracle resolution points in each disambiguation mode, and every offset change from 1900 to 2100 in every zone checked against a second, independent `zic -b fat` build), the recurrence gate (zero unexplained diffs on the 43 RFC vectors, the 2,066 zone-transition expansions, 5,200 generated rules and 800 generated sets, plus the window-union, COUNT-prefix, EXDATE, override and split properties) and the `.ics` gates (export → import → export byte-exact on the corpus and on seeded random states, folding/escaping properties, generated VTIMEZONEs for all 344 zones).
 
 Locally it also checks the vendored Brain types against the `file:` pin at `../.pins/chiselkit-brain-34a48eb`.
@@ -47,11 +54,15 @@ npm run verify:brain   # needs a chiselkit-brain checkout at 34a48eb6b90f213652f
 ```
 
 The checkout is found through `CHISELKIT_BRAIN_DIR`, else `../.pins/chiselkit-brain-34a48eb`. The script
-checks its commit, links it as `node_modules/@chiselkit/brain`, type-checks `src/brain.ts` and the proofs
-against the real package, and runs `scripts/brain/proofs.ts --check`. That script uses Brain's own
-`assertEditParity` on a realistic 21-step edit script (thisAndFollowing splits, an import with Zoom and
-Meet URLs and a path-shaped UID, refusals, an atomic batch, a diffLimit import, an undo), comparing the
-standalone kit, Node SQLite and private workerd. It then runs a durability scenario on both hosts:
+checks its commit, links it as `node_modules/@chiselkit/brain`, type-checks `src/brain.ts`, the proofs and the
+Worker against the real package, builds the Worker and runs the release check on the build, then runs
+`scripts/brain/proofs.ts --check`, `worker-proof.ts` (the Worker's reads equal Node's at two txs, every
+method's result matches its contract schema, tenancy and limits), `engine-upgrade.ts` (a calendar from a
+simulated older tzdb is refused until migrated, on the kit, Node and the Worker; rollback is refused) and
+`consumer-hosted.ts` (Node SQLite and the Worker reproduce the standalone consumer exactly). `proofs.ts`
+uses Brain's own `assertEditParity` on a realistic 21-step edit script (thisAndFollowing splits, an import
+with Zoom and Meet URLs and a path-shaped UID, refusals, an atomic batch, a diffLimit import, an undo),
+comparing the standalone kit, Node SQLite and the hosted Worker (the workerd test artifact). It then runs a durability scenario on both hosts:
 restart/replay, snapshot fallback, retry receipts and `RequestMismatch`, `baseTx` `Conflict`,
 `changesSince` and `ChangesUnavailable`, `revertTo` (read equals read at the tx), freeBusy and findSlots
 through `readCalendarAt` at every past tx (equal to the pure reads on the script's state at that tx), a fork

@@ -1,14 +1,14 @@
 {
   "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
   "clockMs": 1797422400000,
-  "engine": "chiselkit-calendar/0.0.0 state/1 tzdb/2026f",
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
   "final": {
     "conflicts": 1,
-    "state": "332658f60a253f68034db13a5d0452f4ed7bee4c316c07672e7b1506418c86ce",
+    "state": "57cd4d656dece47e6f383e7a78a5a4cc39e6955eea08367c1bd2cb7cf02a5f52",
     "valid": true,
     "weekInstances": 8
   },
-  "method": "Brain tests/conformance.ts assertEditParity per step: standalone calendarKit vs openNodeBrain (SQLite) and vs private workerd BrainObject + calendarBackend; observations = state digest, describe(4000), verifyIntegrity, expand of one week and freeBusy over four months through readCalendarAt, and the first exportIcs page. Node and workerd receipts (Written) are also compared with each other.",
+  "method": "Brain tests/conformance.ts assertEditParity per step: standalone calendarKit vs openNodeBrain (SQLite) and vs the hosted Worker (the local workerd test artifact dist/workerd: CalendarObject + the private Calendars entrypoint, called through its Service Binding); observations = state digest, describe(4000), verifyIntegrity, expand of one week and freeBusy over four months through readCalendarAt, and the first exportIcs page. Node and workerd receipts (Written) are also compared with each other.",
   "seed": "calendar-proof",
   "steps": [
     {
@@ -22,7 +22,7 @@
       "counts": {
         "edits": 5
       },
-      "digest": "ce94cd48ba849025521980a9e3436c9f1ec000c330d12acd876512af3fc5cae8",
+      "digest": "cf38bf47ae3c2572cfc7ef413c35ef6e71a1efda5c60b1fb94c82ec9c657ea51",
       "domainCounts": {
         "availability": 1,
         "calendars": 2,
@@ -44,7 +44,7 @@
         "setAvailability"
       ],
       "previous": 1,
-      "state": "e889747752fd78b271e7d9a5059a25b7e78c794498d6fdaa6d672b517fda2f51",
+      "state": "39435e5f7374b0cbefaa87c6cf73fcac5a493251abb148f57ad008570cf9c869",
       "step": 1,
       "tx": "1"
     },
@@ -55,7 +55,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "357175a10d1f5a94703d49c71736757b241426865f3e4cbcc5162cc914086e96",
+      "digest": "52a537acea9d1c06a6d8c2a8d539702d3c6fdce078312aea3ed3438b61ee43a3",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -73,7 +73,7 @@
         "createEvent"
       ],
       "previous": 1,
-      "state": "4d102eb6a1eed52181fb7f2ce2b6f22e10aa9df8630903b831e88ca2af3171e1",
+      "state": "e40a0d3edc1e0a4d3036564c585fc73b8af68ff513ff79baaa5e83db3eaf3b2b",
       "step": 2,
       "tx": "2"
     },
@@ -86,7 +86,7 @@
       "counts": {
         "edits": 3
       },
-      "digest": "a66431f9fe2cb2346cca623e05a29ee3c21e3742bd4d4450dc5823d4ad207a98",
+      "digest": "7e4c4a2c90f7689c25d9d4dc13e0f2c75f529212391fb13ce91ff606a06f7ac6",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -106,7 +106,7 @@
         "createEvent"
       ],
       "previous": 1,
-      "state": "f29d34aefa699abfb20ab4978b9abd0e83880f15d7c47311a09254b98513fb8e",
+      "state": "635d4884b7e4e665b5920add102fec860d4b82403391a135145f630f971a0c24",
       "step": 3,
       "tx": "3"
     },
@@ -121,7 +121,7 @@
       "counts": {
         "edits": 5
       },
-      "digest": "ac4c43c0d7f1b285d0a06c365653495efba2cd90580db4feef641390f8fa63ed",
+      "digest": "e4741ed28bcc1bebd6021f4022e2110b9d15a5dd8294837a2d69835e2f8d8233",
       "domainCounts": {
         "availability": 0,
         "calendars": 1,
@@ -139,7 +139,7 @@
         "importIcs"
       ],
       "previous": 1,
-      "state": "d5524238dbf5ea7b3b72e0443775415be86c7fa153f89427714f5b028651588f",
+      "state": "f14a3b0bca2aebb05030f1f67e2b2c359efcbaa23a421d5a2fe8317a26d2ebf9",
       "step": 4,
       "tx": "4"
     },
@@ -150,7 +150,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "bf86cb87bee010ec495a02d662c74c90ee0be428a8fae2437012d8b06c59109b",
+      "digest": "b1d215a311ad901e1c862ca0e75fc30928d1f4edbdb444e1b973840f6aa0ab7e",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -168,7 +168,7 @@
         "updateEvent"
       ],
       "previous": 1,
-      "state": "96579030ab85323e2f1cf6a3ea4be0f5a45716f26cd7eb9b88ac79d90cac92cd",
+      "state": "d42985e028ecfd6e4ff2ff99482bf6dbad73449f92e0ae7ce3b3af1c595dcbab",
       "step": 5,
       "tx": "5"
     },
@@ -179,7 +179,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "00b0a912e87c91d851114becd219f40bd028e9ecda8f8e6e9172c4efaa6c04b8",
+      "digest": "0d975cde30c68c822a549fb4a3a910a7bb5f8492a97d52bcefdb39493bfd2212",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -197,7 +197,7 @@
         "moveInstance"
       ],
       "previous": 1,
-      "state": "93b40bafeb3264a76c1ccd49468c8686577e7800ed401141c08e6331ef51e4b9",
+      "state": "393d151e929c10e7b6c73437b730c5e3472d00ae5474cb33e1d1ac7b1b901298",
       "step": 6,
       "tx": "6"
     },
@@ -208,7 +208,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "f03b475a7b4b5802caf95881f3764a6cda0f17b6d6155b0588438cc4df863d46",
+      "digest": "222d51411fe185db3533d3e912e9ed5f635bd5fd8ef9befb88cc3d4d6462d658",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -226,7 +226,7 @@
         "cancelInstance"
       ],
       "previous": 1,
-      "state": "6ddae92979de341b277373e1f2fd6b533084f6a4a70100ea441f0e2a2f17f5d1",
+      "state": "66d92e7fd913a74a58b099ea0c17fc106dc422d326baca6017364609dcc5a0aa",
       "step": 7,
       "tx": "7"
     },
@@ -238,7 +238,7 @@
       "counts": {
         "edits": 2
       },
-      "digest": "5e6d29aff8653b487ebd9464b8aff33b1d2094641133a9b3d1da7b689db5192f",
+      "digest": "322e0efc2606265b0628baecbbaaf384016279c3f0f27bbd774c61608192c3bf",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -256,7 +256,7 @@
         "updateEvent"
       ],
       "previous": 1,
-      "state": "704a87aac8af47467c03d29bd43ec0e737858dae46eeba93a70dc3b7d9533eff",
+      "state": "06b8d0fcd57f6fc898cd9c25cc89342a5299e8e0ee6077da5775b4a4258aff8e",
       "step": 8,
       "tx": "8"
     },
@@ -268,7 +268,7 @@
       "counts": {
         "edits": 2
       },
-      "digest": "ed188989fb537faecb225be463e748bba1dfb63121a19b5fc98d0f598c6ada1f",
+      "digest": "38126f8cd4717b47be6e4193620c228f030172a20bc2a3c89f2f8da1b1612c2e",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -286,7 +286,7 @@
         "updateEvent"
       ],
       "previous": 1,
-      "state": "a5151fe4885cd1ca844ff033cdfc0ece1a00da34b17488e72aee877c45b15fa8",
+      "state": "51dc8084e914d95d09d707a42b0b6b94546dafab0e562c528995abf62acf4852",
       "step": 9,
       "tx": "9"
     },
@@ -297,7 +297,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "c06a3e284bda384e63acc9fc6ac421fed960eb045577b5f2c7545ff2f289b33b",
+      "digest": "47a2f5579e57acd9c64d4f2bf5db7c2de895a2a0a1a296c84c78b6cdb967ae7f",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -315,7 +315,7 @@
         "updateEvent"
       ],
       "previous": 1,
-      "state": "f3eae26bc74f4ac47373d1632f0b93cadec075df606c3c598fb88819f77eaadd",
+      "state": "f682ae96b7e1cf5da487d3ad89e1b5df1335a7ff27b59bf91d01281c54dcb9ad",
       "step": 10,
       "tx": "10"
     },
@@ -326,7 +326,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "9f469426eb624a7a0e145d6d298c6f5ad63e2c9e9e180664a0ab38dc0e9c9ed5",
+      "digest": "0cc357a738de6d0edff4e8a7659a2868213c2cd018d3e4f25638974c42a66eef",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -344,7 +344,7 @@
         "setRecurrence"
       ],
       "previous": 1,
-      "state": "0f90746ae4fec051a5784f5113d42c7ceae25469f904bb26764079b79ee1c527",
+      "state": "3e0f3e43ca823404a78d0824963541b4241be70a884ef484f4caf40b1d79a344",
       "step": 11,
       "tx": "11"
     },
@@ -435,7 +435,7 @@
       "counts": {
         "edits": 13
       },
-      "digest": "49b7caf98802206a6a0b0402a6128d0120b77be714f694e601cdd07ec85dad26",
+      "digest": "fd35722fd713b14ef90c3e8a767075d9e8dd8bb54f6cd6a327bf58e0436b02d4",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -454,7 +454,7 @@
       ],
       "previous": 1,
       "responseChanges": null,
-      "state": "9e5d2554470be4df9e64fe6c4dac7506c8ae6f43a2c3c6e9495b1eee32164437",
+      "state": "ea6f19faaa5182d9537b161e26b3473ae393568d0fe3a2efbb276228fcd18d2b",
       "step": 17,
       "truncated": true,
       "tx": "12"
@@ -466,7 +466,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "6dc0c6715afaf194fb6fc17bf332ce21856942715149c78bfc2028a17400c822",
+      "digest": "a2559605ed46c82a1c6e527cd269ae27fd334bf10de8afb95e9f6db1bd971b6a",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -484,7 +484,7 @@
         "createEvent"
       ],
       "previous": 1,
-      "state": "efa23187dc6f158ff0ea6cb5ccc6fc7350f52b9d2590d6527cb7f0ee23033097",
+      "state": "313b35d9f3bdc551f52248d7031ee381402330dffe81cdfc99539a0e31126cf3",
       "step": 18,
       "tx": "13"
     },
@@ -495,7 +495,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "86ad5bea6b653d9d70cab1e6e1841a597aa9c12659a181ebf45ce5ea70e10f49",
+      "digest": "226137ad1b9f351a2db34c885e1a44b52fefabd441d9614a86adf4ffcd97acdd",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -513,7 +513,7 @@
         "setCalendarZone"
       ],
       "previous": 1,
-      "state": "332658f60a253f68034db13a5d0452f4ed7bee4c316c07672e7b1506418c86ce",
+      "state": "57cd4d656dece47e6f383e7a78a5a4cc39e6955eea08367c1bd2cb7cf02a5f52",
       "step": 19,
       "tx": "14"
     },
@@ -524,7 +524,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "677921bcde25b334db3cec952df3c55149574a136ff6f4cb67d1fe10bc93f249",
+      "digest": "fdb2d998f526f49e81b8cac458bcfd6b3a1b49b2f32db7901b571f287e0563ee",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -542,7 +542,7 @@
         "deleteEvent"
       ],
       "previous": 1,
-      "state": "8999bc8a3b155dbeb237998a4ae1cb75b6599bd157a2763e5431ad8aec070f7e",
+      "state": "c03126d8bc847bd6ea80e8f6177e47bde4dc609dc7e231a33aec7c4bf3202463",
       "step": 20,
       "tx": "15"
     },
@@ -553,7 +553,7 @@
       "counts": {
         "edits": 1
       },
-      "digest": "86ad5bea6b653d9d70cab1e6e1841a597aa9c12659a181ebf45ce5ea70e10f49",
+      "digest": "226137ad1b9f351a2db34c885e1a44b52fefabd441d9614a86adf4ffcd97acdd",
       "domainCounts": {
         "availability": 0,
         "calendars": 0,
@@ -571,7 +571,7 @@
         "restore"
       ],
       "previous": 1,
-      "state": "332658f60a253f68034db13a5d0452f4ed7bee4c316c07672e7b1506418c86ce",
+      "state": "57cd4d656dece47e6f383e7a78a5a4cc39e6955eea08367c1bd2cb7cf02a5f52",
       "step": 21,
       "tx": "16"
     }

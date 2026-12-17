@@ -66,4 +66,4 @@ jobs:
         env:
           CHISELKIT_BRAIN_DIR: ${{ github.workspace }}/.brain
       - name: Committed proof JSON reproduces unchanged
-        run: git diff --exit-code -- proof/brain
+        run: git diff --exit-code -- proof

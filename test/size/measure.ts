@@ -2,7 +2,7 @@
 // Google, Outlook and Apple exports. Run: node test/size/measure.ts [--check]
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { State, type Event, type State as CalendarState } from "../../src/index.ts";
+import { State, TZDB_VERSION, type Event, type State as CalendarState } from "../../src/index.ts";
 
 const BRAIN_STATE_CAP = 4 * 1024 * 1024;
 const SEED = "chiselkit-calendar/p0/size/1";
@@ -111,7 +111,7 @@ function bytes(value: unknown): number {
 
 function build(make: (r: Gen) => Event, key: string, n: number): CalendarState {
   const r = rng(key);
-  const state: CalendarState = { v: 1, zone: "America/Chicago", cals: { primary: { name: "Primary" } }, events: {}, res: {}, avail: {} };
+  const state: CalendarState = { v: 1, tzdb: TZDB_VERSION, zone: "America/Chicago", cals: { primary: { name: "Primary" } }, events: {}, res: {}, avail: {} };
   for (let i = 0; i < n; i++) state.events[uid(r, i)] = make(r);
   const parsed = State.safeParse(state);
   if (!parsed.success) throw new Error(`${key}: synthetic state is invalid: ${parsed.error.message}`);
