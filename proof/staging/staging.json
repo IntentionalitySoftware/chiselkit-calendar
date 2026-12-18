@@ -1,0 +1,1436 @@
+{
+  "contractEngine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "evidence": {
+    "account": "Intentionality Software (the CanvasView account; id checked against the brief before deploy)",
+    "analytics": {
+      "cpuSeconds": 161.5,
+      "exceededCpuErrors": 0,
+      "exceededMemoryErrors": 0,
+      "fatalInternalErrors": 0,
+      "minutes": 26,
+      "source": "GraphQL durableObjectsPeriodicGroups for the staging namespace, 03:40-04:16Z"
+    },
+    "deploy": {
+      "calendar": {
+        "bindings": [
+          "ARTIFACTS -> CalendarObject (SQLite)"
+        ],
+        "bundleSha256": "37af4aa60aef2b2e71a2e40c6ab9a4047945b2845b56f8758583c2b372b69fd3",
+        "command": "wrangler deploy --env staging (dist/worker)",
+        "customDomains": 0,
+        "deployedModuleSha256": "37af4aa60aef2b2e71a2e40c6ab9a4047945b2845b56f8758583c2b372b69fd3",
+        "name": "chiselkit-staging-calendar",
+        "observability": {
+          "enabled": true,
+          "head_sampling_rate": 0.05,
+          "traces": "disabled"
+        },
+        "releaseCheck": "passed on the same dist/worker immediately before deploy; proof/release/release-check.json unchanged",
+        "startupMs": 54,
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        },
+        "targets": "No targets deployed",
+        "upload": "1183.39 KiB / gzip 216.11 KiB",
+        "version": "af571d1f-989b-4295-aa27-f97a01cb03e9"
+      },
+      "host": {
+        "bindings": [
+          "CALENDAR -> chiselkit-staging-calendar#Calendars",
+          "CALENDAR_DEFAULT -> chiselkit-staging-calendar"
+        ],
+        "customDomains": 0,
+        "name": "chiselkit-staging-calendar-host",
+        "observability": {
+          "enabled": false
+        },
+        "subdomain": {
+          "enabled": false,
+          "previews_enabled": false
+        },
+        "triggers": [
+          "cron * * * * *"
+        ],
+        "upload": "5735.6 KiB / gzip 874.3 KiB (the M4/M5 states are inlined)",
+        "versions": [
+          "bebec8b8 (fixed-minute plan; the cron trigger first fired about 8 minutes after deploy, so it was replaced)",
+          "45780eac-d530-4081-88de-3509cba949ff (anchored plan, the run reported here)"
+        ]
+      }
+    },
+    "publicReachability": {
+      "https://af571d1f-chiselkit-staging-calendar.intentionalitysoft.workers.dev/ (version preview)": "404, error code 1042",
+      "https://bebec8b8-chiselkit-staging-calendar-host.intentionalitysoft.workers.dev/ (version preview)": "404, error code 1042",
+      "https://chiselkit-staging-calendar-host.intentionalitysoft.workers.dev/": "404, error code 1042",
+      "https://chiselkit-staging-calendar.intentionalitysoft.workers.dev/": "404, Cloudflare error code 1042 (no workers.dev route)"
+    },
+    "teardown": {
+      "calendarDelete": "success",
+      "hostDelete": "success",
+      "namespacesAfterDeleteMigration": [],
+      "order": [
+        "DELETE host script (force)",
+        "deploy a 404 stub as chiselkit-staging-calendar with migration v2 deleted_classes [CalendarObject] (deletes every object and its data)",
+        "DELETE calendar script (force)"
+      ],
+      "stubDeploy": "version 6249ac04, No targets deployed",
+      "verifiedAfter": {
+        "GET scripts/chiselkit-staging-calendar": "10007 This Worker does not exist",
+        "GET scripts/chiselkit-staging-calendar-host": "10007 This Worker does not exist",
+        "custom domains for chiselkit-staging-calendar*": [],
+        "durable object namespaces of chiselkit-staging-calendar*": [],
+        "public workers.dev after teardown": "404, error code 1042",
+        "scripts named chiselkit-staging-calendar*": [],
+        "tail sessions": "closed with the scripts"
+      }
+    },
+    "tooling": "wrangler 4.176.0; Cloudflare API v4 for read-back, deletes and checks"
+  },
+  "limits": {
+    "calendarEntrypoint": {
+      "cpuOver1s": 0,
+      "cpuTimeMs": {
+        "max": 73,
+        "median": 0,
+        "min": 0,
+        "n": 392,
+        "p95": 23
+      },
+      "events": 392,
+      "exceptions": [],
+      "logLines": 0,
+      "outcomes": {
+        "ok": 392
+      },
+      "wallTimeMs": {
+        "max": 1770,
+        "median": 203,
+        "min": 0,
+        "n": 392,
+        "p95": 724
+      }
+    },
+    "calendarObjects": {
+      "cpuOver1s": 0,
+      "cpuTimeMs": {
+        "max": 579,
+        "median": 50,
+        "min": 0,
+        "n": 613,
+        "p95": 210
+      },
+      "events": 613,
+      "exceptions": [],
+      "logLines": 0,
+      "outcomes": {
+        "ok": 613
+      },
+      "wallTimeMs": {
+        "max": 1664,
+        "median": 152,
+        "min": 1,
+        "n": 613,
+        "p95": 495
+      }
+    },
+    "host": {
+      "cpuOver1s": 0,
+      "cpuTimeMs": {
+        "max": 402,
+        "median": 32,
+        "min": 0,
+        "n": 26,
+        "p95": 393
+      },
+      "events": 26,
+      "exceptions": [],
+      "logLines": 45,
+      "outcomes": {
+        "ok": 26
+      },
+      "wallTimeMs": {
+        "max": 45137,
+        "median": 5036,
+        "min": 350,
+        "n": 26,
+        "p95": 43847
+      }
+    },
+    "hostErrors": [],
+    "note": "wrangler tail samples under load, so the tail rows are a sample of the invocations; analytics (evidence.analytics) covers all of them"
+  },
+  "measure": {
+    "cloudflare": {
+      "atLimit": {
+        "applyMs": {
+          "max": 457,
+          "median": 191,
+          "min": 129,
+          "n": 720,
+          "p95": 307
+        },
+        "coldOpen": {
+          "firstApplyMs": {
+            "max": 1668,
+            "median": 695,
+            "min": 338,
+            "n": 12,
+            "p95": 1668
+          },
+          "firstReadMs": {
+            "max": 1752,
+            "median": 629,
+            "min": 329,
+            "n": 12,
+            "p95": 1752
+          },
+          "warmApplyMs": {
+            "max": 415,
+            "median": 313,
+            "min": 161,
+            "n": 12,
+            "p95": 415
+          },
+          "warmReadMs": {
+            "max": 1295,
+            "median": 364,
+            "min": 103,
+            "n": 12,
+            "p95": 1295
+          }
+        },
+        "createMs": {
+          "max": 1030,
+          "median": 767,
+          "min": 648,
+          "n": 12,
+          "p95": 1030
+        },
+        "failures": [],
+        "headRpcMs": {
+          "max": 40,
+          "median": 11,
+          "min": 3,
+          "n": 120,
+          "p95": 21
+        },
+        "headTx": [
+          "63"
+        ],
+        "readMs": {
+          "max": 494,
+          "median": 161,
+          "min": 102,
+          "n": 60,
+          "p95": 277
+        },
+        "verifyIntegrityMs": {
+          "max": 243,
+          "median": 120,
+          "min": 76,
+          "n": 60,
+          "p95": 195
+        }
+      },
+      "coldMinusWarmMs": {
+        "atLimitApply": {
+          "max": 1355,
+          "median": 374,
+          "min": 177,
+          "n": 12,
+          "p95": 1355
+        },
+        "atLimitRead": {
+          "max": 679,
+          "median": 228,
+          "min": 120,
+          "n": 12,
+          "p95": 679
+        },
+        "findSlots": {
+          "max": 363,
+          "median": 153,
+          "min": 93,
+          "n": 12,
+          "p95": 363
+        },
+        "typicalApply": {
+          "max": 387,
+          "median": 161,
+          "min": 80,
+          "n": 12,
+          "p95": 387
+        },
+        "typicalRead": {
+          "max": 1105,
+          "median": 131,
+          "min": -113,
+          "n": 12,
+          "p95": 1105
+        }
+      },
+      "perTick": [
+        {
+          "atLimitApply": [
+            695,
+            415
+          ],
+          "atLimitRead": [
+            1632,
+            953
+          ],
+          "findSlots": [
+            424,
+            307,
+            293,
+            303,
+            318,
+            274
+          ],
+          "m": 0,
+          "p": 0,
+          "typicalApply": [
+            363,
+            267
+          ],
+          "typicalRead": [
+            878,
+            776
+          ]
+        },
+        {
+          "atLimitApply": [
+            338,
+            161
+          ],
+          "atLimitRead": [
+            339,
+            136
+          ],
+          "findSlots": [
+            196,
+            125,
+            99,
+            97,
+            121,
+            99
+          ],
+          "m": 1,
+          "p": 1,
+          "typicalApply": [
+            123,
+            43
+          ],
+          "typicalRead": [
+            134,
+            53
+          ]
+        },
+        {
+          "atLimitApply": [
+            412,
+            196
+          ],
+          "atLimitRead": [
+            395,
+            170
+          ],
+          "findSlots": [
+            275,
+            111,
+            115,
+            102,
+            131,
+            102
+          ],
+          "m": 2,
+          "p": 2,
+          "typicalApply": [
+            194,
+            56
+          ],
+          "typicalRead": [
+            148,
+            57
+          ]
+        },
+        {
+          "atLimitApply": [
+            553,
+            266
+          ],
+          "atLimitRead": [
+            628,
+            364
+          ],
+          "findSlots": [
+            299,
+            164,
+            175,
+            168,
+            166,
+            133
+          ],
+          "m": 3,
+          "p": 3,
+          "typicalApply": [
+            301,
+            89
+          ],
+          "typicalRead": [
+            303,
+            145
+          ]
+        },
+        {
+          "atLimitApply": [
+            712,
+            316
+          ],
+          "atLimitRead": [
+            1037,
+            483
+          ],
+          "findSlots": [
+            528,
+            247,
+            234,
+            222,
+            206,
+            186
+          ],
+          "m": 4,
+          "p": 4,
+          "typicalApply": [
+            408,
+            148
+          ],
+          "typicalRead": [
+            578,
+            383
+          ]
+        },
+        {
+          "atLimitApply": [
+            674,
+            314
+          ],
+          "atLimitRead": [
+            629,
+            355
+          ],
+          "findSlots": [
+            332,
+            143,
+            158,
+            138,
+            215,
+            126
+          ],
+          "m": 5,
+          "p": 5,
+          "typicalApply": [
+            326,
+            165
+          ],
+          "typicalRead": [
+            417,
+            387
+          ]
+        },
+        {
+          "atLimitApply": [
+            468,
+            182
+          ],
+          "atLimitRead": [
+            329,
+            103
+          ],
+          "findSlots": [
+            184,
+            106,
+            79,
+            106,
+            76,
+            91
+          ],
+          "m": 6,
+          "p": 0,
+          "typicalApply": [
+            142,
+            61
+          ],
+          "typicalRead": [
+            93,
+            23
+          ]
+        },
+        {
+          "atLimitApply": [
+            722,
+            328
+          ],
+          "atLimitRead": [
+            1518,
+            1295
+          ],
+          "findSlots": [
+            636,
+            273,
+            340,
+            349,
+            250,
+            244
+          ],
+          "m": 7,
+          "p": 1,
+          "typicalApply": [
+            492,
+            190
+          ],
+          "typicalRead": [
+            1314,
+            628
+          ]
+        },
+        {
+          "atLimitApply": [
+            1668,
+            313
+          ],
+          "atLimitRead": [
+            1752,
+            1219
+          ],
+          "findSlots": [
+            593,
+            258,
+            264,
+            257,
+            272,
+            228
+          ],
+          "m": 8,
+          "p": 2,
+          "typicalApply": [
+            603,
+            216
+          ],
+          "typicalRead": [
+            1414,
+            309
+          ]
+        },
+        {
+          "atLimitApply": [
+            705,
+            331
+          ],
+          "atLimitRead": [
+            512,
+            284
+          ],
+          "findSlots": [
+            279,
+            165,
+            137,
+            156,
+            127,
+            153
+          ],
+          "m": 9,
+          "p": 3,
+          "typicalApply": [
+            253,
+            92
+          ],
+          "typicalRead": [
+            268,
+            73
+          ]
+        },
+        {
+          "atLimitApply": [
+            878,
+            233
+          ],
+          "atLimitRead": [
+            374,
+            254
+          ],
+          "findSlots": [
+            282,
+            132,
+            129,
+            117,
+            151,
+            104
+          ],
+          "m": 10,
+          "p": 4,
+          "typicalApply": [
+            215,
+            62
+          ],
+          "typicalRead": [
+            161,
+            30
+          ]
+        },
+        {
+          "atLimitApply": [
+            663,
+            281
+          ],
+          "atLimitRead": [
+            660,
+            509
+          ],
+          "findSlots": [
+            294,
+            143,
+            153,
+            149,
+            180,
+            119
+          ],
+          "m": 11,
+          "p": 5,
+          "typicalApply": [
+            242,
+            107
+          ],
+          "typicalRead": [
+            258,
+            371
+          ]
+        }
+      ],
+      "team": {
+        "findSlots": {
+          "failures": [],
+          "firstMs": {
+            "max": 636,
+            "median": 299,
+            "min": 184,
+            "n": 12,
+            "p95": 636
+          },
+          "results": [
+            1
+          ],
+          "sha256": [
+            "ad0dd10690501e8c05e7033c26e70df16dd1cf7aa2259bdc4f8bed5f3f873d0e"
+          ],
+          "warmMs": {
+            "max": 349,
+            "median": 153,
+            "min": 76,
+            "n": 60,
+            "p95": 318
+          }
+        },
+        "findSlotsAllRequired": {
+          "failures": [],
+          "firstMs": {
+            "max": 305,
+            "median": 161,
+            "min": 85,
+            "n": 12,
+            "p95": 305
+          },
+          "results": [
+            0
+          ],
+          "sha256": [
+            "25ffef6e8da9ed38edb8c5986993dc7aa392c34ab075bf890a3dd8f23eb08cd5"
+          ],
+          "warmMs": {
+            "max": 336,
+            "median": 137,
+            "min": 84,
+            "n": 60,
+            "p95": 302
+          }
+        },
+        "firstQueryIsCold": "findSlots"
+      },
+      "teamCreateMs": {
+        "max": 862,
+        "median": 579,
+        "min": 546,
+        "n": 6,
+        "p95": 862
+      },
+      "ticks": {
+        "measure": 12,
+        "setup": 6
+      },
+      "typical": {
+        "applyMs": {
+          "max": 128,
+          "median": 48,
+          "min": 27,
+          "n": 720,
+          "p95": 67
+        },
+        "coldOpen": {
+          "firstApplyMs": {
+            "max": 603,
+            "median": 301,
+            "min": 123,
+            "n": 12,
+            "p95": 603
+          },
+          "firstReadMs": {
+            "max": 1414,
+            "median": 303,
+            "min": 93,
+            "n": 12,
+            "p95": 1414
+          },
+          "warmApplyMs": {
+            "max": 267,
+            "median": 107,
+            "min": 43,
+            "n": 12,
+            "p95": 267
+          },
+          "warmReadMs": {
+            "max": 776,
+            "median": 309,
+            "min": 23,
+            "n": 12,
+            "p95": 776
+          }
+        },
+        "createMs": {
+          "max": 722,
+          "median": 497,
+          "min": 368,
+          "n": 12,
+          "p95": 722
+        },
+        "failures": [],
+        "headRpcMs": {
+          "max": 87,
+          "median": 10,
+          "min": 3,
+          "n": 120,
+          "p95": 26
+        },
+        "headTx": [
+          "63"
+        ],
+        "readMs": {
+          "max": 105,
+          "median": 35,
+          "min": 15,
+          "n": 60,
+          "p95": 75
+        },
+        "verifyIntegrityMs": {
+          "max": 65,
+          "median": 31,
+          "min": 19,
+          "n": 60,
+          "p95": 54
+        }
+      }
+    },
+    "localWorkerd": {
+      "atLimit": {
+        "applyMs": {
+          "max": 65.8,
+          "median": 41.3,
+          "min": 31.2,
+          "n": 120,
+          "p95": 49.3
+        },
+        "coldOpen": {
+          "firstApplyMs": {
+            "max": 200.9,
+            "median": 152.2,
+            "min": 84.8,
+            "n": 10,
+            "p95": 200.9
+          },
+          "firstReadMs": {
+            "max": 98.3,
+            "median": 94.6,
+            "min": 92.9,
+            "n": 10,
+            "p95": 98.3
+          },
+          "warmApplyMs": {
+            "max": 47.4,
+            "median": 43.3,
+            "min": 43,
+            "n": 10,
+            "p95": 47.4
+          },
+          "warmReadMs": {
+            "max": 49.3,
+            "median": 47.3,
+            "min": 45.2,
+            "n": 10,
+            "p95": 49.3
+          }
+        },
+        "createMs": {
+          "max": 84.2,
+          "median": 84.2,
+          "min": 72.8,
+          "n": 2,
+          "p95": 84.2
+        },
+        "failures": [],
+        "headRpcMs": {
+          "max": 4.4,
+          "median": 0.5,
+          "min": 0.3,
+          "n": 20,
+          "p95": 4.4
+        },
+        "headTx": [
+          "63"
+        ],
+        "readMs": {
+          "max": 48.4,
+          "median": 46.7,
+          "min": 43,
+          "n": 10,
+          "p95": 48.4
+        },
+        "verifyIntegrityMs": {
+          "max": 32.1,
+          "median": 23.8,
+          "min": 22.6,
+          "n": 10,
+          "p95": 32.1
+        }
+      },
+      "team": {
+        "findSlots": {
+          "failures": [],
+          "firstMs": {
+            "max": 47.6,
+            "median": 47.5,
+            "min": 47.1,
+            "n": 10,
+            "p95": 47.6
+          },
+          "results": [
+            1
+          ],
+          "sha256": [
+            "ad0dd10690501e8c05e7033c26e70df16dd1cf7aa2259bdc4f8bed5f3f873d0e"
+          ],
+          "warmMs": {
+            "max": 23.8,
+            "median": 21.1,
+            "min": 19,
+            "n": 50,
+            "p95": 23.4
+          }
+        },
+        "findSlotsAllRequired": {
+          "failures": [],
+          "firstMs": {
+            "max": 19.5,
+            "median": 19.2,
+            "min": 19,
+            "n": 10,
+            "p95": 19.5
+          },
+          "results": [
+            0
+          ],
+          "sha256": [
+            "25ffef6e8da9ed38edb8c5986993dc7aa392c34ab075bf890a3dd8f23eb08cd5"
+          ],
+          "warmMs": {
+            "max": 19.4,
+            "median": 18.1,
+            "min": 17.3,
+            "n": 50,
+            "p95": 19
+          }
+        },
+        "firstQueryIsCold": "findSlots"
+      },
+      "typical": {
+        "applyMs": {
+          "max": 9.3,
+          "median": 6.4,
+          "min": 4.9,
+          "n": 120,
+          "p95": 7.8
+        },
+        "coldOpen": {
+          "firstApplyMs": {
+            "max": 44.3,
+            "median": 36.6,
+            "min": 21.5,
+            "n": 10,
+            "p95": 44.3
+          },
+          "firstReadMs": {
+            "max": 19.7,
+            "median": 19.5,
+            "min": 19.2,
+            "n": 10,
+            "p95": 19.7
+          },
+          "warmApplyMs": {
+            "max": 9.8,
+            "median": 8.3,
+            "min": 8.1,
+            "n": 10,
+            "p95": 9.8
+          },
+          "warmReadMs": {
+            "max": 8.1,
+            "median": 7.9,
+            "min": 7.7,
+            "n": 10,
+            "p95": 8.1
+          }
+        },
+        "createMs": {
+          "max": 17.2,
+          "median": 17.2,
+          "min": 11.7,
+          "n": 2,
+          "p95": 17.2
+        },
+        "failures": [],
+        "headRpcMs": {
+          "max": 1,
+          "median": 0.5,
+          "min": 0.3,
+          "n": 20,
+          "p95": 1
+        },
+        "headTx": [
+          "63"
+        ],
+        "readMs": {
+          "max": 8.1,
+          "median": 7,
+          "min": 6.5,
+          "n": 10,
+          "p95": 8.1
+        },
+        "verifyIntegrityMs": {
+          "max": 7.8,
+          "median": 4.9,
+          "min": 4,
+          "n": 10,
+          "p95": 7.8
+        }
+      }
+    },
+    "published": {
+      "atLimit": {
+        "applyMedianMs": 41.7,
+        "coldOpen": {
+          "firstApplyMs": 97.4,
+          "firstReadMs": 96.2,
+          "note": "after a restart; snapshot at tx 64 or the created state, plus the journal tail"
+        },
+        "createMs": 90,
+        "readMedianMs": 46,
+        "stateBytes": 3070272
+      },
+      "findSlots": {
+        "allRequiredFirst": 6.42,
+        "allRequiredMedian": 5.91,
+        "first": 8.83,
+        "median": 5.37
+      },
+      "machine": {
+        "m4": "Apple M4 x10, Node 24.24.0, workerd workerd 2026-12-09",
+        "m5": {
+          "cpu": "Apple M4",
+          "cpus": 10,
+          "node": "v24.24.0",
+          "workerd": "workerd 2026-12-09"
+        }
+      },
+      "source": "proof/brain/measure.json (M4, workerd column) and docs/slots-measure.json (M5, workerd column; the kit's read inside an isolate, no Brain)",
+      "typical": {
+        "applyMedianMs": 6.4,
+        "coldOpen": {
+          "firstApplyMs": 23.1,
+          "firstReadMs": 20.7,
+          "note": "after a restart; snapshot at tx 64 or the created state, plus the journal tail"
+        },
+        "createMs": 30.3,
+        "readMedianMs": 6.8,
+        "stateBytes": 464109
+      }
+    }
+  },
+  "method": "Deployed on Cloudflare (account Intentionality Software, the CanvasView account) on 2026-12-18: chiselkit-staging-calendar with wrangler 4.176.0 `deploy --env staging` from dist/worker (npm run build:worker at main 1f23f51; npm run release:check passed on that exact config and bundle, and the deployed module read back through the API has the release-checked SHA-256), and chiselkit-staging-calendar-host (scripts/brain/staging-host.ts) binding it as CALENDAR (entrypoint Calendars) and CALENDAR_DEFAULT. Neither Worker had a route, custom domain, workers.dev subdomain or preview URL; the host's fetch answers 404, so it ran on a one-minute cron trigger and logged results that were read with wrangler tail. Plan minutes count from the first tick that ran (an anchor artifact's tx-0 clock). Parity: the shared consumer script through the Worker's methods (every exportIcs passes the script clock), compared part by part with proof/consumer/standalone.json as stableJson bytes; the RPC checks are compared with the same harness on the local workerd test artifact. Measurement: the M4 sequence per artifact (create, 10 heads, 63 applies with the first 3 dropped, 5 reads, 5 verifyIntegrity) on 6 typical and 6 near-limit artifacts per pool (r: cold read, w: cold apply), then each measurement minute opens pool member (minute mod 6), so every cold sample follows at least 6 minutes of idleness (Durable Objects are evicted after 70-140 s idle) and is followed by one warm call; findSlots runs first (cold) and 5 times warm on one of 6 M5 team artifacts. Times are wall-clock in the host isolate around each RPC (Workers timers advance at I/O, so they include the binding round trip). localWorkerd is the same harness on the same bundle in local workerd (Apple M4, workerd 1.20261209.1) with a process restart before every cold sample; published is M4/M5 as committed.",
+  "parity": [
+    {
+      "checks": {
+        "changesSince": {
+          "equalToApplyChanges": true,
+          "ok": true,
+          "sets": 6,
+          "sha256": "3b80769b9910e727a67f32fc427e7d7db7a52c316e437989d217e38a25c3031a",
+          "tx": "6",
+          "txs": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "destroy": {
+          "code": "ok",
+          "headAfter": "Deleted",
+          "recreateAfter": "Deleted",
+          "value": {
+            "destroyed": true
+          }
+        },
+        "fork": {
+          "digestIsSourceHead": true,
+          "expandEqualsSource": true,
+          "headDigest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+          "ok": true,
+          "value": {
+            "digest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+            "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+            "sourceTx": "6",
+            "tx": "0"
+          }
+        },
+        "lastEdited": {
+          "actor": {
+            "id": "planner",
+            "kind": "agent",
+            "label": "Planner"
+          },
+          "ok": true,
+          "tx": "6"
+        },
+        "refusals": {
+          "badContext": "InvalidContext",
+          "inputOver4MiB": "RequestTooLarge",
+          "otherTenant": "TenantMismatch",
+          "staleContext": "InvalidContext",
+          "viewerApply": "RoleForbidden"
+        },
+        "revertExpandEqualsTx2": true,
+        "revertTo": {
+          "changes": "e66a2695464a189748382ec6ebd6ed7105f9dfb0aa08f2447916f41945ffb0e7",
+          "digest": "8fcb45b9e9d1028203ec634b61092c9b03bee4c5369385f84c8c7d68b9f2e269",
+          "digestEqualsTx2": true,
+          "ok": true,
+          "previous": "13ab9973d929a59816953368cd53c20ecab06f004e5441b1c764919a8b47a455",
+          "tx": "7"
+        },
+        "revertToRetry": {
+          "code": "ok",
+          "sameReceipt": true
+        },
+        "traceInstance": {
+          "ok": true,
+          "value": {
+            "end": "20270115T100000@America/Chicago",
+            "exists": true,
+            "from": "20270115T153000Z",
+            "recurrenceId": "20270115T093000@America/Chicago",
+            "source": {
+              "generatedBy": {
+                "kind": "rrule",
+                "n": 5
+              },
+              "key": "20270115T093000@America/Chicago",
+              "kind": "override",
+              "range": null
+            },
+            "start": "20270115T093000@America/Chicago",
+            "to": "20270115T160000Z",
+            "uid": "standup@acme.example"
+          }
+        }
+      },
+      "checksEqualLocalWorkerd": true,
+      "destroyed": {
+        "consumer-roundtrip-s2-0": "ok",
+        "consumer-script-s2-0": "ok"
+      },
+      "fetchThroughBinding": {
+        "calendars:404 default:404": 35
+      },
+      "head": {
+        "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+        "tx": "6"
+      },
+      "minute": 29959428,
+      "notExposed": {
+        "alarm": "threw:TypeError",
+        "brainCall": "envelope:InvalidContext",
+        "call": "threw:TypeError",
+        "injectFault": "threw:TypeError",
+        "markTombstone": "threw:TypeError",
+        "query": "threw:TypeError",
+        "readCall": "envelope:InvalidContext",
+        "run": "envelope:InvalidContext",
+        "submitJob": "threw:TypeError",
+        "tombstonePin": "threw:TypeError",
+        "trace": "threw:TypeError"
+      },
+      "parity": {
+        "equal": true,
+        "finalDigest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+        "parts": {
+          "created": true,
+          "finalDigest": true,
+          "reads": true,
+          "reads.expand": true,
+          "reads.exportIcs": true,
+          "reads.findSlots": true,
+          "reads.freeBusy": true,
+          "roundTrip": true,
+          "steps": true,
+          "steps[0].digest": true,
+          "steps[1].digest": true,
+          "steps[2].digest": true,
+          "steps[3].digest": true,
+          "steps[4].digest": true,
+          "steps[5].digest": true,
+          "steps[6].digest": true
+        }
+      },
+      "privateHelpers": {
+        "brainCallJobStatus": "JobNotFound",
+        "runCallbackGetsObjectStub": {
+          "stubReached": true,
+          "tombstonePin": null
+        }
+      },
+      "revisionClockExport": {
+        "ok": true,
+        "sameBytes": false,
+        "sameExceptDtstamp": true
+      }
+    },
+    {
+      "checks": {
+        "changesSince": {
+          "equalToApplyChanges": true,
+          "ok": true,
+          "sets": 6,
+          "sha256": "3b80769b9910e727a67f32fc427e7d7db7a52c316e437989d217e38a25c3031a",
+          "tx": "6",
+          "txs": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "destroy": {
+          "code": "ok",
+          "headAfter": "Deleted",
+          "recreateAfter": "Deleted",
+          "value": {
+            "destroyed": true
+          }
+        },
+        "fork": {
+          "digestIsSourceHead": true,
+          "expandEqualsSource": true,
+          "headDigest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+          "ok": true,
+          "value": {
+            "digest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+            "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+            "sourceTx": "6",
+            "tx": "0"
+          }
+        },
+        "lastEdited": {
+          "actor": {
+            "id": "planner",
+            "kind": "agent",
+            "label": "Planner"
+          },
+          "ok": true,
+          "tx": "6"
+        },
+        "refusals": {
+          "badContext": "InvalidContext",
+          "inputOver4MiB": "RequestTooLarge",
+          "otherTenant": "TenantMismatch",
+          "staleContext": "InvalidContext",
+          "viewerApply": "RoleForbidden"
+        },
+        "revertExpandEqualsTx2": true,
+        "revertTo": {
+          "changes": "e66a2695464a189748382ec6ebd6ed7105f9dfb0aa08f2447916f41945ffb0e7",
+          "digest": "8fcb45b9e9d1028203ec634b61092c9b03bee4c5369385f84c8c7d68b9f2e269",
+          "digestEqualsTx2": true,
+          "ok": true,
+          "previous": "13ab9973d929a59816953368cd53c20ecab06f004e5441b1c764919a8b47a455",
+          "tx": "7"
+        },
+        "revertToRetry": {
+          "code": "ok",
+          "sameReceipt": true
+        },
+        "traceInstance": {
+          "ok": true,
+          "value": {
+            "end": "20270115T100000@America/Chicago",
+            "exists": true,
+            "from": "20270115T153000Z",
+            "recurrenceId": "20270115T093000@America/Chicago",
+            "source": {
+              "generatedBy": {
+                "kind": "rrule",
+                "n": 5
+              },
+              "key": "20270115T093000@America/Chicago",
+              "kind": "override",
+              "range": null
+            },
+            "start": "20270115T093000@America/Chicago",
+            "to": "20270115T160000Z",
+            "uid": "standup@acme.example"
+          }
+        }
+      },
+      "checksEqualLocalWorkerd": true,
+      "destroyed": {
+        "consumer-roundtrip-s2-1": "ok",
+        "consumer-script-s2-1": "ok"
+      },
+      "fetchThroughBinding": {
+        "calendars:404 default:404": 35
+      },
+      "head": {
+        "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+        "tx": "6"
+      },
+      "minute": 29959429,
+      "notExposed": {
+        "alarm": "threw:TypeError",
+        "brainCall": "envelope:InvalidContext",
+        "call": "threw:TypeError",
+        "injectFault": "threw:TypeError",
+        "markTombstone": "threw:TypeError",
+        "query": "threw:TypeError",
+        "readCall": "envelope:InvalidContext",
+        "run": "envelope:InvalidContext",
+        "submitJob": "threw:TypeError",
+        "tombstonePin": "threw:TypeError",
+        "trace": "threw:TypeError"
+      },
+      "parity": {
+        "equal": true,
+        "finalDigest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+        "parts": {
+          "created": true,
+          "finalDigest": true,
+          "reads": true,
+          "reads.expand": true,
+          "reads.exportIcs": true,
+          "reads.findSlots": true,
+          "reads.freeBusy": true,
+          "roundTrip": true,
+          "steps": true,
+          "steps[0].digest": true,
+          "steps[1].digest": true,
+          "steps[2].digest": true,
+          "steps[3].digest": true,
+          "steps[4].digest": true,
+          "steps[5].digest": true,
+          "steps[6].digest": true
+        }
+      },
+      "privateHelpers": {
+        "brainCallJobStatus": "JobNotFound",
+        "runCallbackGetsObjectStub": {
+          "stubReached": true,
+          "tombstonePin": null
+        }
+      },
+      "revisionClockExport": {
+        "ok": true,
+        "sameBytes": false,
+        "sameExceptDtstamp": true
+      }
+    },
+    {
+      "checks": {
+        "changesSince": {
+          "equalToApplyChanges": true,
+          "ok": true,
+          "sets": 6,
+          "sha256": "3b80769b9910e727a67f32fc427e7d7db7a52c316e437989d217e38a25c3031a",
+          "tx": "6",
+          "txs": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ]
+        },
+        "destroy": {
+          "code": "ok",
+          "headAfter": "Deleted",
+          "recreateAfter": "Deleted",
+          "value": {
+            "destroyed": true
+          }
+        },
+        "fork": {
+          "digestIsSourceHead": true,
+          "expandEqualsSource": true,
+          "headDigest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+          "ok": true,
+          "value": {
+            "digest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+            "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+            "sourceTx": "6",
+            "tx": "0"
+          }
+        },
+        "lastEdited": {
+          "actor": {
+            "id": "planner",
+            "kind": "agent",
+            "label": "Planner"
+          },
+          "ok": true,
+          "tx": "6"
+        },
+        "refusals": {
+          "badContext": "InvalidContext",
+          "inputOver4MiB": "RequestTooLarge",
+          "otherTenant": "TenantMismatch",
+          "staleContext": "InvalidContext",
+          "viewerApply": "RoleForbidden"
+        },
+        "revertExpandEqualsTx2": true,
+        "revertTo": {
+          "changes": "e66a2695464a189748382ec6ebd6ed7105f9dfb0aa08f2447916f41945ffb0e7",
+          "digest": "8fcb45b9e9d1028203ec634b61092c9b03bee4c5369385f84c8c7d68b9f2e269",
+          "digestEqualsTx2": true,
+          "ok": true,
+          "previous": "13ab9973d929a59816953368cd53c20ecab06f004e5441b1c764919a8b47a455",
+          "tx": "7"
+        },
+        "revertToRetry": {
+          "code": "ok",
+          "sameReceipt": true
+        },
+        "traceInstance": {
+          "ok": true,
+          "value": {
+            "end": "20270115T100000@America/Chicago",
+            "exists": true,
+            "from": "20270115T153000Z",
+            "recurrenceId": "20270115T093000@America/Chicago",
+            "source": {
+              "generatedBy": {
+                "kind": "rrule",
+                "n": 5
+              },
+              "key": "20270115T093000@America/Chicago",
+              "kind": "override",
+              "range": null
+            },
+            "start": "20270115T093000@America/Chicago",
+            "to": "20270115T160000Z",
+            "uid": "standup@acme.example"
+          }
+        }
+      },
+      "checksEqualLocalWorkerd": true,
+      "destroyed": {
+        "consumer-roundtrip-s2-2": "ok",
+        "consumer-script-s2-2": "ok"
+      },
+      "fetchThroughBinding": {
+        "calendars:404 default:404": 35
+      },
+      "head": {
+        "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+        "tx": "6"
+      },
+      "minute": 29959430,
+      "notExposed": {
+        "alarm": "threw:TypeError",
+        "brainCall": "envelope:InvalidContext",
+        "call": "threw:TypeError",
+        "injectFault": "threw:TypeError",
+        "markTombstone": "threw:TypeError",
+        "query": "threw:TypeError",
+        "readCall": "envelope:InvalidContext",
+        "run": "envelope:InvalidContext",
+        "submitJob": "threw:TypeError",
+        "tombstonePin": "threw:TypeError",
+        "trace": "threw:TypeError"
+      },
+      "parity": {
+        "equal": true,
+        "finalDigest": "5a137b52079fd10f86c8f8f4d8f83e12ccae1679d9bc95c60767cf58340ad41f",
+        "parts": {
+          "created": true,
+          "finalDigest": true,
+          "reads": true,
+          "reads.expand": true,
+          "reads.exportIcs": true,
+          "reads.findSlots": true,
+          "reads.freeBusy": true,
+          "roundTrip": true,
+          "steps": true,
+          "steps[0].digest": true,
+          "steps[1].digest": true,
+          "steps[2].digest": true,
+          "steps[3].digest": true,
+          "steps[4].digest": true,
+          "steps[5].digest": true,
+          "steps[6].digest": true
+        }
+      },
+      "privateHelpers": {
+        "brainCallJobStatus": "JobNotFound",
+        "runCallbackGetsObjectStub": {
+          "stubReached": true,
+          "tombstonePin": null
+        }
+      },
+      "revisionClockExport": {
+        "ok": true,
+        "sameBytes": false,
+        "sameExceptDtstamp": true
+      }
+    }
+  ],
+  "plan": {
+    "measureAt": 13,
+    "parityAt": 0,
+    "pool": 6,
+    "run": "s2",
+    "setupAt": 3,
+    "ticks": 12
+  }
+}
