@@ -7,6 +7,14 @@
     },
     "tombstone": null
   },
+  "afterNamelessWake": {
+    "expand": "909f573c0964adf3",
+    "head": {
+      "digest": "42510850e6c47dad425a512884379c6ff441bdfbe43837493c358f0d8d037925",
+      "tx": "1"
+    },
+    "tombstone": null
+  },
   "attempts": {
     "artifactObject": {
       "alarm()": {
@@ -31,7 +39,7 @@
       },
       "markTombstone({\"organization\":\"acme\",\"canvas\":\"planning\",\"artifact\":\"rpc-surface\"})": {
         "callbackRan": false,
-        "message": "markTombstone is refused on artifact objects",
+        "message": "not a tombstone registry",
         "refused": true
       },
       "readCall(expand, ctx, {\"window\":{\"from\":\"20270104T000000@America/Chicago\",\"to\":\"20270111T000000@America/Chicago\"}})": {
@@ -56,7 +64,7 @@
       },
       "tombstonePin()": {
         "callbackRan": false,
-        "message": "tombstonePin is refused on artifact objects",
+        "message": "not a tombstone registry",
         "refused": true
       },
       "trip()": {
@@ -150,22 +158,22 @@
     "tombstoneObject": {
       "call(ctx, destroy, {\"requestId\":99})": {
         "callbackRan": false,
-        "message": "call is refused on tombstone objects",
+        "message": "a tombstone registry holds no artifact",
         "refused": true
       },
       "injectFault(throw)": {
         "callbackRan": false,
-        "message": "injectFault is refused on tombstone objects",
+        "message": "a tombstone registry holds no artifact",
         "refused": true
       },
       "migrate(ctx, {})": {
         "callbackRan": false,
-        "message": "migrate is refused on tombstone objects",
+        "message": "a tombstone registry holds no artifact",
         "refused": true
       },
       "query(ctx, {\"read\":\"expand\",\"window\":{\"from\":\"20270104T000000@America/Chicago\",\"to\":\"20270111T000000@America/Chicago\"}})": {
         "callbackRan": false,
-        "message": "query is refused on tombstone objects",
+        "message": "a tombstone registry holds no artifact",
         "refused": true
       }
     }
@@ -178,7 +186,7 @@
     },
     "tombstone": null
   },
-  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "brain": "baf87dc7f03f4ad0384c5f0c0fc371d75cf208ae",
   "clockMs": 1797422400000,
   "contractAfterAttempts": {
     "changesSince": "ok",
@@ -203,6 +211,20 @@
       "organization": "acme"
     }
   },
-  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
-  "method": "The local workerd test artifact (dist/workerd) with the release check's probe host: every name is called over the Calendars Service Binding or on a Durable Object stub from the test-only OBJECTS binding (standing in for a leaked stub), on a calendar with two edits."
+  "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+  "method": "The local workerd test artifact (dist/workerd) with the release check's probe host: every name is called over the Calendars Service Binding or on a Durable Object stub from the test-only OBJECTS binding (standing in for a leaked stub), on a calendar with two edits; then, after a restart, on objects woken through idFromString (no ctx.id.name).",
+  "namelessWake": {
+    "artifact:markTombstone({\"organization\":\"acme\",\"canvas\":\"planning\",\"artifact\":\"rpc-surface\"})": {
+      "message": "not a tombstone registry",
+      "refused": true
+    },
+    "artifact:tombstonePin()": {
+      "message": "not a tombstone registry",
+      "refused": true
+    },
+    "tombstone:tombstonePin()": {
+      "refused": false,
+      "value": null
+    }
+  }
 }

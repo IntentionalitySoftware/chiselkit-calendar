@@ -1,4 +1,4 @@
-// Locates the pinned Brain checkout for the Brain proofs: CHISELKIT_BRAIN_DIR, else ../.pins/chiselkit-brain-34a48eb
+// Locates the pinned Brain checkout for the Brain proofs: CHISELKIT_BRAIN_DIR, else ../.pins/chiselkit-brain-baf87dc
 // next to this repository. Checks its commit and cleanliness and points node_modules/@chiselkit/brain at it.
 import { execFileSync } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readlinkSync, realpathSync, rmSync, symlinkSync } from "node:fs";
@@ -12,7 +12,7 @@ export const BRAIN_SHA = BRAIN_COMMIT;
 export const BRAIN_ENV = "CHISELKIT_BRAIN_DIR";
 
 export function brainDir(): string {
-  return resolve(process.env[BRAIN_ENV] ?? at("..", ".pins", "chiselkit-brain-34a48eb"));
+  return resolve(process.env[BRAIN_ENV] ?? at("..", ".pins", "chiselkit-brain-baf87dc"));
 }
 
 /** Verify the checkout and make node_modules/@chiselkit/brain resolve to it. Returns its real path. */

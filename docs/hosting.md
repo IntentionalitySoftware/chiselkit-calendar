@@ -9,7 +9,7 @@ digest, read and `.ics` byte.
 | Import | `@chiselkit/calendar` | `@chiselkit/calendar/brain` + `@chiselkit/brain` | none: a Service Binding to `chiselkit-calendar`, entrypoint `Calendars` |
 | You own | storage, history, concurrency, auth | auth (a `CallerContext` per call) | auth (a `CallerContext` per call) |
 | You get | pure functions over a JSON state | journal, receipts, undo, `changesSince`, `revertTo`, `fork`, tenancy | the same, one SQLite Durable Object per calendar, no HTTP surface |
-| Runtime deps | `zod` | `zod`, Brain at 34a48eb | none in the host |
+| Runtime deps | `zod` | `zod`, Brain at baf87dc | none in the host |
 
 Types for every method, input, result and error code are in `contract/contract.ts` (no imports; copy it)
 and `contract/contract.json` (JSON Schema 2020-12, `@chiselkit/calendar/contract.json`). Both are
@@ -83,8 +83,9 @@ const r = await (env.CALENDAR as CalendarsContract).findSlots(ctx, { required: [
   and `workers_dev` and `preview_urls` are off. Over RPC, `Calendars` answers exactly the 17 contract methods:
   nothing else is on its prototype chain, and no method hands a caller a Durable Object stub. The Durable
   Object's methods cannot be reached from the binding, and an artifact's object refuses Brain's tombstone
-  registry. `npm run release:check` proves all of this against the built bundle in workerd, reading every
-  export's prototype chain. Deploy 1.0.1 or later: 1.0.0 exposed internal helpers over RPC
+  registry, also when it was woken without a name. `npm run release:check` proves all of this against the
+  built bundle in workerd, reading every export's prototype chain. Deploy 1.0.2 or later: 1.0.0 exposed
+  internal helpers over RPC, and 1.0.1's registry gate had a gap for nameless objects
   ([RELEASES.md](../RELEASES.md)).
 - **Limits:** inputs over `maxInputBytes` (4 MiB) are refused as `RequestTooLarge` before they reach an object.
   The largest realistic `.ics` import (1 MB) is a quarter of it. Everything else is in `LIMITS` and

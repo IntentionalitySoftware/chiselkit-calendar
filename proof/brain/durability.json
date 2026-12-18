@@ -1,7 +1,7 @@
 {
-  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "brain": "baf87dc7f03f4ad0384c5f0c0fc371d75cf208ae",
   "clockMs": 1797422400000,
-  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+  "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
   "hosts": [
     "node",
     "workerd"

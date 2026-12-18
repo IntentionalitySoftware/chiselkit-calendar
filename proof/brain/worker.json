@@ -1,7 +1,7 @@
 {
-  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "brain": "baf87dc7f03f4ad0384c5f0c0fc371d75cf208ae",
   "clockMs": 1797422400000,
-  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+  "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
   "method": "Worker = the local workerd test artifact (dist/workerd) called through its Calendars Service Binding; Node = openNodeBrain with calendarBackend; both run the parity script.",
   "result": {
     "limits": {
@@ -47,7 +47,7 @@
     "methods": {
       "migrateOnCurrentState": {
         "digest": "a5d89869cc103ab51f668bfff20746cfda2b2e8882e40a682bdd20b743eda997",
-        "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+        "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
         "journal": "replayed",
         "migrated": null,
         "tx": "2",
@@ -122,11 +122,11 @@
         },
         "exportIcs@5": {
           "tx": "5",
-          "value": "861d40f81fb4e757"
+          "value": "62f97203a44d36cf"
         },
         "exportIcs@head": {
           "tx": "15",
-          "value": "5a568920df0daad1"
+          "value": "346dd9b69c13503c"
         },
         "findSlots@5": {
           "tx": "5",

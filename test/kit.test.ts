@@ -6,7 +6,7 @@ import { ENGINE, calendarKit, emptyState, type Change, type Edit, type State } f
 // Brain's structural Kit, with the calendar's concrete types.
 const asKit: Kit<State, Edit, Change[], State, Edit[] | null> = calendarKit;
 
-// Same generic constraints as Brain's jsonBackend(kit) at 34a48eb (src/runtime.ts): the kit must be
+// Same generic constraints as Brain's jsonBackend(kit) at baf87dc (src/runtime.ts): the kit must be
 // usable by the default JSON backend, so state, edits, changes and inverse must all be JSON.
 function jsonBackendAccepts<S, E extends Json, C extends Json[], P extends Json, I extends Json[] | null>(kit: Kit<S, E, C, P, I>) {
   return kit;

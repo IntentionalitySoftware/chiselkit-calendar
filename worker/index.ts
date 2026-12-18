@@ -13,7 +13,7 @@
 // classes' surfaces from their prototype chains in workerd and requires them to equal RPC_SURFACE.
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { Artifact, client, type Brain, type BrainOptions, type CallerContext, type Json } from "@chiselkit/brain";
-import { BrainObject, cloudflareStorage } from "@chiselkit/brain/cloudflare";
+import { BrainObject, cloudflareStorage, tombstoneRegistry } from "@chiselkit/brain/cloudflare";
 import type * as C from "../contract/contract.ts";
 import { BusySource, LIMITS, type MethodName } from "../contract/source.ts";
 import { calendarBackend, readCalendarAcross, readCalendarAt, type CalendarRead } from "../src/brain.ts";
@@ -50,20 +50,16 @@ function brainOptions(env: Env): BrainOptions & { now: () => number; seed: () =>
 }
 
 /**
- * What an object is for, from the name it was reached by (ctx.id.name; every stub here comes from
- * getByName). "artifact:<id>" holds a calendar and answers call, query, migrate and injectFault;
- * "tombstone:<id>" is Brain's tombstone registry and answers markTombstone and tombstonePin. A method of
- * the other role is refused, so an artifact's stub cannot write a tombstone into the artifact. An object
- * whose name is unknown keeps every method (the namespace is bound only in this Worker).
+ * One SQLite object per calendar. Brain's BrainObject (baf87dc) gates by role: "artifact:<id>" objects
+ * refuse its tombstone registry (markTombstone, tombstonePin) and "tombstone:<id>" objects refuse call,
+ * by ctx.id.name, or, when the object has no name (woken through idFromString), by whether it holds
+ * artifact tables. The calendar's own methods (query, migrate, injectFault) use the same gate. This
+ * Worker reaches objects only through getByName, so ctx.id.name is set unless someone else woke it.
  */
-type Role = "artifact" | "tombstone" | undefined;
-const roleOf = (name: string | undefined): Role => (name?.startsWith("artifact:") ? "artifact" : name?.startsWith("tombstone:") ? "tombstone" : undefined);
-
 export class CalendarObject extends BrainObject {
   readonly #state: DurableObjectState;
   readonly #bindings: Env;
   readonly #options: BrainOptions & { now: () => number; seed: () => string };
-  readonly #role: Role;
   #fault: Fault | undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -72,11 +68,6 @@ export class CalendarObject extends BrainObject {
     this.#state = ctx;
     this.#bindings = env;
     this.#options = options;
-    this.#role = roleOf(ctx.id.name);
-  }
-
-  #only(role: Exclude<Role, undefined>, method: string): void {
-    if (this.#role !== undefined && this.#role !== role) throw new Error(`${method} is refused on ${this.#role} objects`);
   }
 
   /** Brain on this artifact for the kit-owned reads: every call goes through Brain's context, tenant and role checks. */
@@ -92,24 +83,13 @@ export class CalendarObject extends BrainObject {
   }
 
   override async call(ctx: CallerContext, method: Parameters<BrainObject["call"]>[1], input: unknown) {
-    this.#only("artifact", "call");
     this.#trip();
     return super.call(ctx, method, input);
   }
 
-  override async markTombstone(pin: Parameters<BrainObject["markTombstone"]>[0]) {
-    this.#only("tombstone", "markTombstone");
-    return super.markTombstone(pin);
-  }
-
-  override async tombstonePin() {
-    this.#only("tombstone", "tombstonePin");
-    return super.tombstonePin();
-  }
-
   /** A domain read at an optional tx: Brain read → restore → the pure read; freeBusy and findSlots may add busy time from other artifacts. */
   async query(ctx: CallerContext, query: { [key: string]: Json }, sources: BusySource[] = []): Promise<Outcome> {
-    this.#only("artifact", "query");
+    tombstoneRegistry(this.#state, false);
     try {
       this.#trip();
       if (sources.length === 0) {
@@ -133,7 +113,7 @@ export class CalendarObject extends BrainObject {
    * journaled transaction. Each step is explicit and nothing moves without it.
    */
   async migrate(ctx: CallerContext, input: { requestId?: unknown }): Promise<Outcome> {
-    this.#only("artifact", "migrate");
+    tombstoneRegistry(this.#state, false);
     try {
       let journal: "replayed" | "reidentified" = "replayed";
       let read = (await this.call(ctx, "read", {})) as Outcome;
@@ -163,7 +143,7 @@ export class CalendarObject extends BrainObject {
 
   /** Test-only (CALENDAR_TEST.faults): make the next call throw inside this object, or reset it mid-call. */
   async injectFault(kind: Fault): Promise<boolean> {
-    this.#only("artifact", "injectFault");
+    tombstoneRegistry(this.#state, false);
     if (!this.#bindings.CALENDAR_TEST?.faults) return false;
     this.#fault = kind;
     return true;

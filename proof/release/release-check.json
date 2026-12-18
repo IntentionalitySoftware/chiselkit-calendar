@@ -36,8 +36,8 @@
     "staging": "chiselkit-staging-calendar",
     "workers_dev": false
   },
-  "contractSha256": "5f0c16f37f19761f089ab8f97c1a6566563ad9d5a1b2971a5bcc534f5e76235e",
-  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+  "contractSha256": "0e5a3caf396a82c08eaa7e3262077c72ac611aca0c60c28a68c2d1140a93b4ba",
+  "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
   "problems": [],
   "runtime": {
     "faults": {
@@ -125,13 +125,13 @@
         "ctx": "refused: The RPC receiver does not implement the method \"ctx\".",
         "env": "refused: The RPC receiver does not implement the method \"env\".",
         "fault": "refused: The RPC receiver does not implement the method \"fault\".",
-        "markTombstone": "refused: markTombstone is refused on artifact objects",
+        "markTombstone": "refused: not a tombstone registry",
         "options": "refused: The RPC receiver does not implement the method \"options\".",
         "readCall": "refused: The RPC receiver does not implement the method \"readCall\".",
         "run": "refused: The RPC receiver does not implement the method \"run\".",
         "state": "refused: The RPC receiver does not implement the method \"state\".",
         "store": "refused: The RPC receiver does not implement the method \"store\".",
-        "tombstonePin": "refused: tombstonePin is refused on artifact objects",
+        "tombstonePin": "refused: not a tombstone registry",
         "trip": "refused: The RPC receiver does not implement the method \"trip\"."
       },
       "binding": {
@@ -159,11 +159,18 @@
         "readCall": "refused: The RPC receiver does not implement the method \"readCall\".",
         "run": "refused: The RPC receiver does not implement the method \"run\"."
       },
+      "namelessArtifact": {
+        "create": "ok",
+        "headAfter": "ok",
+        "markTombstone": "refused: not a tombstone registry",
+        "tombstonePin": "refused: not a tombstone registry",
+        "wake": "answered (an object never written cannot be told from an empty registry)"
+      },
       "tombstoneObject": {
-        "call": "refused: call is refused on tombstone objects",
-        "injectFault": "refused: injectFault is refused on tombstone objects",
-        "migrate": "refused: migrate is refused on tombstone objects",
-        "query": "refused: query is refused on tombstone objects"
+        "call": "refused: a tombstone registry holds no artifact",
+        "injectFault": "refused: a tombstone registry holds no artifact",
+        "migrate": "refused: a tombstone registry holds no artifact",
+        "query": "refused: a tombstone registry holds no artifact"
       }
     },
     "surface": {
@@ -183,10 +190,8 @@
             "names": [
               "call",
               "injectFault",
-              "markTombstone",
               "migrate",
-              "query",
-              "tombstonePin"
+              "query"
             ]
           },
           {

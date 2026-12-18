@@ -2,7 +2,7 @@
 
 The kit is `calendarKit` in `src/kit.ts`. It structurally implements Brain's
 `Kit<State, Edit, Change[], State, Edit[] | null>` without importing Brain. `test/kit.test.ts`
-checks assignability against Brain's type surface, vendored at 34a48eb, and against the generic
+checks assignability against Brain's type surface, vendored at baf87dc, and against the generic
 constraints of `jsonBackend`. Edits, changes, describe, trace and verifyIntegrity are M4 (below).
 
 ## State (`State` in `src/schema.ts`)
@@ -417,7 +417,7 @@ plus the `CalendarsContract` interface the Worker implements) and `contract/cont
 2020-12). Both are pinned to the engine id, the Brain commit and a SHA-256 of their sources, and
 `verify` fails on drift. See [hosting.md](hosting.md) for the three ways to run the engine.
 
-**Engine id.** `ENGINE.version` = `chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb`, and Brain stamps
+**Engine id.** `ENGINE.version` = `chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc`, and Brain stamps
 it on every revision. The state records its tzdb release (`State.tzdb`, set by `emptyState`).
 
 **`EngineMismatch`.** Edits, reads, `describe`, `trace` and `verifyIntegrity` on a state this engine

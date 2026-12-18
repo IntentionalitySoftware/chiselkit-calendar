@@ -1,5 +1,5 @@
 // npm run verify:brain: the Brain proofs, run locally (and in CI once it has a Brain checkout). Needs only a
-// checkout of chiselkit-brain at the pinned SHA, found through CHISELKIT_BRAIN_DIR or ../.pins/chiselkit-brain-34a48eb.
+// checkout of chiselkit-brain at the pinned SHA, found through CHISELKIT_BRAIN_DIR or ../.pins/chiselkit-brain-baf87dc.
 import { execFileSync } from "node:child_process";
 import { at } from "../lib/common.ts";
 import { BRAIN_SHA, brainDir, linkBrain } from "./pin.ts";
@@ -12,6 +12,7 @@ const steps: [string, string[]][] = [
   ["build the hosted Worker and the local workerd test artifact", [at("scripts", "worker-build.ts")]],
   ["deploy release check (config, bundle, RPC surface from the prototype chains, runtime in workerd)", [at("scripts", "release-check.ts")]],
   ["RPC surface regression: names outside the contract refused on the binding and on object stubs", [at("scripts", "brain", "rpc-surface.ts"), "--check"]],
+  ["RPC allow-list test (after Brain's tests/surface.test.ts): Calendars and CalendarObject expose exactly their lists", ["--test", at("scripts", "brain", "surface.test.ts")]],
   ["parity and durability proofs (standalone, Node SQLite, the hosted Worker)", [at("scripts", "brain", "proofs.ts"), "--check"]],
   ["the hosted Worker's reads, contract schemas, tenancy and limits", [at("scripts", "brain", "worker-proof.ts"), "--check"]],
   ["engine upgrade from a simulated older tzdb (kit, Node SQLite, the hosted Worker)", [at("scripts", "brain", "engine-upgrade.ts"), "--check"]],
