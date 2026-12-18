@@ -5,6 +5,12 @@
 // Every method returns the typed envelope; a trap, reset or overload becomes EngineUnavailable. Brain checks
 // the CallerContext, the tenant pin and the role on every call, including the domain reads, which run
 // inside the artifact's own object. The Worker logs nothing.
+//
+// RPC surface: workerd exposes every method on an exported class's prototype chain to anyone holding a
+// binding or stub, whatever its TypeScript visibility. So Calendars' prototype holds exactly the contract's
+// methods (and the fetch handler), its helpers are module functions, CalendarObject's own helpers are
+// #private, and no method ever hands a caller a Durable Object stub. The release check derives both
+// classes' surfaces from their prototype chains in workerd and requires them to equal RPC_SURFACE.
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { Artifact, client, type Brain, type BrainOptions, type CallerContext, type Json } from "@chiselkit/brain";
 import { BrainObject, cloudflareStorage } from "@chiselkit/brain/cloudflare";
@@ -43,47 +49,75 @@ function brainOptions(env: Env): BrainOptions & { now: () => number; seed: () =>
     : { backend: calendarBackend, timeZone: "UTC", now: () => Date.now(), seed: () => crypto.randomUUID() };
 }
 
+/**
+ * What an object is for, from the name it was reached by (ctx.id.name; every stub here comes from
+ * getByName). "artifact:<id>" holds a calendar and answers call, query, migrate and injectFault;
+ * "tombstone:<id>" is Brain's tombstone registry and answers markTombstone and tombstonePin. A method of
+ * the other role is refused, so an artifact's stub cannot write a tombstone into the artifact. An object
+ * whose name is unknown keeps every method (the namespace is bound only in this Worker).
+ */
+type Role = "artifact" | "tombstone" | undefined;
+const roleOf = (name: string | undefined): Role => (name?.startsWith("artifact:") ? "artifact" : name?.startsWith("tombstone:") ? "tombstone" : undefined);
+
 export class CalendarObject extends BrainObject {
-  private readonly state: DurableObjectState;
-  private readonly bindings: Env;
-  private readonly options: BrainOptions & { now: () => number; seed: () => string };
-  private fault: Fault | undefined;
+  readonly #state: DurableObjectState;
+  readonly #bindings: Env;
+  readonly #options: BrainOptions & { now: () => number; seed: () => string };
+  readonly #role: Role;
+  #fault: Fault | undefined;
 
   constructor(ctx: DurableObjectState, env: Env) {
     const options = brainOptions(env);
     super(ctx, env, options);
-    this.state = ctx;
-    this.bindings = env;
-    this.options = options;
+    this.#state = ctx;
+    this.#bindings = env;
+    this.#options = options;
+    this.#role = roleOf(ctx.id.name);
+  }
+
+  #only(role: Exclude<Role, undefined>, method: string): void {
+    if (this.#role !== undefined && this.#role !== role) throw new Error(`${method} is refused on ${this.#role} objects`);
   }
 
   /** Brain on this artifact for the kit-owned reads: every call goes through Brain's context, tenant and role checks. */
-  private brain(): Brain {
+  #brain(): Brain {
     return client((ctx, method, input) => this.call(ctx, method, input));
   }
 
-  private trip(): void {
-    const f = this.fault;
-    this.fault = undefined;
-    if (f === "reset") this.state.abort("test fault");
+  #trip(): void {
+    const f = this.#fault;
+    this.#fault = undefined;
+    if (f === "reset") this.#state.abort("test fault");
     if (f === "throw") throw new Error("test fault");
   }
 
   override async call(ctx: CallerContext, method: Parameters<BrainObject["call"]>[1], input: unknown) {
-    this.trip();
+    this.#only("artifact", "call");
+    this.#trip();
     return super.call(ctx, method, input);
+  }
+
+  override async markTombstone(pin: Parameters<BrainObject["markTombstone"]>[0]) {
+    this.#only("tombstone", "markTombstone");
+    return super.markTombstone(pin);
+  }
+
+  override async tombstonePin() {
+    this.#only("tombstone", "tombstonePin");
+    return super.tombstonePin();
   }
 
   /** A domain read at an optional tx: Brain read → restore → the pure read; freeBusy and findSlots may add busy time from other artifacts. */
   async query(ctx: CallerContext, query: { [key: string]: Json }, sources: BusySource[] = []): Promise<Outcome> {
+    this.#only("artifact", "query");
     try {
-      this.trip();
+      this.#trip();
       if (sources.length === 0) {
-        const r = await readCalendarAt(this.brain(), ctx, query);
+        const r = await readCalendarAt(this.#brain(), ctx, query);
         return r.ok && (query.read === "freeBusy" || query.read === "findSlots") ? { ok: true, value: { ...r.value, sources: [] } } : r;
       }
-      return await readCalendarAcross(this.brain(), ctx, query, sources, async (src, fq) => {
-        const stub = this.bindings.ARTIFACTS.getByName("artifact:" + src.ctx.artifact);
+      return await readCalendarAcross(this.#brain(), ctx, query, sources, async (src, fq) => {
+        const stub = this.#bindings.ARTIFACTS.getByName("artifact:" + src.ctx.artifact);
         return (await stub.query(src.ctx, src.at === undefined ? fq : { ...fq, at: src.at })) as C.Outcome<CalendarRead> as never;
       });
     } catch (error) {
@@ -99,13 +133,14 @@ export class CalendarObject extends BrainObject {
    * journaled transaction. Each step is explicit and nothing moves without it.
    */
   async migrate(ctx: CallerContext, input: { requestId?: unknown }): Promise<Outcome> {
+    this.#only("artifact", "migrate");
     try {
       let journal: "replayed" | "reidentified" = "replayed";
       let read = (await this.call(ctx, "read", {})) as Outcome;
       if (!read.ok && read.code === "EngineMismatch" && read.details?.reason === undefined) {
         if (ctx?.role !== "manager" && ctx?.role !== "system") return fail("RoleForbidden", "re-identifying a journal needs a manager or system caller", { reason: "migrate" });
-        const registry = (id: string) => this.bindings.ARTIFACTS.getByName("tombstone:" + id);
-        const migrating = new Artifact(cloudflareStorage(this.state, registry), { ...this.options, migrate: true, retain: (task) => this.state.waitUntil(task) });
+        const registry = (id: string) => this.#bindings.ARTIFACTS.getByName("tombstone:" + id);
+        const migrating = new Artifact(cloudflareStorage(this.#state, registry), { ...this.#options, migrate: true, retain: (task) => this.#state.waitUntil(task) });
         const r = (await migrating.call(ctx, "read", {})) as Outcome;
         if (!r.ok) return r;
         journal = "reidentified";
@@ -128,13 +163,45 @@ export class CalendarObject extends BrainObject {
 
   /** Test-only (CALENDAR_TEST.faults): make the next call throw inside this object, or reset it mid-call. */
   async injectFault(kind: Fault): Promise<boolean> {
-    if (!this.bindings.CALENDAR_TEST?.faults) return false;
-    this.fault = kind;
+    this.#only("artifact", "injectFault");
+    if (!this.#bindings.CALENDAR_TEST?.faults) return false;
+    this.#fault = kind;
     return true;
   }
 }
 
 const Sources = z.array(BusySource).max(LIMITS.maxBusySources);
+type ObjectCall = (stub: DurableObjectStub<CalendarObject>, ctx: CallerContext, input: Record<string, unknown>) => Promise<unknown>;
+
+/** The entrypoint's routing, as module functions: a prototype method would be callable over RPC, private or not, and would hand its callback a stub. */
+async function route(env: Env, method: MethodName, ctx: unknown, input: unknown, call: ObjectCall): Promise<Outcome> {
+  try {
+    const c = ctx as CallerContext | undefined;
+    const body = (input ?? {}) as Record<string, unknown>;
+    if (!c || typeof c !== "object" || typeof c.artifact !== "string") return fail("InvalidContext", "InvalidContext", { reason: "shape" });
+    if (typeof body !== "object" || Array.isArray(body)) return fail("InvalidRequest", "the input must be an object");
+    const bytes = new TextEncoder().encode(JSON.stringify(body)).length;
+    if (bytes > LIMITS.maxInputBytes) return fail("RequestTooLarge", `the input is ${bytes} bytes of JSON`, { limit: "input", actual: bytes, max: LIMITS.maxInputBytes });
+    const target = method === "fork" ? (body.target as CallerContext | undefined)?.artifact : c.artifact;
+    if (typeof target !== "string") return fail("InvalidContext", "InvalidContext", { reason: "shape", field: "target" });
+    return (await call(env.ARTIFACTS.getByName("artifact:" + target), c, body)) as Outcome;
+  } catch (error) {
+    return unavailable(error);
+  }
+}
+function brainCall<T>(env: Env, method: MethodName, ctx: C.CalendarContext, input: unknown) {
+  const brainMethod = method === "traceInstance" ? "trace" : method;
+  return route(env, method, ctx, input, (stub, c, i) => stub.call(c, brainMethod as never, i)) as Promise<C.Outcome<T>>;
+}
+function readCall<T>(env: Env, method: ReadMethod, ctx: C.CalendarContext, input: unknown) {
+  return route(env, method, ctx, input, (stub, c, i) => {
+    const { sources, ...rest } = i;
+    if (sources !== undefined && method !== "freeBusy" && method !== "findSlots") return Promise.resolve(fail("InvalidQuery", `${method} takes no sources`));
+    const parsed = Sources.safeParse(sources ?? []);
+    if (!parsed.success) return Promise.resolve(fail(sources instanceof Array && sources.length > LIMITS.maxBusySources ? "QueryTooLarge" : "InvalidQuery", "sources must be at most maxBusySources { ctx, at? } entries", { read: method, limit: "sources", max: LIMITS.maxBusySources }));
+    return stub.query(c, { ...(rest as { [key: string]: Json }), read: method }, parsed.data as BusySource[]);
+  }) as Promise<C.Outcome<T>>;
+}
 
 /**
  * The private entrypoint. Inputs pass to Brain (and through it to the kit) unchanged, so a refusal is the
@@ -146,85 +213,56 @@ export class Calendars extends WorkerEntrypoint<Env> implements C.CalendarsContr
   override async fetch(): Promise<Response> {
     return new Response(null, { status: 404 });
   }
-  private async run(method: MethodName, ctx: unknown, input: unknown, call: (stub: DurableObjectStub<CalendarObject>, ctx: CallerContext, input: Record<string, unknown>) => Promise<unknown>): Promise<Outcome> {
-    try {
-      const c = ctx as CallerContext | undefined;
-      const body = (input ?? {}) as Record<string, unknown>;
-      if (!c || typeof c !== "object" || typeof c.artifact !== "string") return fail("InvalidContext", "InvalidContext", { reason: "shape" });
-      if (typeof body !== "object" || Array.isArray(body)) return fail("InvalidRequest", "the input must be an object");
-      const bytes = new TextEncoder().encode(JSON.stringify(body)).length;
-      if (bytes > LIMITS.maxInputBytes) return fail("RequestTooLarge", `the input is ${bytes} bytes of JSON`, { limit: "input", actual: bytes, max: LIMITS.maxInputBytes });
-      const target = method === "fork" ? (body.target as CallerContext | undefined)?.artifact : c.artifact;
-      if (typeof target !== "string") return fail("InvalidContext", "InvalidContext", { reason: "shape", field: "target" });
-      return (await call(this.env.ARTIFACTS.getByName("artifact:" + target), c, body)) as Outcome;
-    } catch (error) {
-      return unavailable(error);
-    }
-  }
-  private brainCall<T>(method: MethodName, ctx: C.CalendarContext, input: unknown) {
-    const brainMethod = method === "traceInstance" ? "trace" : method;
-    return this.run(method, ctx, input, (stub, c, i) => stub.call(c, brainMethod as never, i)) as Promise<C.Outcome<T>>;
-  }
-  private readCall<T>(method: ReadMethod, ctx: C.CalendarContext, input: unknown) {
-    return this.run(method, ctx, input, (stub, c, i) => {
-      const { sources, ...rest } = i;
-      if (sources !== undefined && method !== "freeBusy" && method !== "findSlots") return Promise.resolve(fail("InvalidQuery", `${method} takes no sources`));
-      const parsed = Sources.safeParse(sources ?? []);
-      if (!parsed.success) return Promise.resolve(fail(sources instanceof Array && sources.length > LIMITS.maxBusySources ? "QueryTooLarge" : "InvalidQuery", "sources must be at most maxBusySources { ctx, at? } entries", { read: method, limit: "sources", max: LIMITS.maxBusySources }));
-      return stub.query(c, { ...(rest as { [key: string]: Json }), read: method }, parsed.data as BusySource[]);
-    }) as Promise<C.Outcome<T>>;
-  }
-
   create(ctx: C.CalendarContext, input: C.CreateInput) {
-    return this.brainCall<C.CreateValue>("create", ctx, input);
+    return brainCall<C.CreateValue>(this.env, "create", ctx, input);
   }
   head(ctx: C.CalendarContext, input: C.HeadInput) {
-    return this.brainCall<C.HeadValue>("head", ctx, input);
+    return brainCall<C.HeadValue>(this.env, "head", ctx, input);
   }
   read(ctx: C.CalendarContext, input: C.ReadInput) {
-    return this.brainCall<C.ReadValue>("read", ctx, input);
+    return brainCall<C.ReadValue>(this.env, "read", ctx, input);
   }
   apply(ctx: C.CalendarContext, input: C.ApplyInput) {
-    return this.brainCall<C.ApplyValue>("apply", ctx, input);
+    return brainCall<C.ApplyValue>(this.env, "apply", ctx, input);
   }
   revertTo(ctx: C.CalendarContext, input: C.RevertToInput) {
-    return this.brainCall<C.RevertToValue>("revertTo", ctx, input);
+    return brainCall<C.RevertToValue>(this.env, "revertTo", ctx, input);
   }
   changesSince(ctx: C.CalendarContext, input: C.ChangesSinceInput) {
-    return this.brainCall<C.ChangesSinceValue>("changesSince", ctx, input);
+    return brainCall<C.ChangesSinceValue>(this.env, "changesSince", ctx, input);
   }
   describe(ctx: C.CalendarContext, input: C.DescribeInput) {
-    return this.brainCall<C.DescribeValue>("describe", ctx, input);
+    return brainCall<C.DescribeValue>(this.env, "describe", ctx, input);
   }
   traceInstance(ctx: C.CalendarContext, input: C.TraceInstanceInput) {
-    return this.brainCall<C.TraceInstanceValue>("traceInstance", ctx, input);
+    return brainCall<C.TraceInstanceValue>(this.env, "traceInstance", ctx, input);
   }
   verifyIntegrity(ctx: C.CalendarContext, input: C.VerifyIntegrityInput) {
-    return this.brainCall<C.VerifyIntegrityValue>("verifyIntegrity", ctx, input);
+    return brainCall<C.VerifyIntegrityValue>(this.env, "verifyIntegrity", ctx, input);
   }
   lastEdited(ctx: C.CalendarContext, input: C.LastEditedInput) {
-    return this.brainCall<C.LastEditedValue>("lastEdited", ctx, input);
+    return brainCall<C.LastEditedValue>(this.env, "lastEdited", ctx, input);
   }
   fork(ctx: C.CalendarContext, input: C.ForkInput) {
-    return this.brainCall<C.ForkValue>("fork", ctx, input);
+    return brainCall<C.ForkValue>(this.env, "fork", ctx, input);
   }
   destroy(ctx: C.CalendarContext, input: C.DestroyInput) {
-    return this.brainCall<C.DestroyValue>("destroy", ctx, input);
+    return brainCall<C.DestroyValue>(this.env, "destroy", ctx, input);
   }
   expand(ctx: C.CalendarContext, input: C.ExpandInput) {
-    return this.readCall<C.ExpandValue>("expand", ctx, input);
+    return readCall<C.ExpandValue>(this.env, "expand", ctx, input);
   }
   freeBusy(ctx: C.CalendarContext, input: C.FreeBusyInput) {
-    return this.readCall<C.FreeBusyValue>("freeBusy", ctx, input);
+    return readCall<C.FreeBusyValue>(this.env, "freeBusy", ctx, input);
   }
   findSlots(ctx: C.CalendarContext, input: C.FindSlotsInput) {
-    return this.readCall<C.FindSlotsValue>("findSlots", ctx, input);
+    return readCall<C.FindSlotsValue>(this.env, "findSlots", ctx, input);
   }
   exportIcs(ctx: C.CalendarContext, input: C.ExportIcsInput) {
-    return this.readCall<C.ExportIcsValue>("exportIcs", ctx, input);
+    return readCall<C.ExportIcsValue>(this.env, "exportIcs", ctx, input);
   }
   migrate(ctx: C.CalendarContext, input: C.MigrateInput) {
-    return this.run("migrate", ctx, input, (stub, c, i) => stub.migrate(c, i)) as Promise<C.Outcome<C.MigrateValue>>;
+    return route(this.env, "migrate", ctx, input, (stub, c, i) => stub.migrate(c, i)) as Promise<C.Outcome<C.MigrateValue>>;
   }
 }
 

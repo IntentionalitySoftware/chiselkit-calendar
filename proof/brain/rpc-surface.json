@@ -1,0 +1,208 @@
+{
+  "after": {
+    "expand": "909f573c0964adf3",
+    "head": {
+      "digest": "42510850e6c47dad425a512884379c6ff441bdfbe43837493c358f0d8d037925",
+      "tx": "1"
+    },
+    "tombstone": null
+  },
+  "attempts": {
+    "artifactObject": {
+      "alarm()": {
+        "callbackRan": false,
+        "message": "'alarm' is a reserved method and cannot be called over RPC.",
+        "refused": true
+      },
+      "bindings()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"bindings\".",
+        "refused": true
+      },
+      "brain()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"brain\".",
+        "refused": true
+      },
+      "brainCall(destroy, ctx, {\"requestId\":99})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"brainCall\".",
+        "refused": true
+      },
+      "markTombstone({\"organization\":\"acme\",\"canvas\":\"planning\",\"artifact\":\"rpc-surface\"})": {
+        "callbackRan": false,
+        "message": "markTombstone is refused on artifact objects",
+        "refused": true
+      },
+      "readCall(expand, ctx, {\"window\":{\"from\":\"20270104T000000@America/Chicago\",\"to\":\"20270111T000000@America/Chicago\"}})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"readCall\".",
+        "refused": true
+      },
+      "run(destroy, ctx, {\"requestId\":99}, $callback)": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"run\".",
+        "refused": true
+      },
+      "state()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"state\".",
+        "refused": true
+      },
+      "store()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"store\".",
+        "refused": true
+      },
+      "tombstonePin()": {
+        "callbackRan": false,
+        "message": "tombstonePin is refused on artifact objects",
+        "refused": true
+      },
+      "trip()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"trip\".",
+        "refused": true
+      }
+    },
+    "binding": {
+      "alarm()": {
+        "callbackRan": false,
+        "message": "'alarm' is a reserved method and cannot be called over RPC.",
+        "refused": true
+      },
+      "brain()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"brain\".",
+        "refused": true
+      },
+      "brainCall(destroy, ctx, {\"requestId\":99})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"brainCall\".",
+        "refused": true
+      },
+      "brainCall(jobStatus, ctx, {\"job\":\"j\"})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"brainCall\".",
+        "refused": true
+      },
+      "call(ctx, destroy, {\"requestId\":99})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"call\".",
+        "refused": true
+      },
+      "env()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"env\".",
+        "refused": true
+      },
+      "injectFault(throw)": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"injectFault\".",
+        "refused": true
+      },
+      "markTombstone({\"organization\":\"acme\",\"canvas\":\"planning\",\"artifact\":\"rpc-surface\"})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"markTombstone\".",
+        "refused": true
+      },
+      "query(ctx, {\"read\":\"expand\",\"window\":{\"from\":\"20270104T000000@America/Chicago\",\"to\":\"20270111T000000@America/Chicago\"}})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"query\".",
+        "refused": true
+      },
+      "readCall(expand, ctx, {\"window\":{\"from\":\"20270104T000000@America/Chicago\",\"to\":\"20270111T000000@America/Chicago\"}})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"readCall\".",
+        "refused": true
+      },
+      "run(destroy, ctx, {\"requestId\":99}, $callback)": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"run\".",
+        "refused": true
+      },
+      "run(head, ctx, {}, $callback)": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"run\".",
+        "refused": true
+      },
+      "submitJob(ctx, {})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"submitJob\".",
+        "refused": true
+      },
+      "tombstonePin()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"tombstonePin\".",
+        "refused": true
+      },
+      "trace(ctx, {})": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"trace\".",
+        "refused": true
+      },
+      "trip()": {
+        "callbackRan": false,
+        "message": "The RPC receiver does not implement the method \"trip\".",
+        "refused": true
+      }
+    },
+    "tombstoneObject": {
+      "call(ctx, destroy, {\"requestId\":99})": {
+        "callbackRan": false,
+        "message": "call is refused on tombstone objects",
+        "refused": true
+      },
+      "injectFault(throw)": {
+        "callbackRan": false,
+        "message": "injectFault is refused on tombstone objects",
+        "refused": true
+      },
+      "migrate(ctx, {})": {
+        "callbackRan": false,
+        "message": "migrate is refused on tombstone objects",
+        "refused": true
+      },
+      "query(ctx, {\"read\":\"expand\",\"window\":{\"from\":\"20270104T000000@America/Chicago\",\"to\":\"20270111T000000@America/Chicago\"}})": {
+        "callbackRan": false,
+        "message": "query is refused on tombstone objects",
+        "refused": true
+      }
+    }
+  },
+  "before": {
+    "expand": "909f573c0964adf3",
+    "head": {
+      "digest": "42510850e6c47dad425a512884379c6ff441bdfbe43837493c358f0d8d037925",
+      "tx": "1"
+    },
+    "tombstone": null
+  },
+  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "clockMs": 1797422400000,
+  "contractAfterAttempts": {
+    "changesSince": "ok",
+    "describe": "ok",
+    "expand": "ok",
+    "exportIcs": "ok",
+    "freeBusy": "ok",
+    "head": "ok",
+    "lastEdited": "ok",
+    "read": "ok",
+    "verifyIntegrity": "ok"
+  },
+  "contractMethods": 17,
+  "destroyAfterAttempts": {
+    "destroyed": {
+      "destroyed": true
+    },
+    "headAfter": "Deleted",
+    "registryPin": {
+      "artifact": "rpc-surface",
+      "canvas": "planning",
+      "organization": "acme"
+    }
+  },
+  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "method": "The local workerd test artifact (dist/workerd) with the release check's probe host: every name is called over the Calendars Service Binding or on a Durable Object stub from the test-only OBJECTS binding (standing in for a leaked stub), on a calendar with two edits."
+}
