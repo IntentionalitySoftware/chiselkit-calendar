@@ -2,7 +2,7 @@ import { failure, type Failure } from "./errors.ts";
 import { TZDB_VERSION } from "./tz/tzdb.generated.ts";
 
 export const STATE_VERSION = 1 as const;
-export const PACKAGE_VERSION = "1.0.0";
+export const PACKAGE_VERSION = "1.0.1";
 /** The chiselkit-brain commit this release is built and proven against (the hosted Worker, src/brain.ts and the proofs). */
 export const BRAIN_COMMIT = "34a48eb6b90f213652fee09a2d1a156a5964a22b";
 

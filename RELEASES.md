@@ -14,9 +14,37 @@ written under another tzdb is refused with `EngineMismatch` and a `details.reaso
 explicitly (below). `Instants` says whether any instant a v1 caller can observe differs from the release
 before it.
 
+## chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb
+
+Instants: none changed. State format, tzdb and Brain pin are those of 1.0.0.
+
+**Security fix. Do not deploy 1.0.0.** In the 1.0.0 hosted Worker, TypeScript-`private` helpers were RPC
+methods, because workerd exposes every method on an entrypoint's prototype chain whatever its TypeScript
+visibility. Anyone holding the `Calendars` binding could call `run`, `brainCall` and `readCall`:
+`brainCall` forwarded Brain methods outside the contract (`jobStatus` answered), and `run` handed a
+caller-supplied callback the Durable Object stub of any artifact, whose `markTombstone`, `tombstonePin` and
+other object methods answer without the entrypoint's input guard. It was found on staging (CHIS-181) and
+in local workerd. No production deployment of 1.0.0 exists.
+
+- `Calendars` answers exactly the 17 contract methods (plus the `fetch` handler, which answers 404). Its
+  routing is module functions, and no method returns or passes on a stub. `CalendarObject`'s helpers and
+  fields are `#private`, and each object answers only its role's methods (deviation V9).
+- The release check derives every export's RPC surface from its prototype chain in workerd and requires it
+  to equal the contract (`Calendars`) or the declared internal surface (`CalendarObject`: `call`,
+  `injectFault`, `markTombstone`, `migrate`, `query`, `tombstonePin`; `default`: `fetch`). The hand-written
+  not-exposed list that missed the helpers is now only an extra probe. Its self-test refuses a
+  TypeScript-`private` helper, a public helper, an inherited method and a getter.
+- `verify:brain` runs `scripts/brain/rpc-surface.ts` (`proof/brain/rpc-surface.json`), which calls 1.0.0's
+  helpers, the tombstone registry and other names on the binding and on object stubs of a live calendar.
+- Journals and states are unchanged. The only output that differs is the package version, in the engine id
+  and in the `.ics` `PRODID`; every state digest, change, inverse and read result is identical. 1.0.1
+  opens a journal 1.0.0 wrote (Brain skips the engine-stamped snapshots and replays it to the same digest),
+  and a 1.0.0 binary would also open one 1.0.1 wrote. Nothing refuses a rollback to 1.0.0, so redeploy
+  1.0.1 or later only.
+
 ## chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb
 
-Instants: first release.
+**Withdrawn: do not deploy** (see 1.0.1). Instants: first release.
 
 - **v1 (M6).** The package `@chiselkit/calendar` 1.0.0: the kit (`.`, runtime dependency `zod` only),
   the Brain binding (`./brain`, optional peer `@chiselkit/brain` at 34a48eb) and the generated contract
@@ -42,10 +70,12 @@ Forward only.
   local time, a `thisAndFollowing` split key). Brain then refuses the artifact (`EngineMismatch` with no
   `reason`), and `migrate` re-identifies the journal at its replayed head, by a manager or system caller
   only (below).
-- An older release cannot open an artifact a newer one has written: the newer head carries an engine id
-  the older binary did not produce, so Brain refuses it (`EngineMismatch`), and the kit refuses a state
-  stamped with a newer tzdb (`reason: "newer"`, `migrate: null`). **Roll forward, never back.**
-  `proof/brain/engine-upgrade.json` (`rollbackToOlderRelease`) records the refusal.
+- An older release cannot open an artifact written under a newer tzdb: the kit refuses a state stamped
+  with a newer tzdb (`reason: "newer"`, `migrate: null`). **Roll forward, never back.**
+  `proof/brain/engine-upgrade.json` (`rollbackToOlderRelease`) records the refusal. Brain itself does not
+  refuse a head only because its engine id differs: it skips snapshots stamped with another engine id,
+  replays the journal and compares state digests. So releases that differ only in the package version
+  (1.0.0 and 1.0.1) open each other's artifacts (corrected in 1.0.1).
 - Never run this release on a Brain older than 34a48eb. Brain's `canonical()` fix at that commit is what
   lets it read URL- and path-shaped text (meeting links, `.ics` UIDs), which every real calendar holds.
 

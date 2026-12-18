@@ -80,8 +80,12 @@ const r = await (env.CALENDAR as CalendarsContract).findSlots(ctx, { required: [
 - **Every answer** is `{ ok: true, value } | { ok: false, code, message, details? }`. Only
   `EngineUnavailable` (an overload, reset or exception) is retryable; retry it with the same `requestId`.
 - **Not exposed:** `fetch` answers 404 on the default entrypoint and on `Calendars`. There are no routes,
-  `workers_dev` and `preview_urls` are off, and the Durable Object's own methods cannot be reached from the
-  binding. `npm run release:check` proves all of this against the built bundle in workerd.
+  and `workers_dev` and `preview_urls` are off. Over RPC, `Calendars` answers exactly the 17 contract methods:
+  nothing else is on its prototype chain, and no method hands a caller a Durable Object stub. The Durable
+  Object's methods cannot be reached from the binding, and an artifact's object refuses Brain's tombstone
+  registry. `npm run release:check` proves all of this against the built bundle in workerd, reading every
+  export's prototype chain. Deploy 1.0.1 or later: 1.0.0 exposed internal helpers over RPC
+  ([RELEASES.md](../RELEASES.md)).
 - **Limits:** inputs over `maxInputBytes` (4 MiB) are refused as `RequestTooLarge` before they reach an object.
   The largest realistic `.ics` import (1 MB) is a quarter of it. Everything else is in `LIMITS` and
   [limits.md](limits.md).

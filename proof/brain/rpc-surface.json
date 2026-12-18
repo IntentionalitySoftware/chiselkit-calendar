@@ -203,6 +203,6 @@
       "organization": "acme"
     }
   },
-  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
   "method": "The local workerd test artifact (dist/workerd) with the release check's probe host: every name is called over the Calendars Service Binding or on a Durable Object stub from the test-only OBJECTS binding (standing in for a leaked stub), on a calendar with two edits."
 }
