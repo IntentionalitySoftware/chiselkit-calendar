@@ -5,7 +5,7 @@ import { at, fail } from "./lib/common.ts";
 
 import { BRAIN_SHA as SHA, linkBrain } from "./brain/pin.ts";
 
-// Uses CHISELKIT_BRAIN_DIR or ../.pins/chiselkit-brain-34a48eb (scripts/brain/pin.ts), linked as node_modules/@chiselkit/brain.
+// Uses CHISELKIT_BRAIN_DIR or ../.pins/chiselkit-brain-baf87dc (scripts/brain/pin.ts), linked as node_modules/@chiselkit/brain.
 const pin = linkBrain();
 const head = execFileSync("git", ["-C", pin, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 if (head !== SHA) fail(`${pin} is at ${head}, expected ${SHA}`);

@@ -1,7 +1,7 @@
 {
-  "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
+  "brain": "baf87dc7f03f4ad0384c5f0c0fc371d75cf208ae",
   "clockMs": 1797422400000,
-  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+  "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
   "hosts": {
     "clean": {
       "afterMigrate": {
@@ -36,7 +36,7 @@
       },
       "opens": {
         "digestUnchanged": true,
-        "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+        "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
         "rawStateTzdb": "2026e",
         "tx": "3"
       },
@@ -98,7 +98,7 @@
       },
       "restartedHead": {
         "digest": "a28bfef327a5233b4fc91c53eb0bb498eba0106da8291b74710baa0e1abbd7e2",
-        "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+        "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
         "tx": "4"
       },
       "rollbackToOlderRelease": {
@@ -171,10 +171,10 @@
       }
     },
     "olderRelease": {
-      "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026e brain/34a48eb",
+      "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026e brain/baf87dc",
       "headA": {
         "digest": "11cd5320a7020f3c06a5c5c268f33835cf9d89adf5b99221737b5b071b52b291",
-        "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026e brain/34a48eb",
+        "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026e brain/baf87dc",
         "tx": "3"
       },
       "headB": {
@@ -188,7 +188,7 @@
     }
   },
   "hostsAgree": true,
-  "olderEngine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026e brain/34a48eb",
+  "olderEngine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026e brain/baf87dc",
   "simulation": "tzdb 2026f relabelled 2026e, with America/Sao_Paulo's footer <-03>3 replaced by its pre-2019 rule <-03>3<-02>,M11.1.0/0,M2.3.0/0",
   "standalone": {
     "afterMigrate": {

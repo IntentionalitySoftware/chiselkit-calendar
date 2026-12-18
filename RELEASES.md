@@ -14,7 +14,39 @@ written under another tzdb is refused with `EngineMismatch` and a `details.reaso
 explicitly (below). `Instants` says whether any instant a v1 caller can observe differs from the release
 before it.
 
+## chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc
+
+Instants: none changed. State format and tzdb are those of 1.0.1; the Brain pin moves from 34a48eb to
+baf87dc (chiselkit-brain#4).
+
+**Security fix. Deploy 1.0.2 rather than 1.0.1** (and never 1.0.0). 1.0.1 gated Brain's tombstone registry
+by `ctx.id.name` and let an object with no name answer every method. An object woken cold through
+`idFromString` has no name for its lifetime, so a holder of the namespace could again call `markTombstone`
+on a live calendar's own object and leave it `Deleted` (CHIS-183, reproduced on the 1.0.1 bundle in local
+workerd). This Worker never uses `idFromString`, so the gap needs the namespace binding, which only this
+Worker holds, or another Worker in the account binding the class by `script_name`.
+
+- `CalendarObject` inherits Brain baf87dc's gate instead of its own (deviation V9): with no name, the
+  registry is refused on any object holding a calendar's tables. `query`, `migrate` and `injectFault` use the
+  same `tombstoneRegistry` check.
+- The release check refuses a bundle that addresses objects through `idFromString` or `newUniqueId`, and
+  wakes a calendar without a name to check the registry is refused and the calendar still answers. Its
+  self-test adds both as mutants (19 Worker mutants).
+- `scripts/brain/rpc-surface.ts` restarts workerd and wakes the calendar and its registry through
+  `idFromString`: `markTombstone` and `tombstonePin` are refused, the calendar is unchanged, and destroy still
+  works through the nameless registry.
+- `scripts/brain/surface.test.ts` (after Brain's `tests/surface.test.ts`) checks `Calendars` and
+  `CalendarObject` against their allow-lists in workerd.
+- Persisted format and digests are unchanged by the Brain move (baf87dc adds no storage; it only gates
+  calls). Every state digest, change, inverse and read in the proofs is identical; the committed outputs
+  differ only by the engine id, the `.ics` `PRODID` and the hashes over that export text. A 70-tx journal
+  written by 1.0.1 opens on 1.0.2 at the same digest and accepts writes, and the reverse also opens, so
+  nothing refuses a rollback: roll forward only.
+- **Never run this release on a Brain older than baf87dc.** Brain 34a48eb has the nameless gap above.
+
 ## chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb
+
+**Superseded by 1.0.2** (the registry gate's nameless gap).
 
 Instants: none changed. State format, tzdb and Brain pin are those of 1.0.0.
 

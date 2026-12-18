@@ -39,7 +39,7 @@ jobs:
     runs-on: [self-hosted, linux, ARM64, chiselkit-heavy]
     timeout-minutes: 30
     env:
-      BRAIN_SHA: 34a48eb6b90f213652fee09a2d1a156a5964a22b
+      BRAIN_SHA: baf87dc7f03f4ad0384c5f0c0fc371d75cf208ae
     steps:
       - uses: actions/checkout@v4
         with:

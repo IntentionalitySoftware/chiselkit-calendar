@@ -1,11 +1,11 @@
 {
   "version": 1,
   "package": "@chiselkit/calendar",
-  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
+  "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
   "tzdb": "2026f",
   "state": 1,
-  "brainCommit": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
-  "sourceSha256": "3465275203e79492bd2e664e56950e0a15f42141f6712aab6426ef91c605baf3",
+  "brainCommit": "baf87dc7f03f4ad0384c5f0c0fc371d75cf208ae",
+  "sourceSha256": "7420c5affcdc7fd7b2ffe383b9161e4ae7c6f35c139358e9a0f4eec0b839e8c1",
   "service": "Calendars",
   "context": {
     "$ref": "#/$defs/CalendarContext"

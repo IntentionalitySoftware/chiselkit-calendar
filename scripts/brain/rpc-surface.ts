@@ -9,8 +9,11 @@
 //   including the tombstone registry, which only tombstone:<id> objects answer;
 // - on the artifact's tombstone:<id> registry object, the artifact methods;
 // and requires every one to be refused with nothing written: the head digest, an expand and the registry are
-// unchanged afterwards. Then destroy (through the contract) still tombstones the calendar through the
-// registry. Writes proof/brain/rpc-surface.json; --check fails when a fresh run differs.
+// unchanged afterwards. Then workerd restarts and both objects are woken cold through idFromString, so they
+// have no ctx.id.name for the rest of their lifetime: the artifact must still refuse the tombstone registry
+// (Brain's gate falls back to the tables the object holds) and stay readable, and destroy (through the
+// contract) must still tombstone the calendar through the nameless registry.
+// Writes proof/brain/rpc-surface.json; --check fails when a fresh run differs.
 import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -78,9 +81,9 @@ try {
   writeFileSync(join(dir, "probe.mjs"), PROBE_HOST);
   writeFileSync(join(dir, "workerd.test.capnp"), workerdConfig({ test: { nowMs: NOW, seed: SEED }, probe: true }));
   mkdirSync(join(dir, "data"));
-  const served = await serve(dir, "workerd.test.capnp", join(dir, "data"));
+  let served = await serve(dir, "workerd.test.capnp", join(dir, "data"));
   stop = () => served.stop();
-  const host = hostCall(served.port);
+  let host = hostCall(served.port);
   const call = (method: string, input: unknown = {}) => host({ ctx, method, input });
 
   const created = await call("create", { state: emptyState(C) });
@@ -120,6 +123,23 @@ try {
   assert.deepEqual(after, before, "a refused call changed the calendar");
   assert.equal(after.tombstone, null);
 
+  // Cold wake through idFromString: no ctx.id.name. The registry is woken first, so destroy later runs through it nameless.
+  await served.stop();
+  served = await serve(dir, "workerd.test.capnp", join(dir, "data"));
+  host = hostCall(served.port);
+  const nameless: Record<string, unknown> = {};
+  const wakeRegistry = await host({ rpc: { via: "object", object: "tombstone:" + ARTIFACT, name: "tombstonePin", args: [], nameless: true } });
+  assert.deepEqual(wakeRegistry, { outcome: "returned", value: null, invoked: [] }, "a nameless registry must answer tombstonePin");
+  nameless["tombstone:tombstonePin()"] = { refused: false, value: wakeRegistry.value };
+  for (const [name, args] of [["markTombstone", [pin]], ["tombstonePin", []]] as [string, unknown[]][]) {
+    const r = await host({ rpc: { via: "object", object: "artifact:" + ARTIFACT, name, args, nameless: true } });
+    const key = `artifact:${name}(${args.map((a) => JSON.stringify(a)).join(", ")})`;
+    nameless[key] = { refused: r.outcome === "threw", message: r.message ?? null };
+    assert.equal(r.outcome, "threw", `${key} answered on a nameless artifact object: ${JSON.stringify(r).slice(0, 300)}`);
+  }
+  const afterNameless = await observe();
+  assert.deepEqual(afterNameless, before, "the calendar changed after the nameless attempts");
+
   // The contract still works after the attempts, including destroy, which writes through the tombstone registry.
   const answered: Record<string, string> = {};
   for (const method of ["head", "read", "expand", "freeBusy", "exportIcs", "describe", "verifyIntegrity", "lastEdited", "changesSince"] as const) {
@@ -139,11 +159,13 @@ try {
     brain: BRAIN_SHA,
     engine: ENGINE.version,
     clockMs: NOW,
-    method: "The local workerd test artifact (dist/workerd) with the release check's probe host: every name is called over the Calendars Service Binding or on a Durable Object stub from the test-only OBJECTS binding (standing in for a leaked stub), on a calendar with two edits.",
+    method: "The local workerd test artifact (dist/workerd) with the release check's probe host: every name is called over the Calendars Service Binding or on a Durable Object stub from the test-only OBJECTS binding (standing in for a leaked stub), on a calendar with two edits; then, after a restart, on objects woken through idFromString (no ctx.id.name).",
     contractMethods: Object.keys(METHODS).length,
     before,
     attempts,
     after,
+    namelessWake: nameless,
+    afterNamelessWake: afterNameless,
     contractAfterAttempts: answered,
     destroyAfterAttempts: { destroyed: destroyed.value, registryPin: registry.value, headAfter: gone.code },
   };
@@ -159,8 +181,8 @@ try {
       process.exitCode = 1;
     }
   } else writeFileSync(path, text);
-  const n = OVER_BINDING.length + ON_ARTIFACT_OBJECT.length + ON_TOMBSTONE_OBJECT.length;
-  if (!process.exitCode) console.log(`rpc surface: ${n} calls outside the contract refused (${OVER_BINDING.length} on the binding, ${ON_ARTIFACT_OBJECT.length + ON_TOMBSTONE_OBJECT.length} on object stubs), no callback ran, nothing written; the contract and destroy still work`);
+  const n = OVER_BINDING.length + ON_ARTIFACT_OBJECT.length + ON_TOMBSTONE_OBJECT.length + 2;
+  if (!process.exitCode) console.log(`rpc surface: ${n} calls outside the contract refused (${OVER_BINDING.length} on the binding, ${ON_ARTIFACT_OBJECT.length + ON_TOMBSTONE_OBJECT.length} on object stubs, 2 on an artifact woken through idFromString), no callback ran, nothing written; the contract and destroy still work, also through a nameless registry`);
 } finally {
   await stop().catch(() => {});
   rmSync(dir, { recursive: true, force: true });

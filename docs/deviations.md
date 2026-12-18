@@ -484,16 +484,27 @@ allows exactly that file, the package, zod and TypeScript's own lib files.
 
 ## v1.0.1 — the Worker's RPC surface (CHIS-182)
 
-### V9 — Object methods answer by role, from the object's name
+### V9 — Object methods answer by role (Brain's gate, from 1.0.2)
 
-Brain's `BrainObject` exposes its tombstone registry (`markTombstone`, `tombstonePin`) as RPC methods on every
-object in the namespace, although Brain only calls them on `tombstone:<id>` objects. 1.0.0 leaked an
-artifact's stub (`Calendars.run`), and `markTombstone` on that stub writes a tombstone into the artifact
-itself, which then reads as destroyed. `CalendarObject` now reads its name (`ctx.id.name`, set because every
-stub comes from `getByName`): an `artifact:` object refuses the registry methods and a `tombstone:` object
-refuses `call`, `query`, `migrate` and `injectFault`. An object whose name is unknown keeps every method, so a
-platform that stopped passing the name could not break `destroy`; the namespace itself is bound only in this
-Worker. The release check and `rpc-surface.ts` refuse a build without the gate. Brain is unchanged.
+Brain's tombstone registry (`markTombstone`, `tombstonePin`) is an RPC method on every object in the
+namespace, although Brain only calls it on `tombstone:<id>` objects. 1.0.0 leaked an artifact's stub
+(`Calendars.run`), and `markTombstone` on that stub writes a tombstone into the artifact itself, which then
+reads as destroyed.
+
+- 1.0.1 gated by `ctx.id.name` in `CalendarObject`, and let an object with no name answer everything. That was
+  a gap (CHIS-183): `ctx.id.name` is fixed by whichever stub first wakes the object, so an artifact woken cold
+  through `idFromString` has no name for its lifetime, and `markTombstone` on it again made the calendar
+  `Deleted`.
+- 1.0.2 drops the calendar's own rule and inherits `BrainObject`'s gate (Brain baf87dc, `tombstoneRegistry`
+  in `src/cloudflare.ts`): with a name, `artifact:` objects refuse the registry and `tombstone:` objects refuse
+  `call`; without one, the registry is refused once the object holds any table besides `tombstone` (a
+  calendar), and `call` is allowed. `CalendarObject`'s own `query`, `migrate` and `injectFault` call the same
+  `tombstoneRegistry(ctx, false)`. So destroy and wake never depend on the name, and a live calendar cannot be
+  tombstoned through its own object. An object never written cannot be told from an empty registry without a
+  name (Brain's stated limit).
+- This Worker reaches objects only through `getByName`; the release check refuses a bundle that mentions
+  `idFromString` or `newUniqueId`. The release check, `scripts/brain/rpc-surface.ts` (an artifact woken cold
+  through `idFromString`) and `scripts/brain/surface.test.ts` refuse a build without the gate.
 
 ## Known gaps (realism rule: listed, not gated)
 

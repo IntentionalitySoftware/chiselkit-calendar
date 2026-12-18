@@ -87,10 +87,15 @@ export function bundleProblems(code: string): string[] {
   const exports = code.match(/export\s*\{([^}]*)\};?\s*$/);
   const names = exports ? (exports[1] as string).split(",").map((s) => s.trim()).filter(Boolean).map((s) => s.split(/\s+as\s+/).pop()).sort() : [];
   if (JSON.stringify(names) !== JSON.stringify(["CalendarObject", "Calendars", "default"])) out.push(`the bundle must export exactly CalendarObject, Calendars and default, got ${JSON.stringify(names)}`);
-  out.push(...consoleProblems(code));
+  out.push(...consoleProblems(code), ...addressingProblems(code));
   const imports = [...code.matchAll(/^\s*(?:import|export)\b[^;"']*?\bfrom\s*["']([^"']+)["']/gm)].map((m) => m[1]);
   if (imports.some((m) => m !== "cloudflare:workers") || /(?<![\w.`'"])import\s*\(\s*["'`]/.test(code)) out.push(`the bundle imports modules other than cloudflare:workers: ${JSON.stringify(imports)}`);
   return out;
+}
+
+/** Objects are reached only by name (getByName), so ctx.id.name is set for Brain's role gate. */
+export function addressingProblems(code: string): string[] {
+  return /\b(idFromString|newUniqueId)\b/.test(code) ? ["the bundle addresses Durable Objects by id string or unique id; reach them only with getByName, so each object knows its name"] : [];
 }
 
 export function consoleProblems(code: string): string[] {
@@ -168,9 +173,10 @@ export const LEAK_PROBES: [string, unknown[]][] = [
  * The release check's host (probe.mjs): the host bridge (host.mjs), plus
  *   POST {"surface":true}  every export of the calendar module: its kind and the own property names on each level
  *                          of its prototype chain up to Object.prototype (what workerd's RPC exposes).
- *   POST {"rpc":{"via":"binding"|"object","object"?,"name","args"}}  calls name over the Calendars binding or on the
- *                          object stub getByName(object); "$callback" arguments become functions that record being
- *                          called and try the tombstone registry on the stub they are given.
+ *   POST {"rpc":{"via":"binding"|"object","object"?,"name","args","nameless"?}}  calls name over the Calendars binding
+ *                          or on the object stub getByName(object) (nameless: through idFromString, so an object
+ *                          this call wakes has no ctx.id.name); "$callback" arguments become functions that record
+ *                          being called and try the tombstone registry on the stub they are given.
  */
 export const PROBE_HOST = `import bridge from "./host.mjs";
 import * as calendar from "./${MAIN}";
@@ -191,7 +197,7 @@ function levelsOf(value) {
   }
   return levels;
 }
-async function rpc(env, { via, object, name, args }) {
+async function rpc(env, { via, object, name, args, nameless }) {
   const invoked = [];
   const callback = async (stub) => {
     let reached;
@@ -199,7 +205,7 @@ async function rpc(env, { via, object, name, args }) {
     invoked.push(reached);
     return { ok: false, code: "Probe", message: "probe callback" };
   };
-  const target = via === "binding" ? env.CALENDAR : env.OBJECTS.getByName(object);
+  const target = via === "binding" ? env.CALENDAR : nameless ? env.OBJECTS.get(env.OBJECTS.idFromString(env.OBJECTS.idFromName(object).toString())) : env.OBJECTS.getByName(object);
   try {
     const value = await target[name](...(args ?? []).map((a) => (a === "$callback" ? callback : a)));
     let shown;
@@ -276,7 +282,7 @@ export async function runtimeProblems(served: Served, nowMs: number): Promise<{ 
   const contract = new Set<string>([...METHODS, ...HANDLERS]);
   const found = (name: string) => [...new Set((surface[name]?.levels ?? []).flatMap((l) => l.names))];
   const probe = ctx("release-check-missing");
-  const refusals: Record<string, Record<string, string>> = { binding: {}, artifactObject: {}, tombstoneObject: {}, leaks: {} };
+  const refusals: Record<string, Record<string, string>> = { binding: {}, artifactObject: {}, tombstoneObject: {}, leaks: {}, namelessArtifact: {} };
   for (const name of [...new Set([...NOT_EXPOSED, ...found("Calendars")])].filter((n) => !contract.has(n)).sort()) {
     const r = await call({ rpc: { via: "binding", name, args: [probe, {}] } });
     refusals.binding![name] = shortMessage(r);
@@ -297,6 +303,20 @@ export async function runtimeProblems(served: Served, nowMs: number): Promise<{ 
       if (r.outcome !== "threw") out.push(`${name} answered on the object stub ${object}`);
     }
   }
+  // An object first woken through idFromString has no ctx.id.name for its lifetime: the gate must then refuse the
+  // tombstone registry on an object that holds a calendar, and the calendar must stay readable.
+  const nameless = "release-check-nameless";
+  const woke = await call({ rpc: { via: "object", object: "artifact:" + nameless, name: "tombstonePin", args: [], nameless: true } });
+  const made = await call({ ctx: ctx(nameless), method: "create", input: { state: { v: 1, tzdb: CONTRACT.tzdb, zone: "UTC", cals: {}, events: {}, res: {}, avail: {} } } });
+  refusals.namelessArtifact = { wake: woke.outcome === "returned" ? "answered (an object never written cannot be told from an empty registry)" : shortMessage(woke), create: made.ok ? "ok" : made.code };
+  for (const [name, args] of [["markTombstone", [{ organization: "release-check", canvas: "c", artifact: nameless }]], ["tombstonePin", []]] as const) {
+    const r = await call({ rpc: { via: "object", object: "artifact:" + nameless, name, args, nameless: true } });
+    refusals.namelessArtifact[name] = shortMessage(r);
+    if (r.outcome !== "threw") out.push(`${name} answered on a nameless object that holds a calendar (woken through idFromString)`);
+  }
+  const kept = await call({ ctx: ctx(nameless), method: "head", input: {} });
+  refusals.namelessArtifact.headAfter = kept.ok ? "ok" : kept.code;
+  if (!made.ok || !kept.ok) out.push(`a calendar in a nameless object does not answer: create ${JSON.stringify(made).slice(0, 120)}, head ${JSON.stringify(kept).slice(0, 120)}`);
   // Faults: a throw inside the object and a reset of the object both become EngineUnavailable, then the artifact recovers.
   const art = "release-check-faults";
   const created = await call({ ctx: ctx(art), method: "create", input: { state: { v: 1, tzdb: CONTRACT.tzdb, zone: "UTC", cals: {}, events: {}, res: {}, avail: {} } } });
@@ -349,6 +369,10 @@ type Mutant = {
   objectInherited?: boolean;
   /** The artifact object answers the tombstone registry (no role gate). */
   noRoles?: boolean;
+  /** An object without a name keeps every method (the 1.0.1 rule). */
+  namelessOpen?: boolean;
+  /** Objects are reached through idFromString. */
+  byIdString?: boolean;
   /** A second exported entrypoint. */
   extraExport?: boolean;
   /** A #private helper on Calendars (accepted: it is not on the prototype). */
@@ -362,7 +386,9 @@ async function fakeWorker(m: Mutant = {}): Promise<string> {
     .filter((n) => n !== m.drop)
     .map((n) => `  async ${n}(ctx: any, input: any) { return ${via}${JSON.stringify(n)}, ctx, input); }`)
     .join("\n");
-  const reach = "env.ARTIFACTS.getByName(ARTIFACT_PREFIX + ctx.artifact).call(name, ctx)";
+  const reach = m.byIdString
+    ? "env.ARTIFACTS.get(env.ARTIFACTS.idFromString(env.ARTIFACTS.idFromName(ARTIFACT_PREFIX + ctx.artifact).toString())).call(name, ctx)"
+    : "env.ARTIFACTS.getByName(ARTIFACT_PREFIX + ctx.artifact).call(name, ctx)";
   const routeBody = m.noCatch ? `return await ${reach};` : `try { return await ${reach}; } catch { return { ok: false, code: "EngineUnavailable", message: "x", details: { retryable: true } }; }`;
   const lines = [
     `import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";`,
@@ -373,18 +399,19 @@ async function fakeWorker(m: Mutant = {}): Promise<string> {
     `}`,
     `export class CalendarObject extends ObjectBase {`,
     `  #fault: string | undefined;`,
-    `  #only(role: string) {`,
-    `    const mine = roleOf(this.ctx.id.name);`,
-    m.noRoles ? "" : `    if (mine !== undefined && mine !== role) throw new Error("refused for this object");`,
+    `  async #only(role: string) {`,
+    `    const name = this.ctx.id.name;`,
+    m.noRoles || m.namelessOpen ? "" : `    if (name === undefined && role === "tombstone" && (await this.ctx.storage.get("c"))) throw new Error("not a tombstone registry");`,
+    m.noRoles ? "" : `    if (name !== undefined && roleOf(name) !== role) throw new Error("refused for this object");`,
     `  }`,
-    `  async injectFault(kind: string) { this.#only("artifact"); this.#fault = kind; return true; }`,
-    `  async query() { this.#only("artifact"); return null; }`,
-    `  async migrate() { this.#only("artifact"); return null; }`,
-    `  async markTombstone(_pin: unknown) { this.#only("tombstone"); return null; }`,
-    `  async tombstonePin() { this.#only("tombstone"); return null; }`,
+    `  async injectFault(kind: string) { await this.#only("artifact"); this.#fault = kind; return true; }`,
+    `  async query() { await this.#only("artifact"); return null; }`,
+    `  async migrate() { await this.#only("artifact"); return null; }`,
+    `  async markTombstone(_pin: unknown) { await this.#only("tombstone"); return null; }`,
+    `  async tombstonePin() { await this.#only("tombstone"); return null; }`,
     m.objectPrivate ? `  private async peek() { return this.ctx.storage.get("c"); }` : "",
     `  async call(name: string, ctx: unknown) {`,
-    `    this.#only("artifact");`,
+    `    await this.#only("artifact");`,
     `    const f = this.#fault; this.#fault = undefined;`,
     `    if (f === "reset") this.ctx.abort("fault");`,
     `    if (f === "throw") throw new Error("fault");`,
@@ -436,7 +463,7 @@ async function runtimeOf(code: string): Promise<string[]> {
       return ["the Worker does not start: " + (error as Error).message.split("\n")[0]];
     }
     try {
-      return [...consoleProblems(code), ...(await runtimeProblems(served, NOW)).problems];
+      return [...consoleProblems(code), ...addressingProblems(code), ...(await runtimeProblems(served, NOW)).problems];
     } finally {
       await served.stop();
     }
@@ -511,6 +538,8 @@ async function selfTest(): Promise<string> {
     ["a TypeScript-private method on CalendarObject", { objectPrivate: true }, "CalendarObject exposes peek over RPC"],
     ["a method CalendarObject inherits from a base class", { objectInherited: true }, "CalendarObject exposes snapshot over RPC"],
     ["an artifact object answers the tombstone registry", { noRoles: true }, "markTombstone answered on the object stub artifact:"],
+    ["a nameless object keeps every method (the 1.0.1 rule)", { namelessOpen: true }, "markTombstone answered on a nameless object"],
+    ["objects reached through idFromString", { byIdString: true }, "addresses Durable Objects by id string"],
     ["a second exported entrypoint", { extraExport: true }, "exports Admin"],
   ];
   for (const [label, m, cites] of runtime) {

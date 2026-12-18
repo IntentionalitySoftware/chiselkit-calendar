@@ -1,6 +1,6 @@
 # Size budget and limits (P0 measurement)
 
-Under `jsonBackend`, Brain (34a48eb) refuses any edit whose canonical whole state is larger than
+Under `jsonBackend`, Brain (baf87dc) refuses any edit whose canonical whole state is larger than
 4 MiB (`ResultTooLarge`). It also caps a request at 1 MiB, a journalled delta at 4 MiB and a result
 or retained change set at 10 MiB. None of these are configurable.
 
@@ -236,5 +236,5 @@ The contract (`LIMITS` in `contract/source.ts`, published in `contract/contract.
 | `maxBusySources` | 16 | Other artifacts one `freeBusy`/`findSlots` may read busy time from. Each is a Brain read that may cold-open (21–96 ms in workerd), so 16 sources stay well under a second while covering a team plus its rooms (deviation V3). |
 | `maxInputBytes` | 4,194,304 | The hosted Worker's input guard, equal to Brain's `maxDeltaBytes`, because a larger input could never be committed (V2). Measured: the largest realistic `.ics` import (999,322 bytes, a Google/Outlook/Apple mix) is a 1,062,513-byte request, 25% of the guard (`proof/brain/worker.json`). |
 
-`LIMITS.brain` restates Brain's own limits at 34a48eb. Brain enforces them, and `npm run brain:pin` checks
+`LIMITS.brain` restates Brain's own limits at baf87dc. Brain enforces them, and `npm run brain:pin` checks
 every value against the pinned checkout.

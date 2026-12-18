@@ -1,6 +1,6 @@
 {
   "name": "@chiselkit/calendar",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Headless, deterministic calendar and scheduling engine for the ChiselKit standard.",
   "license": "MIT OR Apache-2.0",
@@ -63,7 +63,7 @@
     }
   },
   "devDependencies": {
-    "@chiselkit/brain": "file:../.pins/chiselkit-brain-34a48eb",
+    "@chiselkit/brain": "file:../.pins/chiselkit-brain-baf87dc",
     "@cloudflare/workers-types": "5.20261209.1",
     "@types/node": "24.19.5",
     "esbuild": "0.28.2",
