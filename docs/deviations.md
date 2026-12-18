@@ -435,7 +435,7 @@ These are choices about packaging and hosting, not about calendar semantics. Non
 `trace` is a reserved handler name on a Workers `WorkerEntrypoint`, the same list as `fetch`, `scheduled`
 and `queue`, so a `Calendars.trace` RPC method cannot be declared. The Worker exposes Brain's `trace` as
 `traceInstance` with the same input and result. Node hosts and the kit keep `trace`. The contract and
-`release-check` record the rename, and `trace` is in the release check's not-exposed list.
+`release-check` record the rename, and `trace` is refused on the binding (`proof/release/release-check.json`).
 
 ### V2 — The Worker's input guard is Brain's delta cap (`maxInputBytes` = 4 MiB)
 
@@ -481,6 +481,19 @@ content (the release check fails on any `console` call in the bundle), so this i
 The consumer proof type-checks with no ambient types: no Node types, no DOM. Zod 4's declarations name the
 global `URL`, so `consumer/zod-globals.d.ts` declares that one interface. The proof's isolation check
 allows exactly that file, the package, zod and TypeScript's own lib files.
+
+## v1.0.1 — the Worker's RPC surface (CHIS-182)
+
+### V9 — Object methods answer by role, from the object's name
+
+Brain's `BrainObject` exposes its tombstone registry (`markTombstone`, `tombstonePin`) as RPC methods on every
+object in the namespace, although Brain only calls them on `tombstone:<id>` objects. 1.0.0 leaked an
+artifact's stub (`Calendars.run`), and `markTombstone` on that stub writes a tombstone into the artifact
+itself, which then reads as destroyed. `CalendarObject` now reads its name (`ctx.id.name`, set because every
+stub comes from `getByName`): an `artifact:` object refuses the registry methods and a `tombstone:` object
+refuses `call`, `query`, `migrate` and `injectFault`. An object whose name is unknown keeps every method, so a
+platform that stopped passing the name could not break `destroy`; the namespace itself is bound only in this
+Worker. The release check and `rpc-surface.ts` refuse a build without the gate. Brain is unchanged.
 
 ## Known gaps (realism rule: listed, not gated)
 

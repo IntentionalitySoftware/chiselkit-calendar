@@ -1,7 +1,7 @@
 {
   "brain": "34a48eb6b90f213652fee09a2d1a156a5964a22b",
   "clockMs": 1797422400000,
-  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
   "final": {
     "conflicts": 1,
     "state": "57cd4d656dece47e6f383e7a78a5a4cc39e6955eea08367c1bd2cb7cf02a5f52",

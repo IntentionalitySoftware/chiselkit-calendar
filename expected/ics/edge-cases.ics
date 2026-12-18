@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//ChiselKit//chiselkit-calendar 1.0.0//EN
+PRODID:-//ChiselKit//chiselkit-calendar 1.0.1//EN
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Edge cases
 NAME:Edge cases (RFC 7986)

@@ -36,8 +36,8 @@
     "staging": "chiselkit-staging-calendar",
     "workers_dev": false
   },
-  "contractSha256": "abad77383229afc4d1c064fe3de751b714995bb894f01d2de350a9091870181d",
-  "engine": "chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb",
+  "contractSha256": "5f0c16f37f19761f089ab8f97c1a6566563ad9d5a1b2971a5bcc534f5e76235e",
+  "engine": "chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb",
   "problems": [],
   "runtime": {
     "faults": {
@@ -115,15 +115,160 @@
         "verifyIntegrity": "ArtifactNotFound"
       }
     },
-    "notExposed": [
-      "call",
-      "query",
-      "injectFault",
-      "markTombstone",
-      "tombstonePin",
-      "submitJob",
-      "trace",
-      "alarm"
-    ]
+    "refused": {
+      "artifactObject": {
+        "alarm": "refused: 'alarm' is a reserved method and cannot be called over RPC.",
+        "artifact": "refused: The RPC receiver does not implement the method \"artifact\".",
+        "bindings": "refused: The RPC receiver does not implement the method \"bindings\".",
+        "brain": "refused: The RPC receiver does not implement the method \"brain\".",
+        "brainCall": "refused: The RPC receiver does not implement the method \"brainCall\".",
+        "ctx": "refused: The RPC receiver does not implement the method \"ctx\".",
+        "env": "refused: The RPC receiver does not implement the method \"env\".",
+        "fault": "refused: The RPC receiver does not implement the method \"fault\".",
+        "markTombstone": "refused: markTombstone is refused on artifact objects",
+        "options": "refused: The RPC receiver does not implement the method \"options\".",
+        "readCall": "refused: The RPC receiver does not implement the method \"readCall\".",
+        "run": "refused: The RPC receiver does not implement the method \"run\".",
+        "state": "refused: The RPC receiver does not implement the method \"state\".",
+        "store": "refused: The RPC receiver does not implement the method \"store\".",
+        "tombstonePin": "refused: tombstonePin is refused on artifact objects",
+        "trip": "refused: The RPC receiver does not implement the method \"trip\"."
+      },
+      "binding": {
+        "alarm": "refused: 'alarm' is a reserved method and cannot be called over RPC.",
+        "brain": "refused: The RPC receiver does not implement the method \"brain\".",
+        "brainCall": "refused: The RPC receiver does not implement the method \"brainCall\".",
+        "call": "refused: The RPC receiver does not implement the method \"call\".",
+        "cancelJob": "refused: The RPC receiver does not implement the method \"cancelJob\".",
+        "ctx": "refused: The RPC receiver does not implement the method \"ctx\".",
+        "env": "refused: The RPC receiver does not implement the method \"env\".",
+        "injectFault": "refused: The RPC receiver does not implement the method \"injectFault\".",
+        "jobStatus": "refused: The RPC receiver does not implement the method \"jobStatus\".",
+        "markTombstone": "refused: The RPC receiver does not implement the method \"markTombstone\".",
+        "query": "refused: The RPC receiver does not implement the method \"query\".",
+        "readCall": "refused: The RPC receiver does not implement the method \"readCall\".",
+        "resumeJob": "refused: The RPC receiver does not implement the method \"resumeJob\".",
+        "run": "refused: The RPC receiver does not implement the method \"run\".",
+        "submitJob": "refused: The RPC receiver does not implement the method \"submitJob\".",
+        "tombstonePin": "refused: The RPC receiver does not implement the method \"tombstonePin\".",
+        "trace": "refused: The RPC receiver does not implement the method \"trace\".",
+        "trip": "refused: The RPC receiver does not implement the method \"trip\"."
+      },
+      "leaks": {
+        "brainCall": "refused: The RPC receiver does not implement the method \"brainCall\".",
+        "readCall": "refused: The RPC receiver does not implement the method \"readCall\".",
+        "run": "refused: The RPC receiver does not implement the method \"run\"."
+      },
+      "tombstoneObject": {
+        "call": "refused: call is refused on tombstone objects",
+        "injectFault": "refused: injectFault is refused on tombstone objects",
+        "migrate": "refused: migrate is refused on tombstone objects",
+        "query": "refused: query is refused on tombstone objects"
+      }
+    },
+    "surface": {
+      "CalendarObject": {
+        "exposed": [
+          "call",
+          "injectFault",
+          "markTombstone",
+          "migrate",
+          "query",
+          "tombstonePin"
+        ],
+        "kind": "DurableObject",
+        "levels": [
+          {
+            "level": "CalendarObject",
+            "names": [
+              "call",
+              "injectFault",
+              "markTombstone",
+              "migrate",
+              "query",
+              "tombstonePin"
+            ]
+          },
+          {
+            "level": "BrainObject",
+            "names": [
+              "call",
+              "markTombstone",
+              "tombstonePin"
+            ]
+          },
+          {
+            "level": "DurableObject",
+            "names": []
+          }
+        ]
+      },
+      "Calendars": {
+        "exposed": [
+          "apply",
+          "changesSince",
+          "create",
+          "describe",
+          "destroy",
+          "expand",
+          "exportIcs",
+          "fetch",
+          "findSlots",
+          "fork",
+          "freeBusy",
+          "head",
+          "lastEdited",
+          "migrate",
+          "read",
+          "revertTo",
+          "traceInstance",
+          "verifyIntegrity"
+        ],
+        "kind": "WorkerEntrypoint",
+        "levels": [
+          {
+            "level": "Calendars",
+            "names": [
+              "apply",
+              "changesSince",
+              "create",
+              "describe",
+              "destroy",
+              "expand",
+              "exportIcs",
+              "fetch",
+              "findSlots",
+              "fork",
+              "freeBusy",
+              "head",
+              "lastEdited",
+              "migrate",
+              "read",
+              "revertTo",
+              "traceInstance",
+              "verifyIntegrity"
+            ]
+          },
+          {
+            "level": "WorkerEntrypoint",
+            "names": []
+          }
+        ]
+      },
+      "default": {
+        "exposed": [
+          "fetch"
+        ],
+        "kind": "object",
+        "levels": [
+          {
+            "level": "(object)",
+            "names": [
+              "fetch"
+            ]
+          }
+        ]
+      }
+    }
   }
 }

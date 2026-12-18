@@ -8,8 +8,15 @@
 // Bundle: exports exactly CalendarObject, Calendars and a default fetch, writes no console output, and is
 // the same file the local workerd test artifact runs. Runtime (in workerd): the default fetch and the
 // Calendars fetch answer 404 to every method and path; every contract method exists on the binding and
-// returns the typed envelope (InvalidContext for a bad context, a contract error code otherwise); nothing
-// outside the contract is callable; a throw or a reset inside an object becomes EngineUnavailable.
+// returns the typed envelope (InvalidContext for a bad context, a contract error code otherwise); a throw or a
+// reset inside an object becomes EngineUnavailable.
+// RPC surface (in workerd): workerd exposes every method on an exported class's prototype chain, whatever its
+// TypeScript visibility. A probe host loads the bundle and reads every export's prototype chain, up to
+// Object.prototype and including the cloudflare:workers base classes; the names found must equal
+// RPC_SURFACE: Calendars exactly the contract's methods plus the fetch handler, CalendarObject exactly its
+// internal methods (Brain's call and tombstone registry, query, migrate, injectFault), default only fetch, and
+// no other export. Then every name outside the contract, and the helpers of past releases, must be refused
+// over the binding, and an artifact's object stub must refuse the tombstone registry and its own helpers.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -19,6 +26,7 @@ import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { createInterface } from "node:readline";
 import { CONTRACT, ERROR_CODES, METHODS } from "../contract/contract.ts";
+import { transform } from "esbuild";
 import { at, sha256, stableJson } from "./lib/common.ts";
 import { HOST_BRIDGE, MAIN, STAGING_NAME, WORKER_NAME, workerdConfig, wranglerConfig } from "./worker-build.ts";
 
@@ -132,7 +140,112 @@ export function hostCall(port: number) {
 
 const HTTP_METHODS = ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"];
 const PATHS = ["/", "/calendars", "/admin", "/cdn-cgi/trace", "/__scheduled"];
-const NOT_EXPOSED = ["call", "query", "injectFault", "markTombstone", "tombstonePin", "submitJob", "trace", "alarm"];
+
+/** HTTP handlers a WorkerEntrypoint or the default export may carry besides RPC methods (each answers 404, probed above). */
+export const HANDLERS = ["fetch"];
+/** CalendarObject's internal methods: Brain's call and tombstone registry, the domain reads, migrate and the test-only fault hook. */
+export const OBJECT_METHODS = ["call", "injectFault", "markTombstone", "migrate", "query", "tombstonePin"];
+/** Every export of the bundle and the exact names its prototype chain may carry. */
+export const RPC_SURFACE: Record<string, { kind: string; names: string[] }> = {
+  CalendarObject: { kind: "DurableObject", names: OBJECT_METHODS },
+  Calendars: { kind: "WorkerEntrypoint", names: [...METHODS, ...HANDLERS].sort() },
+  default: { kind: "object", names: HANDLERS },
+};
+/** Each object answers only its role's methods: "artifact:<id>" holds a calendar, "tombstone:<id>" is Brain's tombstone registry. */
+export const OBJECT_ROLES = { artifact: ["call", "injectFault", "migrate", "query"], tombstone: ["markTombstone", "tombstonePin"] };
+/** Probed on the Calendars binding whatever the prototype says: the 1.0.0 helpers, the object's methods, Brain's job methods and runtime internals. */
+export const NOT_EXPOSED = ["alarm", "brain", "brainCall", "call", "cancelJob", "ctx", "env", "injectFault", "jobStatus", "markTombstone", "query", "readCall", "resumeJob", "run", "submitJob", "tombstonePin", "trace", "trip"];
+/** Probed on an artifact's object stub: the 1.0.0 entrypoint and object helpers, the runtime internals and the tombstone registry (another role). */
+export const OBJECT_NOT_EXPOSED = ["alarm", "artifact", "bindings", "brain", "brainCall", "ctx", "env", "fault", "markTombstone", "options", "readCall", "run", "state", "store", "tombstonePin", "trip"];
+/** The 1.0.0 helpers called with the arguments they took: run would hand the callback the artifact's stub. */
+export const LEAK_PROBES: [string, unknown[]][] = [
+  ["run", ["head", "$ctx", {}, "$callback"]],
+  ["brainCall", ["jobStatus", "$ctx", { job: "j" }]],
+  ["readCall", ["expand", "$ctx", { window: { from: "20270101", to: "20270102" } }]],
+];
+
+/**
+ * The release check's host (probe.mjs): the host bridge (host.mjs), plus
+ *   POST {"surface":true}  every export of the calendar module: its kind and the own property names on each level
+ *                          of its prototype chain up to Object.prototype (what workerd's RPC exposes).
+ *   POST {"rpc":{"via":"binding"|"object","object"?,"name","args"}}  calls name over the Calendars binding or on the
+ *                          object stub getByName(object); "$callback" arguments become functions that record being
+ *                          called and try the tombstone registry on the stub they are given.
+ */
+export const PROBE_HOST = `import bridge from "./host.mjs";
+import * as calendar from "./${MAIN}";
+import { DurableObject, RpcTarget, WorkerEntrypoint } from "cloudflare:workers";
+function kindOf(value) {
+  if (typeof value !== "function") return value !== null && typeof value === "object" ? "object" : typeof value;
+  if (value.prototype instanceof WorkerEntrypoint) return "WorkerEntrypoint";
+  if (value.prototype instanceof DurableObject) return "DurableObject";
+  if (value.prototype instanceof RpcTarget) return "RpcTarget";
+  return "function";
+}
+function levelsOf(value) {
+  const levels = [];
+  for (let p = typeof value === "function" ? value.prototype : value; p && p !== Object.prototype && p !== Function.prototype; p = Object.getPrototypeOf(p)) {
+    const own = Object.prototype.hasOwnProperty.call(p, "constructor") && typeof p.constructor === "function" ? p.constructor : undefined;
+    const level = p === value ? "(object)" : (own && own.name) || "(anonymous)";
+    levels.push({ level, names: Object.getOwnPropertyNames(p).filter((n) => n !== "constructor").sort() });
+  }
+  return levels;
+}
+async function rpc(env, { via, object, name, args }) {
+  const invoked = [];
+  const callback = async (stub) => {
+    let reached;
+    try { reached = { returned: (await stub.tombstonePin()) ?? null }; } catch (error) { reached = { threw: String(error && error.message) }; }
+    invoked.push(reached);
+    return { ok: false, code: "Probe", message: "probe callback" };
+  };
+  const target = via === "binding" ? env.CALENDAR : env.OBJECTS.getByName(object);
+  try {
+    const value = await target[name](...(args ?? []).map((a) => (a === "$callback" ? callback : a)));
+    let shown;
+    try { shown = JSON.parse(JSON.stringify(value ?? null)); } catch { shown = String(value); }
+    return { outcome: "returned", value: shown, invoked };
+  } catch (error) {
+    return { outcome: "threw", message: String(error && error.message), invoked };
+  }
+}
+export default {
+  async fetch(request, env, ctx) {
+    if (request.method === "POST") {
+      const body = await request.clone().json();
+      if (body.surface) return Response.json(Object.fromEntries(Object.keys(calendar).sort().map((k) => [k, { kind: kindOf(calendar[k]), levels: levelsOf(calendar[k]) }])));
+      if (body.rpc) return Response.json(await rpc(env, body.rpc));
+    }
+    return bridge.fetch(request, env, ctx);
+  },
+};
+`;
+
+export type Surface = Record<string, { kind: string; levels: { level: string; names: string[] }[] }>;
+
+/** The exposed names of every export, from its prototype chain, against RPC_SURFACE. */
+export function surfaceProblems(found: Surface): string[] {
+  const out: string[] = [];
+  for (const [name, got] of Object.entries(found)) {
+    const exposed = [...new Set(got.levels.flatMap((l) => l.names))].sort();
+    const want = RPC_SURFACE[name];
+    if (!want) {
+      out.push(`the bundle exports ${name} (${got.kind}), which is not a declared RPC surface; it exposes ${JSON.stringify(exposed)}`);
+      continue;
+    }
+    if (got.kind !== want.kind) out.push(`${name} is a ${got.kind}, expected a ${want.kind}`);
+    for (const n of exposed.filter((n) => !want.names.includes(n))) {
+      const where = got.levels.filter((l) => l.names.includes(n)).map((l) => l.level).join(", ");
+      out.push(`${name} exposes ${n} over RPC (on ${where} of its prototype chain); only ${name === "Calendars" ? "the contract's methods and fetch" : "its declared surface"} may be`);
+    }
+    const missing = want.names.filter((n) => !exposed.includes(n));
+    if (missing.length) out.push(`${name} lacks ${JSON.stringify(missing)}`);
+  }
+  for (const name of Object.keys(RPC_SURFACE)) if (!found[name]) out.push(`the bundle does not export ${name}`);
+  return out;
+}
+
+const shortMessage = (r: any) => (r.outcome === "threw" ? "refused: " + String(r.message).replace(/\s+/g, " ").slice(0, 120) : "answered");
 
 /** Runtime checks against a served test artifact (workerd.test.capnp): returns problems and the evidence. */
 export async function runtimeProblems(served: Served, nowMs: number): Promise<{ problems: string[]; evidence: Record<string, unknown> }> {
@@ -158,9 +271,31 @@ export async function runtimeProblems(served: Served, nowMs: number): Promise<{ 
     else if (!missing.ok && missing.code === "EngineUnavailable") out.push(`${method}: EngineUnavailable with no fault injected (the method throws)`);
     codes[method] = missing.ok ? "ok" : missing.code;
   }
-  for (const name of NOT_EXPOSED) {
-    const r = await call({ ctx: ctx("release-check-missing"), method: name, input: {} });
-    if (envelope(r)) out.push(`${name} is callable on the Calendars binding; only contract methods may be`);
+  const surface = (await call({ surface: true })) as Surface;
+  out.push(...surfaceProblems(surface));
+  const contract = new Set<string>([...METHODS, ...HANDLERS]);
+  const found = (name: string) => [...new Set((surface[name]?.levels ?? []).flatMap((l) => l.names))];
+  const probe = ctx("release-check-missing");
+  const refusals: Record<string, Record<string, string>> = { binding: {}, artifactObject: {}, tombstoneObject: {}, leaks: {} };
+  for (const name of [...new Set([...NOT_EXPOSED, ...found("Calendars")])].filter((n) => !contract.has(n)).sort()) {
+    const r = await call({ rpc: { via: "binding", name, args: [probe, {}] } });
+    refusals.binding![name] = shortMessage(r);
+    if (r.outcome !== "threw") out.push(`${name} is callable on the Calendars binding; only contract methods may be`);
+  }
+  for (const [name, args] of LEAK_PROBES) {
+    const r = await call({ rpc: { via: "binding", name, args: args.map((a) => (a === "$ctx" ? probe : a)) } });
+    refusals.leaks![name] = shortMessage(r) + (r.invoked?.length ? `; the callback ran and reached ${JSON.stringify(r.invoked)}` : "");
+    if (r.outcome !== "threw" || r.invoked?.length) out.push(`${name}(${args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(", ")}) answered on the Calendars binding${r.invoked?.length ? " and handed its callback an object stub" : ""}`);
+  }
+  for (const [role, object, names] of [
+    ["artifactObject", "artifact:release-check-missing", [...new Set([...OBJECT_NOT_EXPOSED, ...OBJECT_ROLES.tombstone, ...found("CalendarObject").filter((n) => !OBJECT_METHODS.includes(n))])]],
+    ["tombstoneObject", "tombstone:release-check-missing", OBJECT_ROLES.artifact],
+  ] as const) {
+    for (const name of [...names].sort()) {
+      const r = await call({ rpc: { via: "object", object, name, args: [probe, {}] } });
+      refusals[role]![name] = shortMessage(r);
+      if (r.outcome !== "threw") out.push(`${name} answered on the object stub ${object}`);
+    }
   }
   // Faults: a throw inside the object and a reset of the object both become EngineUnavailable, then the artifact recovers.
   const art = "release-check-faults";
@@ -180,7 +315,8 @@ export async function runtimeProblems(served: Served, nowMs: number): Promise<{ 
     evidence: {
       fetch: { methods: HTTP_METHODS, paths: PATHS, statuses: [...statuses].sort() },
       methods: { count: METHODS.length, onMissingArtifact: codes, badContext: "InvalidContext" },
-      notExposed: NOT_EXPOSED,
+      surface: Object.fromEntries(Object.entries(surface).map(([k, v]) => [k, { kind: v.kind, exposed: [...new Set(v.levels.flatMap((l) => l.names))].sort(), levels: v.levels }])),
+      refused: refusals,
       faults: { created: created.ok === true, ...faults, retryAfterReset: retried.ok === true ? "ok" : retried.code },
     },
   };
@@ -189,37 +325,100 @@ export async function runtimeProblems(served: Served, nowMs: number): Promise<{ 
 // ------------------------------------------------------------------------------------------- self-test
 
 const NOW = Date.UTC(2026, 11, 16, 12);
-function fakeWorker(m: { fetchStatus?: number; namedStatus?: number; drop?: string; throwIn?: string; raw?: string; extra?: string; noCatch?: boolean; noCalendars?: boolean; log?: boolean } = {}): string {
+type Mutant = {
+  fetchStatus?: number;
+  namedStatus?: number;
+  drop?: string;
+  throwIn?: string;
+  raw?: string;
+  extra?: string;
+  noCatch?: boolean;
+  noCalendars?: boolean;
+  log?: boolean;
+  /** The 1.0.0 shape: the routing helper is a TypeScript-private method of Calendars. */
+  tsPrivate?: boolean;
+  /** A public helper method on Calendars. */
+  helper?: boolean;
+  /** A method Calendars inherits from a base class between it and WorkerEntrypoint. */
+  inherited?: boolean;
+  /** A getter on Calendars. */
+  getter?: boolean;
+  /** A TypeScript-private method on CalendarObject. */
+  objectPrivate?: boolean;
+  /** A method CalendarObject inherits from a base class. */
+  objectInherited?: boolean;
+  /** The artifact object answers the tombstone registry (no role gate). */
+  noRoles?: boolean;
+  /** A second exported entrypoint. */
+  extraExport?: boolean;
+  /** A #private helper on Calendars (accepted: it is not on the prototype). */
+  hashPrivate?: boolean;
+};
+
+/** A fake calendar Worker in TypeScript, shaped like worker/index.ts and compiled by esbuild as the real one is. */
+async function fakeWorker(m: Mutant = {}): Promise<string> {
+  const via = m.tsPrivate ? "this.run(" : "route(this.env, ";
   const methods = (METHODS as readonly string[])
     .filter((n) => n !== m.drop)
-    .map((n) => `  async ${n}(ctx, input) { return this.run(${JSON.stringify(n)}, ctx, input); }`)
+    .map((n) => `  async ${n}(ctx: any, input: any) { return ${via}${JSON.stringify(n)}, ctx, input); }`)
     .join("\n");
-  return `import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";
-const ARTIFACT_PREFIX = "artifact:";
-export class CalendarObject extends DurableObject {
-  async injectFault(kind) { this.fault = kind; return true; }
-  async op(name, ctx) {
-    const f = this.fault; this.fault = undefined;
-    if (f === "reset") this.ctx.abort("fault");
-    if (f === "throw") throw new Error("fault");
-    ${m.throwIn ? `if (name === ${JSON.stringify(m.throwIn)}) throw new Error("bug");` : ""}
-    ${m.raw ? `if (name === ${JSON.stringify(m.raw)}) return { error: "raw" };` : ""}
-    ${m.log ? 'console.log("user content", JSON.stringify(ctx));' : ""}
-    if (name === "create") { await this.ctx.storage.put("c", 1); return { ok: true, value: { tx: "0" } }; }
-    return (await this.ctx.storage.get("c")) ? { ok: true, value: {} } : { ok: false, code: "ArtifactNotFound", message: "ArtifactNotFound" };
-  }
-}
-${m.noCalendars ? "export class Other extends WorkerEntrypoint {}" : `export class Calendars extends WorkerEntrypoint {
-  async fetch() { return new Response(null, { status: ${m.namedStatus ?? 404} }); }
-  async run(name, ctx, input) {
-    if (!ctx || typeof ctx.artifact !== "string") return { ok: false, code: "InvalidContext", message: "InvalidContext" };
-    ${m.noCatch ? "return await this.env.ARTIFACTS.getByName(ARTIFACT_PREFIX + ctx.artifact).op(name, ctx);" : 'try { return await this.env.ARTIFACTS.getByName(ARTIFACT_PREFIX + ctx.artifact).op(name, ctx); } catch { return { ok: false, code: "EngineUnavailable", message: "x", details: { retryable: true } }; }'}
-  }
-${methods}
-${m.extra ? `  async ${m.extra}() { return { ok: true, value: "exposed" }; }` : ""}
-}`}
-export default { async fetch() { return new Response(null, { status: ${m.fetchStatus ?? 404} }); } };
-`;
+  const reach = "env.ARTIFACTS.getByName(ARTIFACT_PREFIX + ctx.artifact).call(name, ctx)";
+  const routeBody = m.noCatch ? `return await ${reach};` : `try { return await ${reach}; } catch { return { ok: false, code: "EngineUnavailable", message: "x", details: { retryable: true } }; }`;
+  const lines = [
+    `import { DurableObject, WorkerEntrypoint } from "cloudflare:workers";`,
+    `const ARTIFACT_PREFIX = "artifact:";`,
+    `const roleOf = (name?: string) => (name?.startsWith("artifact:") ? "artifact" : name?.startsWith("tombstone:") ? "tombstone" : undefined);`,
+    `class ObjectBase extends DurableObject<any> {`,
+    m.objectInherited ? `  async snapshot() { return this.ctx.storage.get("c"); }` : "",
+    `}`,
+    `export class CalendarObject extends ObjectBase {`,
+    `  #fault: string | undefined;`,
+    `  #only(role: string) {`,
+    `    const mine = roleOf(this.ctx.id.name);`,
+    m.noRoles ? "" : `    if (mine !== undefined && mine !== role) throw new Error("refused for this object");`,
+    `  }`,
+    `  async injectFault(kind: string) { this.#only("artifact"); this.#fault = kind; return true; }`,
+    `  async query() { this.#only("artifact"); return null; }`,
+    `  async migrate() { this.#only("artifact"); return null; }`,
+    `  async markTombstone(_pin: unknown) { this.#only("tombstone"); return null; }`,
+    `  async tombstonePin() { this.#only("tombstone"); return null; }`,
+    m.objectPrivate ? `  private async peek() { return this.ctx.storage.get("c"); }` : "",
+    `  async call(name: string, ctx: unknown) {`,
+    `    this.#only("artifact");`,
+    `    const f = this.#fault; this.#fault = undefined;`,
+    `    if (f === "reset") this.ctx.abort("fault");`,
+    `    if (f === "throw") throw new Error("fault");`,
+    m.throwIn ? `    if (name === ${JSON.stringify(m.throwIn)}) throw new Error("bug");` : "",
+    m.raw ? `    if (name === ${JSON.stringify(m.raw)}) return { error: "raw" };` : "",
+    m.log ? `    console.log("user content", JSON.stringify(ctx));` : "",
+    `    if (name === "create") { await this.ctx.storage.put("c", 1); return { ok: true, value: { tx: "0" } }; }`,
+    `    return (await this.ctx.storage.get("c")) ? { ok: true, value: {} } : { ok: false, code: "ArtifactNotFound", message: "ArtifactNotFound" };`,
+    `  }`,
+    `}`,
+    `async function route(env: any, name: string, ctx: any, _input: unknown) {`,
+    `  if (!ctx || typeof ctx.artifact !== "string") return { ok: false, code: "InvalidContext", message: "InvalidContext" };`,
+    `  ${routeBody}`,
+    `}`,
+    `class EntrypointBase extends WorkerEntrypoint<any> {`,
+    m.inherited ? `  async audit(ctx: any) { return route(this.env, "head", ctx, {}); }` : "",
+    `}`,
+    ...(m.noCalendars
+      ? [`export class Other extends WorkerEntrypoint<any> {}`]
+      : [
+          `export class Calendars extends EntrypointBase {`,
+          `  override async fetch() { return new Response(null, { status: ${m.namedStatus ?? 404} }); }`,
+          m.tsPrivate ? `  private async run(name: string, ctx: any, input: unknown) { return route(this.env, name, ctx, input); }` : "",
+          m.helper ? `  async helper(ctx: any) { return route(this.env, "read", ctx, {}); }` : "",
+          m.getter ? `  get artifacts() { return "namespace"; }` : "",
+          m.hashPrivate ? `  #audit(ctx: any) { return route(this.env, "head", ctx, {}); }` : "",
+          methods,
+          m.extra ? `  async ${m.extra}() { return { ok: true, value: "exposed" }; }` : "",
+          `}`,
+        ]),
+    m.extraExport ? `export class Admin extends WorkerEntrypoint<any> { async wipe() { return true; } }` : "",
+    `export default { async fetch() { return new Response(null, { status: ${m.fetchStatus ?? 404} }); } };`,
+  ];
+  return (await transform(lines.filter(Boolean).join("\n") + "\n", { loader: "ts", format: "esm", target: "es2022" })).code;
 }
 
 async function runtimeOf(code: string): Promise<string[]> {
@@ -227,7 +426,8 @@ async function runtimeOf(code: string): Promise<string[]> {
   try {
     writeFileSync(join(dir, MAIN), code);
     writeFileSync(join(dir, "host.mjs"), HOST_BRIDGE);
-    writeFileSync(join(dir, "workerd.test.capnp"), workerdConfig({ test: { nowMs: NOW, seed: "s" } }));
+    writeFileSync(join(dir, "probe.mjs"), PROBE_HOST);
+    writeFileSync(join(dir, "workerd.test.capnp"), workerdConfig({ test: { nowMs: NOW, seed: "s" }, probe: true }));
     mkdirSync(join(dir, "data"));
     let served: Served;
     try {
@@ -288,26 +488,38 @@ async function selfTest(): Promise<string> {
     change(c);
     assert.ok(configProblems(c).length > 0, `the release check accepted a config with ${label}`);
   }
-  const goodCode = fakeWorker();
-  const goodProblems = await runtimeOf(goodCode);
-  assert.deepEqual(goodProblems, [], "the reference fake Worker must pass");
-  const runtime: [string, string][] = [
-    ["default fetch answers 200", fakeWorker({ fetchStatus: 200 })],
-    ["Calendars fetch answers 200", fakeWorker({ namedStatus: 200 })],
-    ["a contract method is missing", fakeWorker({ drop: "findSlots" })],
-    ["a method throws", fakeWorker({ throwIn: "expand" })],
-    ["a method returns a non-envelope", fakeWorker({ raw: "describe" })],
-    ["a non-contract method is exposed", fakeWorker({ extra: "call" })],
-    ["a fault escapes as an exception", fakeWorker({ noCatch: true })],
-    ["no Calendars entrypoint", fakeWorker({ noCalendars: true })],
-    ["console logging", fakeWorker({ log: true })],
+  const accepted: [string, Mutant][] = [
+    ["the reference fake Worker", {}],
+    ["a #private helper on Calendars (not on the prototype)", { hashPrivate: true }],
   ];
-  for (const [label, code] of runtime) {
-    const found = await runtimeOf(code);
+  for (const [label, m] of accepted) assert.deepEqual(await runtimeOf(await fakeWorker(m)), [], `${label} must pass`);
+  // [label, mutant, text one of the problems must contain: the surface mutants must be caught by the prototype check itself]
+  const runtime: [string, Mutant, string?][] = [
+    ["default fetch answers 200", { fetchStatus: 200 }],
+    ["Calendars fetch answers 200", { namedStatus: 200 }],
+    ["a contract method is missing", { drop: "findSlots" }],
+    ["a method throws", { throwIn: "expand" }],
+    ["a method returns a non-envelope", { raw: "describe" }],
+    ["a non-contract method is exposed", { extra: "call" }],
+    ["a fault escapes as an exception", { noCatch: true }],
+    ["no Calendars entrypoint", { noCalendars: true }],
+    ["console logging", { log: true }],
+    ["a TypeScript-private helper on Calendars (the 1.0.0 run)", { tsPrivate: true }, "Calendars exposes run over RPC"],
+    ["a public helper on Calendars", { helper: true }, "Calendars exposes helper over RPC"],
+    ["a method Calendars inherits from a base class", { inherited: true }, "Calendars exposes audit over RPC"],
+    ["a getter on Calendars", { getter: true }, "Calendars exposes artifacts over RPC"],
+    ["a TypeScript-private method on CalendarObject", { objectPrivate: true }, "CalendarObject exposes peek over RPC"],
+    ["a method CalendarObject inherits from a base class", { objectInherited: true }, "CalendarObject exposes snapshot over RPC"],
+    ["an artifact object answers the tombstone registry", { noRoles: true }, "markTombstone answered on the object stub artifact:"],
+    ["a second exported entrypoint", { extraExport: true }, "exports Admin"],
+  ];
+  for (const [label, m, cites] of runtime) {
+    const found = await runtimeOf(await fakeWorker(m));
     assert.ok(found.length > 0, `the release check accepted a Worker where ${label}`);
+    if (cites) assert.ok(found.some((p) => p.includes(cites)), `the release check refused a Worker where ${label}, but not for "${cites}": ${found.join("; ")}`);
     if (process.env.RELEASE_CHECK_VERBOSE) console.log(`${label}: ${found[0]}`);
   }
-  return `release check self-test OK: 1 good config and ${mutants.length} refused config mutants; 1 good Worker and ${runtime.length} refused Worker mutants (run in workerd)`;
+  return `release check self-test OK: 1 good config and ${mutants.length} refused config mutants; ${accepted.length} good Workers and ${runtime.length} refused Worker mutants (run in workerd)`;
 }
 
 // ----------------------------------------------------------------------------------------------- check
@@ -325,11 +537,14 @@ async function check(write: boolean): Promise<void> {
   if (manifest.engine !== CONTRACT.engine || manifest.brainCommit !== CONTRACT.brainCommit) problems.push("manifest.json names another engine or Brain commit than the contract");
   for (const f of ["contract.ts", "contract.json"]) if (!readFileSync(join(dist, f)).equals(readFileSync(at("contract", f)))) problems.push(`dist/worker/${f} differs from the committed contract/${f}`);
   if (!readFileSync(join(local, MAIN)).equals(readFileSync(join(dist, MAIN)))) problems.push("dist/workerd/calendar.mjs is not the deploy bundle");
+  if (readFileSync(join(local, "workerd.test.capnp"), "utf8") !== workerdConfig({ test: { nowMs: NOW, seed: "calendar-proof" } })) problems.push("dist/workerd/workerd.test.capnp is not the test artifact config the release check runs");
   const data = mkdtempSync(join(tmpdir(), "calendar-release-data-"));
   const tmp = mkdtempSync(join(tmpdir(), "calendar-release-art-"));
   let evidence: Record<string, unknown> = {};
   try {
-    for (const f of [MAIN, "host.mjs", "workerd.test.capnp"]) copyFileSync(join(local, f), join(tmp, f));
+    for (const f of [MAIN, "host.mjs"]) copyFileSync(join(local, f), join(tmp, f));
+    writeFileSync(join(tmp, "probe.mjs"), PROBE_HOST);
+    writeFileSync(join(tmp, "workerd.test.capnp"), workerdConfig({ test: { nowMs: NOW, seed: "calendar-proof" }, probe: true }));
     const served = await serve(tmp, "workerd.test.capnp", data);
     try {
       const r = await runtimeProblems(served, NOW);
@@ -369,7 +584,7 @@ async function check(write: boolean): Promise<void> {
       process.exit(1);
     }
   }
-  console.log(`release check: passed (${METHODS.length} methods return the envelope, fetch 404 on ${HTTP_METHODS.length * PATHS.length} probes, faults become EngineUnavailable)`);
+  console.log(`release check: passed (${METHODS.length} methods return the envelope, fetch 404 on ${HTTP_METHODS.length * PATHS.length} probes, every export's RPC surface equals its declared surface, faults become EngineUnavailable)`);
 }
 
 if (import.meta.main) {

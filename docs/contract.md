@@ -417,7 +417,7 @@ plus the `CalendarsContract` interface the Worker implements) and `contract/cont
 2020-12). Both are pinned to the engine id, the Brain commit and a SHA-256 of their sources, and
 `verify` fails on drift. See [hosting.md](hosting.md) for the three ways to run the engine.
 
-**Engine id.** `ENGINE.version` = `chiselkit-calendar/1.0.0 state/1 tzdb/2026f brain/34a48eb`, and Brain stamps
+**Engine id.** `ENGINE.version` = `chiselkit-calendar/1.0.1 state/1 tzdb/2026f brain/34a48eb`, and Brain stamps
 it on every revision. The state records its tzdb release (`State.tzdb`, set by `emptyState`).
 
 **`EngineMismatch`.** Edits, reads, `describe`, `trace` and `verifyIntegrity` on a state this engine

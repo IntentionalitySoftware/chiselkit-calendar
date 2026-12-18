@@ -40,11 +40,15 @@ export function wranglerConfig() {
   };
 }
 
-/** The workerd config of the local test artifact. test: a fixed Brain clock and seed plus fault injection (never deployed). */
-export function workerdConfig(opts: { test?: { nowMs: number; seed: string }; uniqueKey?: string; module?: string } = {}): string {
+/**
+ * The workerd config of the local test artifact. test: a fixed Brain clock and seed plus fault injection (never deployed).
+ * probe: the release check's host, probe.mjs, which also loads the calendar module to read its classes' prototype chains.
+ */
+export function workerdConfig(opts: { test?: { nowMs: number; seed: string }; uniqueKey?: string; module?: string; probe?: boolean } = {}): string {
   const unique = opts.uniqueKey ?? "chiselkit-calendar-local";
   const module = opts.module ?? MAIN;
   const test = opts.test ? `,(name="CALENDAR_TEST",json=${JSON.stringify(JSON.stringify({ ...opts.test, faults: true }))})` : "";
+  const hostModules = opts.probe ? `(name="probe.mjs",esModule=embed "probe.mjs"),(name="host.mjs",esModule=embed "host.mjs"),(name="${MAIN}",esModule=embed "${module}")` : `(name="host.mjs",esModule=embed "host.mjs")`;
   const direct = opts.test ? `,(name="OBJECTS",durableObjectNamespace=(className="CalendarObject",serviceName="calendar"))` : "";
   return `# Local workerd test artifact for ${ENGINE.version}. Run: workerd serve ${opts.test ? "workerd.test.capnp" : "workerd.capnp"} -d disk=<data dir>
 # The calendar service is the deploy bundle (${MAIN}) unchanged; "host" stands in for a host app (CanvasView):
@@ -65,7 +69,7 @@ const config :W.Config = (
       durableObjectStorage=(localDisk="disk"))),
     (name="host",worker=(
       compatibilityDate="${COMPATIBILITY_DATE}",
-      modules=[(name="host.mjs",esModule=embed "host.mjs")],
+      modules=[${hostModules}],
       bindings=[(name="CALENDAR",service=(name="calendar",entrypoint="Calendars")),(name="CALENDAR_DEFAULT",service="calendar")${direct}]))
   ]
 );
