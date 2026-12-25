@@ -40,6 +40,8 @@
     "ics:oracle": "node scripts/ics-oracle.ts",
     "bench:ics": "node scripts/ics-bench.ts",
     "verify:brain": "node scripts/brain/verify.ts",
+    "mcp": "node mcp/server.ts",
+    "proof:mcp": "node scripts/mcp/scenario.ts && node scripts/mcp/transcript.ts",
     "prove:brain": "node scripts/brain/proofs.ts",
     "measure:brain": "node scripts/brain/measure.ts",
     "measure:slots": "node scripts/slots-measure.ts",
@@ -68,8 +70,15 @@
     "@chiselkit/brain": "file:../.pins/chiselkit-brain-baf87dc",
     "@cloudflare/workers-types": "5.20261209.1",
     "@types/node": "24.19.5",
+    "cross-spawn": "file:mcp/shims/cross-spawn",
     "esbuild": "0.28.2",
     "typescript": "7.0.2",
     "workerd": "1.20261209.1"
+  },
+  "workspaces": [
+    "mcp"
+  ],
+  "overrides": {
+    "cross-spawn": "$cross-spawn"
   }
 }

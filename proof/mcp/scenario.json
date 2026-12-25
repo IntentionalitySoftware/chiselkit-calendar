@@ -1,0 +1,1532 @@
+{
+  "about": "scripts/mcp/scenario.ts: the MCP server over stdio through @modelcontextprotocol/client (synthetic data, fixed Brain clock and seed)",
+  "steps": [
+    {
+      "server": {
+        "name": "chiselkit-calendar",
+        "version": "1.0.2"
+      },
+      "step": "initialize and tools/list",
+      "tools": [
+        "create_calendar",
+        "head",
+        "apply_edits",
+        "import_ics",
+        "export_ics",
+        "expand",
+        "free_busy",
+        "find_slots",
+        "describe",
+        "trace_instance",
+        "verify_integrity",
+        "changes_since",
+        "revert_to",
+        "fork",
+        "is_business_day",
+        "add_business_days",
+        "business_days_between",
+        "next_business_instant",
+        "previous_business_instant",
+        "add_working_time",
+        "working_time_between",
+        "working_spans"
+      ]
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "cals": {
+          "team": {
+            "name": "Team"
+          }
+        },
+        "zone": "America/Chicago"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "2aec10e64873d6b711b5247ddf213fef6cc0161bd840b7cd34b016a3c9850c00",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "0"
+        }
+      },
+      "step": "create a calendar",
+      "tool": "create_calendar"
+    },
+    {
+      "args": {
+        "cal": "team",
+        "calendar": "acme",
+        "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ChiselKit//MCP proof//EN\r\nBEGIN:VEVENT\r\nUID:deploy-watch@acme.example\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=America/Chicago:20270311T023000\r\nDURATION:PT30M\r\nRRULE:FREQ=DAILY;COUNT=7\r\nSUMMARY:Overnight deploy watch\r\nORGANIZER:mailto:sam@acme.example\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:team-sync@acme.example\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=America/Chicago:20270309T090000\r\nDTEND;TZID=America/Chicago:20270309T093000\r\nRRULE:FREQ=WEEKLY;BYDAY=TU\r\nSUMMARY:Team sync\r\nLOCATION:https://zoom.us/j/5550100200\r\nURL:https://zoom.us/j/5550100200\r\nORGANIZER:mailto:sam@acme.example\r\nATTENDEE;CN=Sam;PARTSTAT=ACCEPTED:mailto:sam@acme.example\r\nATTENDEE;CN=Oliver;PARTSTAT=ACCEPTED:mailto:oliver@acme.example\r\nATTENDEE;CN=Priya;PARTSTAT=ACCEPTED:mailto:priya@acme.example\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        "requestId": 1
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "counts": {
+            "edits": 3
+          },
+          "digest": "f25a47f580320b23bd801193ea42f8eecd6d0119e658323046f1878e96a12534",
+          "import": {
+            "availability": [],
+            "cal": "team",
+            "dropped": [],
+            "events": 2,
+            "generatedUids": [],
+            "kind": "import",
+            "orphans": [],
+            "overrides": 0,
+            "truncated": [],
+            "zones": [
+              {
+                "method": "name",
+                "tzid": "America/Chicago",
+                "zone": "America/Chicago"
+              }
+            ]
+          },
+          "tx": "1"
+        }
+      },
+      "step": "import an .ics: a daily 02:30 series and a weekly Zoom sync",
+      "tool": "import_ics"
+    },
+    {
+      "args": {
+        "cal": "nope",
+        "calendar": "acme",
+        "ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ChiselKit//MCP proof//EN\r\nBEGIN:VEVENT\r\nUID:deploy-watch@acme.example\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=America/Chicago:20270311T023000\r\nDURATION:PT30M\r\nRRULE:FREQ=DAILY;COUNT=7\r\nSUMMARY:Overnight deploy watch\r\nORGANIZER:mailto:sam@acme.example\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:team-sync@acme.example\r\nDTSTAMP:20270101T000000Z\r\nDTSTART;TZID=America/Chicago:20270309T090000\r\nDTEND;TZID=America/Chicago:20270309T093000\r\nRRULE:FREQ=WEEKLY;BYDAY=TU\r\nSUMMARY:Team sync\r\nLOCATION:https://zoom.us/j/5550100200\r\nURL:https://zoom.us/j/5550100200\r\nORGANIZER:mailto:sam@acme.example\r\nATTENDEE;CN=Sam;PARTSTAT=ACCEPTED:mailto:sam@acme.example\r\nATTENDEE;CN=Oliver;PARTSTAT=ACCEPTED:mailto:oliver@acme.example\r\nATTENDEE;CN=Priya;PARTSTAT=ACCEPTED:mailto:priya@acme.example\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        "requestId": 2
+      },
+      "outcome": {
+        "code": "UnknownCalendar",
+        "details": {
+          "cal": "nope",
+          "index": 0
+        },
+        "message": "no calendar nope",
+        "ok": false
+      },
+      "step": "a refusal is an MCP tool error carrying the code",
+      "tool": "import_ics"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "window": {
+          "from": "2027-03-11",
+          "to": "20270318"
+        }
+      },
+      "outcome": {
+        "code": "InvalidQuery",
+        "details": {
+          "issues": [
+            {
+              "message": "expected YYYYMMDD[THHMMSS[Z|@Zone]]",
+              "path": "window.from"
+            }
+          ],
+          "tool": "expand"
+        },
+        "message": "the input does not match the expand schema",
+        "ok": false
+      },
+      "step": "a schema refusal carries the kit's code and the issue path",
+      "tool": "expand"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "edits": [
+          {
+            "availability": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "0900",
+                  "to": "1700"
+                }
+              ],
+              "zone": "America/Chicago"
+            },
+            "op": "setAvailability",
+            "owner": "mailto:sam@acme.example"
+          },
+          {
+            "availability": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "0900",
+                  "to": "1700"
+                }
+              ],
+              "zone": "Europe/London"
+            },
+            "op": "setAvailability",
+            "owner": "mailto:oliver@acme.example"
+          },
+          {
+            "availability": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "1930",
+                  "to": "2230"
+                }
+              ],
+              "zone": "Asia/Kolkata"
+            },
+            "op": "setAvailability",
+            "owner": "mailto:priya@acme.example"
+          },
+          {
+            "id": "room-hudson",
+            "op": "addResource",
+            "resource": {
+              "capacity": 8,
+              "kind": "room",
+              "name": "Hudson"
+            }
+          },
+          {
+            "event": {
+              "cal": "team",
+              "dur": "PT1H",
+              "res": [
+                "room-hudson"
+              ],
+              "start": "20270315T090000@America/Chicago",
+              "title": "Hudson AV check"
+            },
+            "op": "createEvent",
+            "uid": "hudson-av-check@acme.example"
+          },
+          {
+            "calendar": {
+              "name": "Office closures"
+            },
+            "id": "holidays",
+            "op": "addCalendar"
+          },
+          {
+            "event": {
+              "cal": "holidays",
+              "start": "20270319",
+              "title": "Spring office closure"
+            },
+            "op": "createEvent",
+            "uid": "spring-closure@acme.example"
+          }
+        ],
+        "requestId": 3
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "counts": {
+            "edits": 7
+          },
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "tx": "2"
+        }
+      },
+      "step": "working hours in Chicago, London and Kolkata, a room and a room booking",
+      "tool": "apply_edits"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "edits": [
+          {
+            "availability": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "0900",
+                  "to": "1700"
+                }
+              ],
+              "zone": "America/Chicago"
+            },
+            "op": "setAvailability",
+            "owner": "mailto:sam@acme.example"
+          },
+          {
+            "availability": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "0900",
+                  "to": "1700"
+                }
+              ],
+              "zone": "Europe/London"
+            },
+            "op": "setAvailability",
+            "owner": "mailto:oliver@acme.example"
+          },
+          {
+            "availability": {
+              "windows": [
+                {
+                  "days": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR"
+                  ],
+                  "from": "1930",
+                  "to": "2230"
+                }
+              ],
+              "zone": "Asia/Kolkata"
+            },
+            "op": "setAvailability",
+            "owner": "mailto:priya@acme.example"
+          },
+          {
+            "id": "room-hudson",
+            "op": "addResource",
+            "resource": {
+              "capacity": 8,
+              "kind": "room",
+              "name": "Hudson"
+            }
+          },
+          {
+            "event": {
+              "cal": "team",
+              "dur": "PT1H",
+              "res": [
+                "room-hudson"
+              ],
+              "start": "20270315T090000@America/Chicago",
+              "title": "Hudson AV check"
+            },
+            "op": "createEvent",
+            "uid": "hudson-av-check@acme.example"
+          },
+          {
+            "calendar": {
+              "name": "Office closures"
+            },
+            "id": "holidays",
+            "op": "addCalendar"
+          },
+          {
+            "event": {
+              "cal": "holidays",
+              "start": "20270319",
+              "title": "Spring office closure"
+            },
+            "op": "createEvent",
+            "uid": "spring-closure@acme.example"
+          }
+        ],
+        "requestId": 3
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "tx": "2"
+        }
+      },
+      "step": "a retry with the same requestId returns the first receipt",
+      "tool": "apply_edits"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "window": {
+          "from": "20270311",
+          "to": "20270318"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "count": 8,
+          "instances": [
+            {
+              "end": "20270311T030000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 0
+              },
+              "start": "20270311T023000@America/Chicago",
+              "uid": "deploy-watch@acme.example"
+            },
+            {
+              "end": "20270312T030000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 1
+              },
+              "start": "20270312T023000@America/Chicago",
+              "uid": "deploy-watch@acme.example"
+            },
+            {
+              "end": "20270313T030000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 2
+              },
+              "start": "20270313T023000@America/Chicago",
+              "uid": "deploy-watch@acme.example"
+            },
+            {
+              "end": "20270315T030000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 3
+              },
+              "start": "20270315T023000@America/Chicago",
+              "uid": "deploy-watch@acme.example"
+            },
+            {
+              "end": "20270315T100000@America/Chicago",
+              "source": {
+                "kind": "single"
+              },
+              "start": "20270315T090000@America/Chicago",
+              "uid": "hudson-av-check@acme.example"
+            },
+            {
+              "end": "20270316T030000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 4
+              },
+              "start": "20270316T023000@America/Chicago",
+              "uid": "deploy-watch@acme.example"
+            },
+            {
+              "end": "20270316T093000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 1
+              },
+              "start": "20270316T090000@America/Chicago",
+              "uid": "team-sync@acme.example"
+            },
+            {
+              "end": "20270317T030000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 5
+              },
+              "start": "20270317T023000@America/Chicago",
+              "uid": "deploy-watch@acme.example"
+            }
+          ],
+          "tx": "2"
+        }
+      },
+      "step": "expand the week of the 2027-03-14 spring-forward gap",
+      "tool": "expand"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "query": {
+          "recurrenceId": "20270314T023000@America/Chicago",
+          "uid": "deploy-watch@acme.example"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "detail": "the local time falls in a DST gap; RRULE instances there are skipped (deviation D1)",
+          "exists": false,
+          "reason": "nonexistentLocalTime",
+          "recurrenceId": "20270314T023000@America/Chicago",
+          "uid": "deploy-watch@acme.example"
+        }
+      },
+      "step": "trace the skipped instance",
+      "tool": "trace_instance"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "duration": "PT45M",
+        "maxResults": 4,
+        "required": [
+          "mailto:sam@acme.example",
+          "mailto:oliver@acme.example",
+          "mailto:priya@acme.example"
+        ],
+        "resources": [
+          "room-hudson"
+        ],
+        "window": {
+          "from": "20270315",
+          "to": "20270317"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "count": 4,
+          "results": [
+            {
+              "end": "20270315T154500Z",
+              "local": {
+                "end": "20270315T104500@America/Chicago",
+                "start": "20270315T100000@America/Chicago"
+              },
+              "rank": 1,
+              "resources": [
+                {
+                  "id": "room-hudson",
+                  "pool": null
+                }
+              ],
+              "start": "20270315T150000Z"
+            },
+            {
+              "end": "20270315T160000Z",
+              "local": {
+                "end": "20270315T110000@America/Chicago",
+                "start": "20270315T101500@America/Chicago"
+              },
+              "rank": 2,
+              "resources": [
+                {
+                  "id": "room-hudson",
+                  "pool": null
+                }
+              ],
+              "start": "20270315T151500Z"
+            },
+            {
+              "end": "20270315T161500Z",
+              "local": {
+                "end": "20270315T111500@America/Chicago",
+                "start": "20270315T103000@America/Chicago"
+              },
+              "rank": 3,
+              "resources": [
+                {
+                  "id": "room-hudson",
+                  "pool": null
+                }
+              ],
+              "start": "20270315T153000Z"
+            },
+            {
+              "end": "20270315T163000Z",
+              "local": {
+                "end": "20270315T113000@America/Chicago",
+                "start": "20270315T104500@America/Chicago"
+              },
+              "rank": 4,
+              "resources": [
+                {
+                  "id": "room-hudson",
+                  "pool": null
+                }
+              ],
+              "start": "20270315T154500Z"
+            }
+          ],
+          "searched": {
+            "blocked": [
+              {
+                "busy": 12,
+                "tentative": 0,
+                "unavailable": 120,
+                "who": "mailto:sam@acme.example"
+              },
+              {
+                "busy": 4,
+                "tentative": 0,
+                "unavailable": 130,
+                "who": "mailto:oliver@acme.example"
+              },
+              {
+                "busy": 4,
+                "tentative": 0,
+                "unavailable": 168,
+                "who": "mailto:priya@acme.example"
+              },
+              {
+                "busy": 6,
+                "tentative": 0,
+                "unavailable": 0,
+                "who": "room-hudson"
+              }
+            ],
+            "candidates": 190,
+            "noResource": 0,
+            "outsideBounds": 0
+          },
+          "tx": "2",
+          "zone": "America/Chicago"
+        }
+      },
+      "step": "find 45 minutes for Chicago, London and Kolkata plus the Hudson room",
+      "tool": "find_slots"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "who": [
+          "mailto:priya@acme.example",
+          "room-hudson"
+        ],
+        "window": {
+          "from": "20270315",
+          "to": "20270316"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "sources": [],
+          "tx": "2",
+          "value": {
+            "busy": [
+              {
+                "intervals": [],
+                "kind": "participant",
+                "unavailable": [
+                  {
+                    "from": "20270315T050000Z",
+                    "to": "20270315T140000Z"
+                  },
+                  {
+                    "from": "20270315T170000Z",
+                    "to": "20270316T050000Z"
+                  }
+                ],
+                "who": "mailto:priya@acme.example"
+              },
+              {
+                "intervals": [
+                  {
+                    "from": "20270315T140000Z",
+                    "to": "20270315T150000Z",
+                    "type": "BUSY"
+                  }
+                ],
+                "kind": "resource",
+                "unavailable": [],
+                "who": "room-hudson"
+              }
+            ],
+            "window": {
+              "from": "20270315T050000Z",
+              "to": "20270316T050000Z"
+            },
+            "zone": "America/Chicago"
+          }
+        }
+      },
+      "step": "free/busy for Priya and the room on Monday",
+      "tool": "free_busy"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "date": "20270319",
+        "work": {
+          "holidayCals": [
+            "holidays"
+          ],
+          "owner": "mailto:oliver@acme.example"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "2",
+          "value": {
+            "businessDay": false,
+            "date": "20270319",
+            "holidays": [
+              "Spring office closure"
+            ],
+            "reason": "holiday",
+            "workingSeconds": 0
+          }
+        }
+      },
+      "step": "is Friday 19 March a business day for Oliver (his stored hours, the stored closures)?",
+      "tool": "is_business_day"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "date": "20270318",
+        "days": 1,
+        "work": {
+          "holidayCals": [
+            "holidays"
+          ],
+          "owner": "mailto:oliver@acme.example"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "2",
+          "value": {
+            "date": "20270322",
+            "holidaysSkipped": [
+              {
+                "date": "20270319",
+                "names": [
+                  "Spring office closure"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "step": "one business day after Thursday 18 March for Oliver",
+      "tool": "add_business_days"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "instant": "20270315T120000Z",
+        "viewZone": "America/Chicago",
+        "work": {
+          "owner": "mailto:priya@acme.example"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "2",
+          "value": {
+            "local": "20270315T193000@Asia/Kolkata",
+            "utc": "20270315T140000Z",
+            "view": "20270315T090000@America/Chicago"
+          }
+        }
+      },
+      "step": "Priya's next working instant after 12:00Z, viewed in Chicago",
+      "tool": "next_business_instant"
+    },
+    {
+      "args": {
+        "duration": "PT16H",
+        "instant": "20270312T150000@America/Chicago",
+        "work": {
+          "holidays": [
+            "20270315"
+          ],
+          "zone": "America/Chicago"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "local": "20270317T150000@America/Chicago",
+          "utc": "20270317T200000Z"
+        }
+      },
+      "step": "stateless: 16 working hours from Friday 15:00 Chicago, across the DST change and a Monday holiday",
+      "tool": "add_working_time"
+    },
+    {
+      "args": {
+        "from": "20270326T120000@Europe/London",
+        "to": "20270329T120000@Europe/London",
+        "work": {
+          "zone": "Europe/London"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "duration": "PT8H",
+          "seconds": 28800
+        }
+      },
+      "step": "stateless: working time from Friday noon to Monday noon in London, across its DST change",
+      "tool": "working_time_between"
+    },
+    {
+      "args": {
+        "date": "20270318",
+        "days": 1,
+        "work": {
+          "owner": "mailto:oliver@acme.example"
+        }
+      },
+      "outcome": {
+        "code": "InvalidQuery",
+        "details": {
+          "op": "addBusinessDays",
+          "reason": "needsState"
+        },
+        "message": "owner and holidayCals need a stored calendar (the businessTime read)",
+        "ok": false
+      },
+      "step": "owner without a stored calendar is refused",
+      "tool": "add_business_days"
+    },
+    {
+      "args": {
+        "baseTx": "2",
+        "calendar": "acme",
+        "edits": [
+          {
+            "op": "moveInstance",
+            "recurrenceId": "20270316T090000@America/Chicago",
+            "start": "20270316T110000@America/Chicago",
+            "uid": "team-sync@acme.example"
+          }
+        ],
+        "requestId": 4
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "changes": {
+            "edits": [
+              {
+                "after": {
+                  "att": [
+                    {
+                      "addr": "mailto:sam@acme.example",
+                      "cn": "Sam",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:oliver@acme.example",
+                      "cn": "Oliver",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:priya@acme.example",
+                      "cn": "Priya",
+                      "ps": "ACCEPTED"
+                    }
+                  ],
+                  "cal": "team",
+                  "end": "20270309T093000@America/Chicago",
+                  "loc": "https://zoom.us/j/5550100200",
+                  "org": "mailto:sam@acme.example",
+                  "ov": {
+                    "20270316T090000@America/Chicago": {
+                      "att": [
+                        {
+                          "addr": "mailto:sam@acme.example",
+                          "cn": "Sam",
+                          "ps": "ACCEPTED"
+                        },
+                        {
+                          "addr": "mailto:oliver@acme.example",
+                          "cn": "Oliver",
+                          "ps": "ACCEPTED"
+                        },
+                        {
+                          "addr": "mailto:priya@acme.example",
+                          "cn": "Priya",
+                          "ps": "ACCEPTED"
+                        }
+                      ],
+                      "dur": "PT30M",
+                      "loc": "https://zoom.us/j/5550100200",
+                      "org": "mailto:sam@acme.example",
+                      "start": "20270316T110000@America/Chicago",
+                      "title": "Team sync",
+                      "x": [
+                        "URL:https://zoom.us/j/5550100200"
+                      ]
+                    }
+                  },
+                  "rrule": {
+                    "byday": [
+                      "TU"
+                    ],
+                    "freq": "WEEKLY"
+                  },
+                  "start": "20270309T090000@America/Chicago",
+                  "title": "Team sync",
+                  "x": [
+                    "URL:https://zoom.us/j/5550100200"
+                  ]
+                },
+                "change": "updated",
+                "kind": "event",
+                "uid": "team-sync@acme.example",
+                "window": {
+                  "from": "20270316T140000Z",
+                  "to": "20270316T163000Z"
+                }
+              }
+            ],
+            "tx": "3"
+          },
+          "digest": "25bae0a442734999381175558c04391cdea010e0b7c8db7d1477bfa6abdb94ba",
+          "previous": [
+            {
+              "events": {
+                "team-sync@acme.example": {
+                  "att": [
+                    {
+                      "addr": "mailto:sam@acme.example",
+                      "cn": "Sam",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:oliver@acme.example",
+                      "cn": "Oliver",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:priya@acme.example",
+                      "cn": "Priya",
+                      "ps": "ACCEPTED"
+                    }
+                  ],
+                  "cal": "team",
+                  "end": "20270309T093000@America/Chicago",
+                  "loc": "https://zoom.us/j/5550100200",
+                  "org": "mailto:sam@acme.example",
+                  "rrule": {
+                    "byday": [
+                      "TU"
+                    ],
+                    "freq": "WEEKLY"
+                  },
+                  "start": "20270309T090000@America/Chicago",
+                  "title": "Team sync",
+                  "x": [
+                    "URL:https://zoom.us/j/5550100200"
+                  ]
+                }
+              },
+              "op": "restore"
+            }
+          ],
+          "tx": "3"
+        }
+      },
+      "step": "move Tuesday's team sync to 11:00",
+      "tool": "apply_edits"
+    },
+    {
+      "args": {
+        "baseTx": "2",
+        "calendar": "acme",
+        "edits": [
+          {
+            "op": "cancelInstance",
+            "recurrenceId": "20270323T090000@America/Chicago",
+            "uid": "team-sync@acme.example"
+          }
+        ],
+        "requestId": 5
+      },
+      "outcome": {
+        "code": "Conflict",
+        "details": {
+          "headTx": "3"
+        },
+        "message": "Conflict",
+        "ok": false
+      },
+      "step": "a stale baseTx is refused with Conflict",
+      "tool": "apply_edits"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "uids": [
+          "team-sync@acme.example"
+        ],
+        "window": {
+          "from": "20270316",
+          "to": "20270317"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "instances": [
+            {
+              "end": "20270316T113000@America/Chicago",
+              "source": {
+                "key": "20270316T090000@America/Chicago",
+                "kind": "override"
+              },
+              "start": "20270316T110000@America/Chicago",
+              "uid": "team-sync@acme.example"
+            }
+          ],
+          "tx": "3"
+        }
+      },
+      "step": "Tuesday after the move",
+      "tool": "expand"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "requestId": 6,
+        "tx": "2"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "changes": {
+            "edits": [
+              {
+                "after": {
+                  "att": [
+                    {
+                      "addr": "mailto:sam@acme.example",
+                      "cn": "Sam",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:oliver@acme.example",
+                      "cn": "Oliver",
+                      "ps": "ACCEPTED"
+                    },
+                    {
+                      "addr": "mailto:priya@acme.example",
+                      "cn": "Priya",
+                      "ps": "ACCEPTED"
+                    }
+                  ],
+                  "cal": "team",
+                  "end": "20270309T093000@America/Chicago",
+                  "loc": "https://zoom.us/j/5550100200",
+                  "org": "mailto:sam@acme.example",
+                  "rrule": {
+                    "byday": [
+                      "TU"
+                    ],
+                    "freq": "WEEKLY"
+                  },
+                  "start": "20270309T090000@America/Chicago",
+                  "title": "Team sync",
+                  "x": [
+                    "URL:https://zoom.us/j/5550100200"
+                  ]
+                },
+                "change": "updated",
+                "kind": "event",
+                "uid": "team-sync@acme.example",
+                "window": {
+                  "from": "20270316T140000Z",
+                  "to": "20270316T163000Z"
+                }
+              }
+            ],
+            "tx": "4"
+          },
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "tx": "4"
+        }
+      },
+      "step": "revertTo the tx before the move",
+      "tool": "revert_to"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "uids": [
+          "team-sync@acme.example"
+        ],
+        "window": {
+          "from": "20270316",
+          "to": "20270317"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "instances": [
+            {
+              "end": "20270316T093000@America/Chicago",
+              "source": {
+                "kind": "rrule",
+                "n": 1
+              },
+              "start": "20270316T090000@America/Chicago",
+              "uid": "team-sync@acme.example"
+            }
+          ],
+          "tx": "4"
+        }
+      },
+      "step": "Tuesday after revertTo",
+      "tool": "expand"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "tx": "2"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "changes": [
+            {
+              "edits": [
+                {
+                  "change": "updated",
+                  "kind": "event",
+                  "uid": "team-sync@acme.example",
+                  "window": {
+                    "from": "20270316T140000Z",
+                    "to": "20270316T163000Z"
+                  }
+                }
+              ],
+              "tx": "3"
+            },
+            {
+              "edits": [
+                {
+                  "change": "updated",
+                  "kind": "event",
+                  "uid": "team-sync@acme.example",
+                  "window": {
+                    "from": "20270316T140000Z",
+                    "to": "20270316T163000Z"
+                  }
+                }
+              ],
+              "tx": "4"
+            }
+          ],
+          "tx": "4"
+        }
+      },
+      "step": "changes since the tx before the move",
+      "tool": "changes_since"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "requestId": 7,
+        "target": "acme-what-if"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "sourceTx": "4",
+          "tx": "0"
+        }
+      },
+      "step": "fork a what-if",
+      "tool": "fork"
+    },
+    {
+      "args": {
+        "calendar": "acme-what-if",
+        "edits": [
+          {
+            "op": "deleteEvent",
+            "uid": "hudson-av-check@acme.example"
+          }
+        ],
+        "requestId": 1
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "counts": {
+            "edits": 1
+          },
+          "tx": "1"
+        }
+      },
+      "step": "free the room in the what-if",
+      "tool": "apply_edits"
+    },
+    {
+      "args": {
+        "calendar": "acme-what-if",
+        "duration": "PT45M",
+        "maxResults": 1,
+        "required": [
+          "mailto:sam@acme.example",
+          "mailto:oliver@acme.example",
+          "mailto:priya@acme.example"
+        ],
+        "resources": [
+          "room-hudson"
+        ],
+        "window": {
+          "from": "20270315",
+          "to": "20270317"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "end": "20270315T094500@America/Chicago",
+              "start": "20270315T090000@America/Chicago"
+            }
+          ],
+          "tx": "1"
+        }
+      },
+      "step": "the what-if's first slot",
+      "tool": "find_slots"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "maxBytes": 4096
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "bytes": 4276,
+          "events": 1,
+          "next": "deploy-watch@acme.example",
+          "tx": "4"
+        }
+      },
+      "step": "export .ics page 1",
+      "tool": "export_ics"
+    },
+    {
+      "args": {
+        "after": "deploy-watch@acme.example",
+        "at": "4",
+        "calendar": "acme",
+        "maxBytes": 4096
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "bytes": 1306,
+          "events": 3,
+          "next": null,
+          "tx": "4"
+        }
+      },
+      "step": "export .ics page 2",
+      "tool": "export_ics"
+    },
+    {
+      "step": "the exported team sync",
+      "vevent": [
+        "UID:team-sync@acme.example",
+        "DTSTAMP:20270301T000000Z",
+        "DTSTART;TZID=America/Chicago:20270309T090000",
+        "DTEND;TZID=America/Chicago:20270309T093000",
+        "RRULE:FREQ=WEEKLY;BYDAY=TU",
+        "SUMMARY:Team sync",
+        "LOCATION:https://zoom.us/j/5550100200",
+        "ORGANIZER:mailto:sam@acme.example",
+        "ATTENDEE;PARTSTAT=ACCEPTED;CN=Sam:mailto:sam@acme.example",
+        "ATTENDEE;PARTSTAT=ACCEPTED;CN=Oliver:mailto:oliver@acme.example",
+        "ATTENDEE;PARTSTAT=ACCEPTED;CN=Priya:mailto:priya@acme.example",
+        "URL:https://zoom.us/j/5550100200"
+      ]
+    },
+    {
+      "args": {
+        "calendar": "acme"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "issueCount": 0,
+          "issues": [],
+          "limits": {
+            "bytes": {
+              "actual": 1531,
+              "max": 3145728
+            },
+            "events": {
+              "actual": 4,
+              "max": 4000
+            }
+          },
+          "resourceConflicts": {
+            "count": 0,
+            "horizon": {
+              "anchor": "20270315T140000Z",
+              "from": "20260314T000000Z",
+              "to": "20280316T000000Z"
+            },
+            "pairs": []
+          },
+          "valid": true
+        }
+      },
+      "step": "verifyIntegrity",
+      "tool": "verify_integrity"
+    },
+    {
+      "args": {
+        "budget": 4000,
+        "calendar": "acme"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "availability": [
+            {
+              "owner": "mailto:oliver@acme.example",
+              "windows": 1,
+              "zone": "Europe/London"
+            },
+            {
+              "owner": "mailto:priya@acme.example",
+              "windows": 1,
+              "zone": "Asia/Kolkata"
+            },
+            {
+              "owner": "mailto:sam@acme.example",
+              "windows": 1,
+              "zone": "America/Chicago"
+            }
+          ],
+          "calendars": [
+            {
+              "events": 1,
+              "id": "holidays",
+              "name": "Office closures"
+            },
+            {
+              "events": 3,
+              "id": "team",
+              "name": "Team"
+            }
+          ],
+          "counts": {
+            "availability": 3,
+            "calendars": 2,
+            "events": 4,
+            "overrides": 0,
+            "recurring": 2,
+            "resources": 1
+          },
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "events": [
+            {
+              "cal": "team",
+              "rrule": "FREQ=WEEKLY;BYDAY=TU",
+              "start": "20270309T090000@America/Chicago",
+              "title": "Team sync",
+              "uid": "team-sync@acme.example"
+            },
+            {
+              "cal": "team",
+              "rrule": "FREQ=DAILY;COUNT=7",
+              "start": "20270311T023000@America/Chicago",
+              "title": "Overnight deploy watch",
+              "uid": "deploy-watch@acme.example"
+            },
+            {
+              "cal": "team",
+              "start": "20270315T090000@America/Chicago",
+              "title": "Hudson AV check",
+              "uid": "hudson-av-check@acme.example"
+            },
+            {
+              "cal": "holidays",
+              "start": "20270319",
+              "title": "Spring office closure",
+              "uid": "spring-closure@acme.example"
+            }
+          ],
+          "participants": [
+            {
+              "addr": "mailto:oliver@acme.example",
+              "events": 1
+            },
+            {
+              "addr": "mailto:priya@acme.example",
+              "events": 1
+            },
+            {
+              "addr": "mailto:sam@acme.example",
+              "events": 2
+            }
+          ],
+          "reads": [
+            "expand",
+            "freeBusy",
+            "findSlots",
+            "exportIcs",
+            "businessTime"
+          ],
+          "resources": [
+            {
+              "capacity": 8,
+              "id": "room-hudson",
+              "kind": "room",
+              "name": "Hudson"
+            }
+          ],
+          "size": {
+            "bytes": 1531,
+            "events": 4,
+            "maxBytes": 3145728,
+            "maxEvents": 4000
+          },
+          "zone": "America/Chicago"
+        }
+      },
+      "step": "describe",
+      "tool": "describe"
+    },
+    {
+      "args": {
+        "calendar": "acme"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "4"
+        }
+      },
+      "step": "head before the restart",
+      "tool": "head"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "window": {
+          "from": "20270311",
+          "to": "20270318"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "count": 8,
+          "tx": "4"
+        }
+      },
+      "step": "the week before the restart",
+      "tool": "expand"
+    },
+    {
+      "args": {
+        "calendar": "acme"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "4"
+        }
+      },
+      "step": "head after restarting the server on the same data directory",
+      "tool": "head"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "window": {
+          "from": "20270311",
+          "to": "20270318"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "count": 8,
+          "tx": "4"
+        }
+      },
+      "step": "the week after the restart",
+      "tool": "expand"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "requestId": 8,
+        "tx": "0"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "counts": {
+            "edits": 9
+          },
+          "tx": "5"
+        }
+      },
+      "step": "undo across the restart: revertTo the empty calendar",
+      "tool": "revert_to"
+    },
+    {
+      "args": {
+        "budget": 4000,
+        "calendar": "acme"
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "counts": {
+            "availability": 0,
+            "calendars": 1,
+            "events": 0,
+            "overrides": 0,
+            "recurring": 0,
+            "resources": 0
+          }
+        }
+      },
+      "step": "describe the reverted calendar",
+      "tool": "describe"
+    }
+  ]
+}

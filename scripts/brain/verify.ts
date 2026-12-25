@@ -17,6 +17,9 @@ const steps: [string, string[]][] = [
   ["the hosted Worker's reads, contract schemas, tenancy and limits", [at("scripts", "brain", "worker-proof.ts"), "--check"]],
   ["engine upgrade from a simulated older tzdb (kit, Node SQLite, the hosted Worker)", [at("scripts", "brain", "engine-upgrade.ts"), "--check"]],
   ["the standalone consumer's results reproduced by Node SQLite and the hosted Worker", [at("scripts", "brain", "consumer-hosted.ts"), "--check"]],
+  ["typecheck the MCP server (mcp/) against the real Brain package and the MCP SDK", [at("node_modules", "typescript", "bin", "tsc"), "-p", at("tsconfig.mcp.json")]],
+  ["MCP server over stdio with the SDK client: a scheduling scenario, revertTo, fork and a restart", [at("scripts", "mcp", "scenario.ts"), "--check"]],
+  ["MCP server over stdio as raw newline-delimited JSON-RPC, and a clear refusal without Brain", [at("scripts", "mcp", "transcript.ts"), "--check"]],
 ];
 for (const [name, args] of steps) {
   console.log(`\n== ${name}`);
