@@ -21,7 +21,15 @@
         "verify_integrity",
         "changes_since",
         "revert_to",
-        "fork"
+        "fork",
+        "is_business_day",
+        "add_business_days",
+        "business_days_between",
+        "next_business_instant",
+        "previous_business_instant",
+        "add_working_time",
+        "working_time_between",
+        "working_spans"
       ]
     },
     {
@@ -212,6 +220,22 @@
             },
             "op": "createEvent",
             "uid": "hudson-av-check@acme.example"
+          },
+          {
+            "calendar": {
+              "name": "Office closures"
+            },
+            "id": "holidays",
+            "op": "addCalendar"
+          },
+          {
+            "event": {
+              "cal": "holidays",
+              "start": "20270319",
+              "title": "Spring office closure"
+            },
+            "op": "createEvent",
+            "uid": "spring-closure@acme.example"
           }
         ],
         "requestId": 3
@@ -220,9 +244,9 @@
         "ok": true,
         "value": {
           "counts": {
-            "edits": 5
+            "edits": 7
           },
-          "digest": "aef16ad1e1455ec7c03b900dbf64a007c4bb39622b19e8b592745d47badb8f22",
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
           "tx": "2"
         }
       },
@@ -314,6 +338,22 @@
             },
             "op": "createEvent",
             "uid": "hudson-av-check@acme.example"
+          },
+          {
+            "calendar": {
+              "name": "Office closures"
+            },
+            "id": "holidays",
+            "op": "addCalendar"
+          },
+          {
+            "event": {
+              "cal": "holidays",
+              "start": "20270319",
+              "title": "Spring office closure"
+            },
+            "op": "createEvent",
+            "uid": "spring-closure@acme.example"
           }
         ],
         "requestId": 3
@@ -321,7 +361,7 @@
       "outcome": {
         "ok": true,
         "value": {
-          "digest": "aef16ad1e1455ec7c03b900dbf64a007c4bb39622b19e8b592745d47badb8f22",
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
           "tx": "2"
         }
       },
@@ -577,7 +617,7 @@
       "outcome": {
         "ok": true,
         "value": {
-          "digest": "aef16ad1e1455ec7c03b900dbf64a007c4bb39622b19e8b592745d47badb8f22",
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
           "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
           "sources": [],
           "tx": "2",
@@ -621,6 +661,155 @@
       },
       "step": "free/busy for Priya and the room on Monday",
       "tool": "free_busy"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "date": "20270319",
+        "work": {
+          "holidayCals": [
+            "holidays"
+          ],
+          "owner": "mailto:oliver@acme.example"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "2",
+          "value": {
+            "businessDay": false,
+            "date": "20270319",
+            "holidays": [
+              "Spring office closure"
+            ],
+            "reason": "holiday",
+            "workingSeconds": 0
+          }
+        }
+      },
+      "step": "is Friday 19 March a business day for Oliver (his stored hours, the stored closures)?",
+      "tool": "is_business_day"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "date": "20270318",
+        "days": 1,
+        "work": {
+          "holidayCals": [
+            "holidays"
+          ],
+          "owner": "mailto:oliver@acme.example"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "2",
+          "value": {
+            "date": "20270322",
+            "holidaysSkipped": [
+              {
+                "date": "20270319",
+                "names": [
+                  "Spring office closure"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "step": "one business day after Thursday 18 March for Oliver",
+      "tool": "add_business_days"
+    },
+    {
+      "args": {
+        "calendar": "acme",
+        "instant": "20270315T120000Z",
+        "viewZone": "America/Chicago",
+        "work": {
+          "owner": "mailto:priya@acme.example"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
+          "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
+          "tx": "2",
+          "value": {
+            "local": "20270315T193000@Asia/Kolkata",
+            "utc": "20270315T140000Z",
+            "view": "20270315T090000@America/Chicago"
+          }
+        }
+      },
+      "step": "Priya's next working instant after 12:00Z, viewed in Chicago",
+      "tool": "next_business_instant"
+    },
+    {
+      "args": {
+        "duration": "PT16H",
+        "instant": "20270312T150000@America/Chicago",
+        "work": {
+          "holidays": [
+            "20270315"
+          ],
+          "zone": "America/Chicago"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "local": "20270317T150000@America/Chicago",
+          "utc": "20270317T200000Z"
+        }
+      },
+      "step": "stateless: 16 working hours from Friday 15:00 Chicago, across the DST change and a Monday holiday",
+      "tool": "add_working_time"
+    },
+    {
+      "args": {
+        "from": "20270326T120000@Europe/London",
+        "to": "20270329T120000@Europe/London",
+        "work": {
+          "zone": "Europe/London"
+        }
+      },
+      "outcome": {
+        "ok": true,
+        "value": {
+          "duration": "PT8H",
+          "seconds": 28800
+        }
+      },
+      "step": "stateless: working time from Friday noon to Monday noon in London, across its DST change",
+      "tool": "working_time_between"
+    },
+    {
+      "args": {
+        "date": "20270318",
+        "days": 1,
+        "work": {
+          "owner": "mailto:oliver@acme.example"
+        }
+      },
+      "outcome": {
+        "code": "InvalidQuery",
+        "details": {
+          "op": "addBusinessDays",
+          "reason": "needsState"
+        },
+        "message": "owner and holidayCals need a stored calendar (the businessTime read)",
+        "ok": false
+      },
+      "step": "owner without a stored calendar is refused",
+      "tool": "add_business_days"
     },
     {
       "args": {
@@ -716,7 +905,7 @@
             ],
             "tx": "3"
           },
-          "digest": "6d0b5edcc953cda22dd06da3250bf76b03e12299838f5f2b7bfaf273f53336f8",
+          "digest": "25bae0a442734999381175558c04391cdea010e0b7c8db7d1477bfa6abdb94ba",
           "previous": [
             {
               "events": {
@@ -876,7 +1065,7 @@
             ],
             "tx": "4"
           },
-          "digest": "aef16ad1e1455ec7c03b900dbf64a007c4bb39622b19e8b592745d47badb8f22",
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
           "tx": "4"
         }
       },
@@ -967,7 +1156,7 @@
       "outcome": {
         "ok": true,
         "value": {
-          "digest": "aef16ad1e1455ec7c03b900dbf64a007c4bb39622b19e8b592745d47badb8f22",
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
           "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
           "sourceTx": "4",
           "tx": "0"
@@ -1059,8 +1248,8 @@
       "outcome": {
         "ok": true,
         "value": {
-          "bytes": 1161,
-          "events": 2,
+          "bytes": 1306,
+          "events": 3,
           "next": null,
           "tx": "4"
         }
@@ -1096,11 +1285,11 @@
           "issues": [],
           "limits": {
             "bytes": {
-              "actual": 1393,
+              "actual": 1531,
               "max": 3145728
             },
             "events": {
-              "actual": 3,
+              "actual": 4,
               "max": 4000
             }
           },
@@ -1146,6 +1335,11 @@
           ],
           "calendars": [
             {
+              "events": 1,
+              "id": "holidays",
+              "name": "Office closures"
+            },
+            {
               "events": 3,
               "id": "team",
               "name": "Team"
@@ -1153,8 +1347,8 @@
           ],
           "counts": {
             "availability": 3,
-            "calendars": 1,
-            "events": 3,
+            "calendars": 2,
+            "events": 4,
             "overrides": 0,
             "recurring": 2,
             "resources": 1
@@ -1180,6 +1374,12 @@
               "start": "20270315T090000@America/Chicago",
               "title": "Hudson AV check",
               "uid": "hudson-av-check@acme.example"
+            },
+            {
+              "cal": "holidays",
+              "start": "20270319",
+              "title": "Spring office closure",
+              "uid": "spring-closure@acme.example"
             }
           ],
           "participants": [
@@ -1200,7 +1400,8 @@
             "expand",
             "freeBusy",
             "findSlots",
-            "exportIcs"
+            "exportIcs",
+            "businessTime"
           ],
           "resources": [
             {
@@ -1211,8 +1412,8 @@
             }
           ],
           "size": {
-            "bytes": 1393,
-            "events": 3,
+            "bytes": 1531,
+            "events": 4,
             "maxBytes": 3145728,
             "maxEvents": 4000
           },
@@ -1229,7 +1430,7 @@
       "outcome": {
         "ok": true,
         "value": {
-          "digest": "aef16ad1e1455ec7c03b900dbf64a007c4bb39622b19e8b592745d47badb8f22",
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
           "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
           "tx": "4"
         }
@@ -1262,7 +1463,7 @@
       "outcome": {
         "ok": true,
         "value": {
-          "digest": "aef16ad1e1455ec7c03b900dbf64a007c4bb39622b19e8b592745d47badb8f22",
+          "digest": "b33ab6238052b990b015290ae2ee23247c1c2cba17ec4d1c72bbddf206f2bb69",
           "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
           "tx": "4"
         }
@@ -1298,7 +1499,7 @@
         "ok": true,
         "value": {
           "counts": {
-            "edits": 7
+            "edits": 9
           },
           "tx": "5"
         }

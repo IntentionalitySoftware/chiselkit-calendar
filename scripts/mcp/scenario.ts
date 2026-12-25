@@ -46,7 +46,7 @@ try {
   const info = client.getServerVersion();
   const tools = (await client.listTools()).tools;
   steps.push({ step: "initialize and tools/list", server: info, tools: tools.map((t) => t.name) });
-  for (const name of ["create_calendar", "import_ics", "export_ics", "apply_edits", "expand", "free_busy", "find_slots", "describe", "trace_instance", "verify_integrity", "changes_since", "revert_to", "fork", "head"])
+  for (const name of ["create_calendar", "import_ics", "export_ics", "apply_edits", "expand", "free_busy", "find_slots", "describe", "trace_instance", "verify_integrity", "changes_since", "revert_to", "fork", "head", "is_business_day", "add_business_days", "business_days_between", "next_business_instant", "previous_business_instant", "add_working_time", "working_time_between", "working_spans"])
     assert.ok(tools.some((t) => t.name === name), `tools/list has ${name}`);
   for (const t of tools) assert.equal(t.inputSchema.type, "object");
 
@@ -83,6 +83,22 @@ try {
 
   const fb = ok(await callTool(client, "free_busy", { calendar: CAL, who: ["mailto:priya@acme.example", "room-hudson"], window: { from: "20270315", to: "20270316" } }, "free/busy for Priya and the room on Monday"), "freeBusy");
   assert.equal(fb.value.busy.length, 2);
+
+  const oliverDays = { owner: "mailto:oliver@acme.example", holidayCals: ["holidays"] };
+  const closed = ok(await callTool(client, "is_business_day", { calendar: CAL, work: oliverDays, date: "20270319" }, "is Friday 19 March a business day for Oliver (his stored hours, the stored closures)?"), "isBusinessDay");
+  assert.equal(closed.value.businessDay, false);
+  assert.equal(closed.value.reason, "holiday");
+  const nextDay = ok(await callTool(client, "add_business_days", { calendar: CAL, work: oliverDays, date: "20270318", days: 1 }, "one business day after Thursday 18 March for Oliver"), "addBusinessDays");
+  assert.equal(nextDay.value.date, "20270322", "Friday is closed and the weekend is outside his hours");
+  const priyaNext = ok(await callTool(client, "next_business_instant", { calendar: CAL, work: { owner: "mailto:priya@acme.example" }, instant: "20270315T120000Z", viewZone: "America/Chicago" }, "Priya's next working instant after 12:00Z, viewed in Chicago"), "nextBusinessInstant");
+  assert.deepEqual(priyaNext.value, { local: "20270315T193000@Asia/Kolkata", utc: "20270315T140000Z", view: "20270315T090000@America/Chicago" });
+  const due = ok(await callTool(client, "add_working_time", { work: { zone: "America/Chicago", holidays: ["20270315"] }, instant: "20270312T150000@America/Chicago", duration: "PT16H" }, "stateless: 16 working hours from Friday 15:00 Chicago, across the DST change and a Monday holiday"), "addWorkingTime");
+  assert.deepEqual(due, { local: "20270317T150000@America/Chicago", utc: "20270317T200000Z" });
+  const hours = ok(await callTool(client, "working_time_between", { work: { zone: "Europe/London" }, from: "20270326T120000@Europe/London", to: "20270329T120000@Europe/London" }, "stateless: working time from Friday noon to Monday noon in London, across its DST change"), "workingTimeBetween");
+  assert.equal(hours.seconds, 8 * 3600);
+  const needsState = await callTool(client, "add_business_days", { work: { owner: "mailto:oliver@acme.example" }, date: "20270318", days: 1 }, "owner without a stored calendar is refused");
+  assert.equal(needsState.code, "InvalidQuery");
+  assert.equal(needsState.details.reason, "needsState");
 
   const before = team.tx;
   const moved = ok(await callTool(client, "apply_edits", { calendar: CAL, requestId: 4, baseTx: before, edits: [{ op: "moveInstance", uid: "team-sync@acme.example", recurrenceId: "20270316T090000@America/Chicago", start: "20270316T110000@America/Chicago" }] }, "move Tuesday's team sync to 11:00", (o) => ({ ok: o.ok, value: { tx: o.value.tx, digest: o.value.digest, changes: o.value.changes, previous: o.value.previous } })), "move");

@@ -73,7 +73,7 @@ copying it while no server is running.
 
 ## Tools
 
-Every tool except `create_calendar` takes `calendar`, the id that `create_calendar` was given. Inputs
+Every tool except `create_calendar` and the business-day tools requires `calendar`, the id that `create_calendar` was given. Inputs
 use the contract's Zod schemas (`contract/source.ts`), which `tools/list` advertises as JSON Schema.
 Times are CalTime text: `YYYYMMDD`, `YYYYMMDDTHHMMSSZ` or `YYYYMMDDTHHMMSS@Zone`.
 
@@ -93,6 +93,21 @@ Times are CalTime text: `YYYYMMDD`, `YYYYMMDDTHHMMSSZ` or `YYYYMMDDTHHMMSS@Zone`
 | `changes_since` | `changesSince` | |
 | `revert_to` | `revertTo` | `requestId`, `tx` |
 | `fork` | `fork` | `requestId`, optional `at`, `target` (the new calendar id) |
+| `is_business_day` | `businessTime` `isBusinessDay` | `date` |
+| `add_business_days` | `addBusinessDays` | `date`, `days` (spreadsheet WORKDAY) |
+| `business_days_between` | `businessDaysBetween` | `from`, `to`, `inclusive?` |
+| `next_business_instant` | `nextBusinessInstant` | `instant`, `viewZone?` |
+| `previous_business_instant` | `previousBusinessInstant` | `instant`, `viewZone?` |
+| `add_working_time` | `addWorkingTime` | `instant`, `duration`, `viewZone?` |
+| `working_time_between` | `workingTimeBetween` | `from`, `to` |
+| `working_spans` | `workingSpans` | `window`, `viewZone?` |
+
+The eight business-day tools take `work`, the kit's `WorkCalendar`: zone, windows, weekend, holidays and
+`.ics` overlays ([business-days.md](business-days.md)). The kit names that field `calendar`, but in these
+tools `calendar` is the stored calendar id, as everywhere else. `calendar` and `at` are optional here.
+Without them the stateless function runs. With them the op runs as the `businessTime` read on that
+calendar at that tx, so `work.owner` takes a person's stored working hours and `work.holidayCals` takes
+stored sub-calendars as closures.
 
 The tools that write take a `requestId`: a new positive integer for each distinct write. Retrying the
 same write with the same `requestId` returns the first receipt, and reusing one for a different write
@@ -120,7 +135,7 @@ adds two:
 
 The result cap exists because a result travels twice, as text and as `structuredContent`, inside the
 SDK's 10 MB stdio frame. The largest realistic answers fit under it: a full `freeBusy` at 50,000
-intervals is about 3.5 MB, and an `.ics` page is at most 1 MB. `tools/list` is about 44 KB, most of
+intervals is about 3.5 MB, and an `.ics` page is at most 1 MB. `tools/list` is about 64 KB, most of
 it the edit schema of `apply_edits`.
 
 ## How it is checked
@@ -134,7 +149,7 @@ proofs against the server binary. Each writes a committed file, which must repro
   02:30 Chicago series and a weekly sync with a Zoom URL. A week expanded across 14 March 2027 shows
   the 02:30 instance skipped ([D1](deviations.md#d1--nonexistent-local-times-spring-forward-gap)), and
   `trace_instance` says why. The scenario continues with `find_slots` for Chicago, London and Kolkata
-  plus a room, a move, a stale `baseTx` conflict and `revert_to`, followed by `changes_since`, a
+  plus a room. Business-day steps use a stored owner's hours and closures, and stateless work calendars across the DST changes. Then come a move, a stale `baseTx` conflict and `revert_to`, followed by `changes_since`, a
   forked what-if and a paged export. Finally the server is restarted on the same data directory, which
   returns the same head, and a `revert_to` runs across the restart.
 - `scripts/mcp/transcript.ts` speaks newline-delimited JSON-RPC to the server's stdin and stdout

@@ -586,7 +586,7 @@ Every tool adds `calendar`. Because the server issues the contexts:
 
 `create_calendar` takes `zone` and optional `cals` instead of a whole state (it creates
 `emptyState(zone)` with those sub-calendars). `import_ics` flattens the `importIcs` edit into the tool's
-own fields. Every other field is the contract's, unchanged.
+own fields. The business-day tools name the kit's `WorkCalendar` field `work`, because `calendar` is the stored calendar id. With `calendar` they run the `businessTime` read, and without it the stateless function. Every other field is the contract's, unchanged.
 
 ### MC4 — A 4 MiB cap on one tool result
 
@@ -605,7 +605,7 @@ accept ISC instead, remove the override and the shim, and add ISC to `scripts/li
 
 ### MC6 — Not every contract method is a tool
 
-`read` (the raw state), `lastEdited`, `destroy` and `migrate` are not exposed:
+`read` (the raw state), `lastEdited`, `destroy` and `migrate` are not exposed (`businessTime` is, as eight tools):
 
 - `describe` and `export_ics` cover reading;
 - a tombstone is irreversible, which is too sharp for an agent tool;

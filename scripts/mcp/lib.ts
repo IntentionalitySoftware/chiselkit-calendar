@@ -59,4 +59,6 @@ export const TEAM_EDITS = [
   { op: "setAvailability", owner: "mailto:priya@acme.example", availability: { zone: "Asia/Kolkata", windows: [{ days: weekdays, from: "1930", to: "2230" }] } },
   { op: "addResource", id: "room-hudson", resource: { name: "Hudson", kind: "room", capacity: 8 } },
   { op: "createEvent", uid: "hudson-av-check@acme.example", event: { cal: "team", start: "20270315T090000@America/Chicago", dur: "PT1H", title: "Hudson AV check", res: ["room-hudson"] } },
+  { op: "addCalendar", id: "holidays", calendar: { name: "Office closures" } },
+  { op: "createEvent", uid: "spring-closure@acme.example", event: { cal: "holidays", start: "20270319", title: "Spring office closure" } },
 ];
