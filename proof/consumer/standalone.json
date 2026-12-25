@@ -1,11 +1,11 @@
 {
   "isolation": {
-    "checkedFiles": 190,
+    "checkedFiles": 191,
     "installed": [
       "node_modules/@chiselkit/calendar",
       "node_modules/zod"
     ],
-    "packageFiles": 75,
+    "packageFiles": 77,
     "typecheck": "strict, exactOptionalPropertyTypes, skipLibCheck false, no ambient types except a URL declaration zod needs",
     "zod": "zod-4.6.7.tgz"
   },

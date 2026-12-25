@@ -55,6 +55,7 @@
       },
       "schemaChecked": [
         "apply",
+        "businessTime",
         "changesSince",
         "create",
         "describe",
@@ -112,6 +113,14 @@
         ]
       },
       "at": {
+        "businessTime@5": {
+          "tx": "5",
+          "value": "aa826f0ef10c7739"
+        },
+        "businessTime@head": {
+          "tx": "15",
+          "value": "aa826f0ef10c7739"
+        },
         "expand@5": {
           "tx": "5",
           "value": "e651acd2efe08426"

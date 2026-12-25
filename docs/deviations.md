@@ -506,6 +506,54 @@ reads as destroyed.
   `idFromString` or `newUniqueId`. The release check, `scripts/brain/rpc-surface.ts` (an artifact woken cold
   through `idFromString`) and `scripts/brain/surface.test.ts` refuse a build without the gate.
 
+## Business days and working time (CHIS-251)
+
+These functions have no RFC counterpart. Where spreadsheets, numpy and calendar tools differ, the
+entries record the choice; [business-days.md](business-days.md) has the full conventions. Decided by the
+builder (CHIS-251) for review.
+
+### BD1 — A business day is a day with working time left
+
+A day is a business day when its windows minus closures leave any working time. A timed closure (12:00–17:00
+on Christmas Eve) keeps it a business day with less working time; an all-day closure or a listed holiday
+removes it. WORKDAY and numpy have no partial holidays. Counting a shortened day is how offices count
+business days, and the oracle corpus uses whole-day holidays only.
+
+### BD2 — Working-time arithmetic stops at span edges
+
+`addWorkingTime` that lands exactly at the end of a span returns that end (17:00), not the next span's start
+(09:00 the next working day). Going backward, it stops at a span's start. Both are the same point in working
+time; the edge is the one a person names. `previousBusinessInstant` likewise counts a span's end as its own.
+
+### BD3 — Working durations are exact; days are refused
+
+`addWorkingTime` refuses durations with weeks or days (`InvalidQuery`, `reason: "nominalDuration"`). "P1D" of
+working time could mean 24 working hours or one business day. `addBusinessDays` answers the second, and
+the caller writes the first as `PT24H`.
+
+### BD4 — Overlay events close time whatever their TRANSP
+
+Holiday feeds publish holidays as `TRANSP:TRANSPARENT` so they do not block free/busy. In an overlay, and
+in a stored calendar named in `holidayCals`, every instance that is not `STATUS:CANCELLED` is a closure.
+
+### BD5 — No invented observed days
+
+A holiday that falls on a weekend closes only that weekend day. Observed-day rules differ by country and
+employer, so the engine applies none: an observed Friday or Monday is a closure only when the data says so
+(a dated event in the overlay or an entry in `holidays`). The Christmas 2027 test pins this.
+
+### BD6 — `businessDaysBetween` counts `from`, not `to`; NETWORKDAYS on request
+
+The default follows numpy `busday_count`: `[from, to)`, and when `to` is earlier, minus the count of
+`(to, from]`. So the count always includes `from` and excludes `to`, and `businessDaysBetween(d, addBusinessDays(d,
+n)) = n` for a business day `d` in either direction. `inclusive: true` gives Excel NETWORKDAYS (both ends;
+negated when reversed). The numpy oracle checks both.
+
+### BD7 — A local day that does not exist has no working time
+
+A local date the zone skips entirely (Pacific/Apia's 2011-12-30) has zero length and is never a business day;
+numpy, which has no zones, would count it. Listed, not gated: no plausible deadline falls on such a date.
+
 ## Known gaps (realism rule: listed, not gated)
 
 - Rejected with `InvalidRecurrence` rather than expanded: BYWEEKNO outside YEARLY, BYSECOND=60, a

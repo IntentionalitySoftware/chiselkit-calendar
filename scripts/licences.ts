@@ -14,10 +14,11 @@ for (const [path, entry] of Object.entries(lock.packages)) {
 }
 
 const oracle = readJson<{ packages: Record<string, { version: string; license: string }> }>(at("oracle", "LICENSES.json"));
-const uvLock = readFileSync(at("oracle", "uv.lock"), "utf8");
-const locked = [...uvLock.matchAll(/\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"/g)].map((m) => [m[1] as string, m[2] as string] as const);
+const locked = [at("oracle", "uv.lock"), at("oracle", "business", "uv.lock")].flatMap((path) =>
+  [...readFileSync(path, "utf8").matchAll(/\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"/g)].map((m) => [m[1] as string, m[2] as string] as const),
+);
 for (const [name, version] of locked) {
-  if (name === "chiselkit-calendar-oracle") continue;
+  if (name === "chiselkit-calendar-oracle" || name === "chiselkit-calendar-business-oracle") continue;
   const entry = oracle.packages[name];
   if (!entry) problems.push(`oracle ${name}@${version}: not reviewed in oracle/LICENSES.json`);
   else if (entry.version !== version) problems.push(`oracle ${name}: locked ${version}, reviewed ${entry.version}`);
@@ -25,4 +26,4 @@ for (const [name, version] of locked) {
 }
 
 if (problems.length) fail(problems.join("\n"));
-console.log(`licences: ${npm} npm packages are MIT or Apache-2.0; ${locked.length - 1} oracle packages reviewed`);
+console.log(`licences: ${npm} npm packages are MIT or Apache-2.0; ${locked.length - 2} oracle packages reviewed`);

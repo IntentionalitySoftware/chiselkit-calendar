@@ -8,6 +8,7 @@ import { BRAIN_COMMIT, ENGINE } from "../src/engine.ts";
 import { ERROR_CODES as KIT_ERROR_CODES } from "../src/errors.ts";
 import { CONFLICT_HORIZON_DAYS, TraceQuery } from "../src/inspect.ts";
 import { LIMITS as KIT_LIMITS } from "../src/limits.ts";
+import { BusinessQuery } from "../src/business.ts";
 import { ExternalInterval, FindSlotsQuery, FreeBusyQuery, PreferredRange, ReadQuery, ReadWindow } from "../src/read.ts";
 import * as S from "../src/schema.ts";
 
@@ -138,6 +139,23 @@ export const FindSlotsResult = z
       .strict(),
   })
   .strict();
+/** A business-time instant: in the work calendar's zone, in UTC, and in viewZone when asked. */
+const BusinessPoint = z.object({ local: S.CalTime, utc: Utc, view: opt(S.CalTime) }).strict();
+const BusinessSpan = z.object({ from: S.CalTime, to: S.CalTime, viewFrom: opt(S.CalTime), viewTo: opt(S.CalTime) }).strict();
+/** The answer of one businessTime op (docs/business-days.md). */
+export const BusinessTimeResult = z.union([
+  z.object({ date: S.CalTime, businessDay: z.boolean(), reason: z.enum(["workday", "holiday", "weekend", "nonWorkingDay"]), holidays: z.array(z.string()), workingSeconds: count }).strict(),
+  z.object({ date: S.CalTime, holidaysSkipped: z.array(z.object({ date: S.CalTime, names: z.array(z.string()) }).strict()) }).strict(),
+  z.object({ days: z.number().int() }).strict(),
+  BusinessPoint,
+  z.object({ seconds: z.number().int(), duration: S.Duration }).strict(),
+  z.object({ zone: S.ZoneName, spans: z.array(BusinessSpan), closures: z.array(BusinessSpan.extend({ name: opt(z.string()) }).strict()), seconds: count }).strict(),
+]);
+/** businessTime input: one BusinessQuery op plus an optional tx. */
+export const BusinessTimeInput = z.discriminatedUnion(
+  "op",
+  BusinessQuery.options.map((o) => o.extend({ at: opt(Tx) }).strict()) as unknown as [z.ZodObject, ...z.ZodObject[]],
+);
 export const ExportIcsPage = z.object({ ics: z.string(), bytes: count, events: count, next: z.string().nullable() }).strict();
 
 const Issue = z.looseObject({ code: z.string() });
@@ -217,6 +235,7 @@ export const METHODS = {
   freeBusy: m("read", false, queryOf(FreeBusyQuery).extend({ ...at, ...sources }).strict(), across(FreeBusyResult), "Busy (BUSY, BUSY-TENTATIVE) and unavailable time per participant or resource, optionally with busy time from other calendar artifacts."),
   findSlots: m("read", false, queryOf(FindSlotsQuery).extend({ ...at, ...sources }).strict(), across(FindSlotsResult), "Ranked meeting times for required and optional participants and resources."),
   exportIcs: m("read", false, z.object({ ...at, cal: opt(S.Id), after: opt(z.string().min(1).max(KIT_LIMITS.maxIdLength)), maxBytes: opt(z.number().int().min(4096).max(KIT_LIMITS.maxIcsBytes)), clockMs: opt(z.number().int()) }).strict(), read(ExportIcsPage), "One page of iCalendar text; pass the returned tx as at and next as after for the next page."),
+  businessTime: m("read", false, BusinessTimeInput, read(BusinessTimeResult), "Business-day and working-time arithmetic (op: isBusinessDay, addBusinessDays, businessDaysBetween, nextBusinessInstant, previousBusinessInstant, addWorkingTime, workingTimeBetween, workingSpans) on a work calendar; owner and holidayCals read this calendar's availability and stored holiday calendars."),
   migrate: m(
     "upgrade",
     true,

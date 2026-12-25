@@ -43,6 +43,8 @@
     "prove:brain": "node scripts/brain/proofs.ts",
     "measure:brain": "node scripts/brain/measure.ts",
     "measure:slots": "node scripts/slots-measure.ts",
+    "measure:business": "node scripts/business-measure.ts",
+    "business:oracle": "node scripts/business-oracle.ts",
     "slots:hosts": "node scripts/slots-hosts.ts",
     "build:pkg": "node scripts/build-pkg.ts",
     "prepack": "node scripts/build-pkg.ts",

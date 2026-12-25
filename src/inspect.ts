@@ -50,7 +50,7 @@ export function describe(state: State, budget: number): Outcome<J> {
   const core: { [k: string]: J } = {
     engine: ENGINE.version,
     zone: state.zone,
-    reads: ["expand", "freeBusy", "findSlots", "exportIcs"],
+    reads: ["expand", "freeBusy", "findSlots", "exportIcs", "businessTime"],
     counts: { calendars: Object.keys(state.cals).length, events: events.length, recurring, overrides, resources: Object.keys(state.res).length, availability: Object.keys(state.avail).length },
     size: { bytes: canonicalBytes(state), maxBytes: LIMITS.maxStateBytes, events: events.length, maxEvents: LIMITS.maxEvents },
   };

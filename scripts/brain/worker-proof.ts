@@ -35,6 +35,13 @@ const READS = {
   freeBusy: { who: ["mailto:alex@acme.example", "room-a", "room-b"], window: { from: `20270101T000000@${C}`, to: `20270501T000000@${C}` } },
   findSlots: { window: { from: `20270405T000000@${C}`, to: `20270410T000000@${C}` }, duration: "PT1H", required: ["mailto:alex@acme.example"], optional: ["mailto:jo@acme.example", "mailto:sam@acme.example"], resources: [{ anyOf: ["room-b", "room-a"] }], bufferAfter: "PT10M", earliest: "0800", latest: "1800", maxResults: 5 },
   exportIcs: { maxBytes: 8192 },
+  businessTime: {
+    op: "addWorkingTime",
+    calendar: { owner: "mailto:alex@acme.example", ics: [["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//chiselkit//worker proof//EN", "BEGIN:VEVENT", "UID:mlk", "DTSTAMP:20260101T000000Z", "DTSTART;VALUE=DATE:20260119", "RRULE:FREQ=YEARLY;BYMONTH=1;BYDAY=3MO", "SUMMARY:Martin Luther King Jr. Day", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")] },
+    instant: `20270115T150000@${C}`,
+    duration: "PT16H",
+    viewZone: "Europe/London",
+  },
 } as const;
 
 function proxy(host: Host): any {
@@ -113,7 +120,7 @@ try {
   record("verifyIntegrity", await worker.call("verifyIntegrity", {}));
   record("lastEdited", await worker.call("lastEdited", {}));
   record("changesSince", await worker.call("changesSince", { tx: "10" }));
-  for (const m of ["expand", "freeBusy", "findSlots", "exportIcs"] as const) seen[m] = "ok";
+  for (const m of ["expand", "freeBusy", "findSlots", "exportIcs", "businessTime"] as const) seen[m] = "ok";
   const scratch = context("scratch-calendar");
   record("create", await worker.call("create", { state: emptyState("Europe/London") }, scratch));
   const applied = await worker.call("apply", { requestId: 1, edits: [{ op: "addCalendar", id: "x", calendar: { name: "X" } }] }, scratch);
@@ -186,7 +193,7 @@ try {
       process.exitCode = 1;
     }
   } else writeFileSync(path, text);
-  if (!process.exitCode) console.log(`worker proof: 4 reads x 2 tx equal Node, sources fan-out equals readCalendarAcross, ${Object.keys(seen).length} methods schema-checked, tenancy and limits hold`);
+  if (!process.exitCode) console.log(`worker proof: ${Object.keys(READS).length} reads x 2 tx equal Node, sources fan-out equals readCalendarAcross, ${Object.keys(seen).length} methods schema-checked, tenancy and limits hold`);
 } finally {
   for (const h of hosts) await h.stop().catch(() => {});
   rmSync(tmp, { recursive: true, force: true });

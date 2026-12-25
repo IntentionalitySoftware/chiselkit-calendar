@@ -5,7 +5,8 @@
 // npm run verify) fails when the committed files differ from a fresh generation.
 import { readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
-import { BRAIN_LIMITS, ERRORS, LIMITS, METHODS, Actor, BusySource, CalendarContext, ChangeSet, DescribeResult, ExpandResult, ExportIcsPage, FindSlotsResult, FreeBusyResult, Instance, IntegrityReport, Revision, TraceResult, Tx, Written } from "../contract/source.ts";
+import { BRAIN_LIMITS, ERRORS, LIMITS, METHODS, Actor, BusinessTimeResult, BusySource, CalendarContext, ChangeSet, DescribeResult, ExpandResult, ExportIcsPage, FindSlotsResult, FreeBusyResult, Instance, IntegrityReport, Revision, TraceResult, Tx, Written } from "../contract/source.ts";
+import { WorkCalendar } from "../src/business.ts";
 import { ENGINE, STATE_VERSION } from "../src/engine.ts";
 import { TraceQuery } from "../src/inspect.ts";
 import { ExternalInterval, PreferredRange, ReadWindow } from "../src/read.ts";
@@ -63,6 +64,8 @@ const named: [string, z.ZodType][] = [
   ["FreeBusyResult", FreeBusyResult],
   ["FindSlotsResult", FindSlotsResult],
   ["ExportIcsPage", ExportIcsPage],
+  ["WorkCalendar", WorkCalendar],
+  ["BusinessTimeResult", BusinessTimeResult],
   ["IntegrityReport", IntegrityReport],
   ["DescribeResult", DescribeResult],
   ["TraceResult", TraceResult],

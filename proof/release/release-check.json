@@ -36,7 +36,7 @@
     "staging": "chiselkit-staging-calendar",
     "workers_dev": false
   },
-  "contractSha256": "0e5a3caf396a82c08eaa7e3262077c72ac611aca0c60c28a68c2d1140a93b4ba",
+  "contractSha256": "b86e16c0ba8e581c5ae2623be1a2dfa0dcde9cd8d59eb8fac548e7b76268654f",
   "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
   "problems": [],
   "runtime": {
@@ -94,9 +94,10 @@
     },
     "methods": {
       "badContext": "InvalidContext",
-      "count": 17,
+      "count": 18,
       "onMissingArtifact": {
         "apply": "ArtifactNotFound",
+        "businessTime": "ArtifactNotFound",
         "changesSince": "ArtifactNotFound",
         "create": "InvalidRequest",
         "describe": "ArtifactNotFound",
@@ -211,6 +212,7 @@
       "Calendars": {
         "exposed": [
           "apply",
+          "businessTime",
           "changesSince",
           "create",
           "describe",
@@ -235,6 +237,7 @@
             "level": "Calendars",
             "names": [
               "apply",
+              "businessTime",
               "changesSince",
               "create",
               "describe",

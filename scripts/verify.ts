@@ -13,6 +13,7 @@ const steps: [string, string, string[]][] = [
   node("test/size/measure.ts", "--check"),
   node("scripts/ics-measure.ts", "--check"),
   node("scripts/ics-oracle.ts", "--check"),
+  node("scripts/business-oracle.ts", "--check"),
   ["unit tests", process.execPath, ["--test", "test/**/*.test.ts"]],
   node("scripts/slots-hosts.ts", "--check"),
   node("scripts/release-check.ts", "--self-test"),

@@ -23,7 +23,7 @@ import type { State } from "../src/schema.ts";
 import { z } from "zod";
 
 type Outcome = { ok: true; value: unknown } | { ok: false; code: string; message: string; details?: Record<string, unknown> };
-type ReadMethod = "expand" | "freeBusy" | "findSlots" | "exportIcs";
+type ReadMethod = "expand" | "freeBusy" | "findSlots" | "exportIcs" | "businessTime";
 type Fault = "throw" | "reset";
 
 /** Test-only binding (the local workerd test artifact): a fixed Brain clock and seed, and fault injection. Never deployed (release check). */
@@ -240,6 +240,9 @@ export class Calendars extends WorkerEntrypoint<Env> implements C.CalendarsContr
   }
   exportIcs(ctx: C.CalendarContext, input: C.ExportIcsInput) {
     return readCall<C.ExportIcsValue>(this.env, "exportIcs", ctx, input);
+  }
+  businessTime(ctx: C.CalendarContext, input: C.BusinessTimeInput) {
+    return readCall<C.BusinessTimeValue>(this.env, "businessTime", ctx, input);
   }
   migrate(ctx: C.CalendarContext, input: C.MigrateInput) {
     return route(this.env, "migrate", ctx, input, (stub, c, i) => stub.migrate(c, i)) as Promise<C.Outcome<C.MigrateValue>>;

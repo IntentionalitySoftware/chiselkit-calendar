@@ -1,0 +1,152 @@
+{
+  "node": "v24.22.3",
+  "cpu": "AMD EPYC",
+  "cores": 4,
+  "note": "Single-threaded wall time per call, in process (no Brain, no Worker). firstMs includes JIT warm-up.",
+  "cases": [
+    {
+      "name": "typical: isBusinessDay (US overlay)",
+      "outcome": "ok",
+      "firstMs": 16.82,
+      "medianMs": 0.6,
+      "maxMs": 1.58,
+      "runs": 50
+    },
+    {
+      "name": "typical: addBusinessDays 10 (US overlay)",
+      "outcome": "ok",
+      "firstMs": 5.83,
+      "medianMs": 1.69,
+      "maxMs": 13.1,
+      "runs": 50
+    },
+    {
+      "name": "typical: businessDaysBetween one quarter",
+      "outcome": "ok",
+      "firstMs": 0.51,
+      "medianMs": 0.37,
+      "maxMs": 1,
+      "runs": 50
+    },
+    {
+      "name": "typical: addWorkingTime PT16H",
+      "outcome": "ok",
+      "firstMs": 0.94,
+      "medianMs": 0.42,
+      "maxMs": 1.16,
+      "runs": 50
+    },
+    {
+      "name": "typical: workingTimeBetween one month",
+      "outcome": "ok",
+      "firstMs": 0.68,
+      "medianMs": 0.32,
+      "maxMs": 0.76,
+      "runs": 50
+    },
+    {
+      "name": "typical: nextBusinessInstant",
+      "outcome": "ok",
+      "firstMs": 0.77,
+      "medianMs": 0.35,
+      "maxMs": 0.91,
+      "runs": 50
+    },
+    {
+      "name": "typical: workingSpans one week",
+      "outcome": "ok",
+      "firstMs": 0.44,
+      "medianMs": 0.31,
+      "maxMs": 0.89,
+      "runs": 50
+    },
+    {
+      "name": "limit: addBusinessDays maxBusinessDays (5,000, US overlay)",
+      "outcome": "ok",
+      "firstMs": 28.23,
+      "medianMs": 11.81,
+      "maxMs": 22.48,
+      "runs": 50
+    },
+    {
+      "name": "limit: addBusinessDays -5,000 (US overlay)",
+      "outcome": "ok",
+      "firstMs": 16.91,
+      "medianMs": 17.9,
+      "maxMs": 19.87,
+      "runs": 50
+    },
+    {
+      "name": "limit: businessDaysBetween maxBusinessSearchDays (7,320 days)",
+      "outcome": "ok",
+      "firstMs": 17.79,
+      "medianMs": 18.78,
+      "maxMs": 20.19,
+      "runs": 50
+    },
+    {
+      "name": "limit: workingTimeBetween 7,320 days",
+      "outcome": "ok",
+      "firstMs": 7.81,
+      "medianMs": 6.38,
+      "maxMs": 7.35,
+      "runs": 50
+    },
+    {
+      "name": "limit: addWorkingTime about 19.5 years of hours (PT40000H)",
+      "outcome": "ok",
+      "firstMs": 5.06,
+      "medianMs": 6.02,
+      "maxMs": 14.24,
+      "runs": 50
+    },
+    {
+      "name": "limit: workingSpans maxWorkingSpansDays (366 days)",
+      "outcome": "ok",
+      "firstMs": 1.31,
+      "medianMs": 0.78,
+      "maxMs": 1.36,
+      "runs": 50
+    },
+    {
+      "name": "limit: search horizon exhausted (QueryTooLarge)",
+      "outcome": "QueryTooLarge",
+      "firstMs": 6.59,
+      "medianMs": 3,
+      "maxMs": 4.32,
+      "runs": 50
+    },
+    {
+      "name": "limit: maxHolidays (10,000 dates), addBusinessDays 250",
+      "outcome": "ok",
+      "firstMs": 13.24,
+      "medianMs": 6.11,
+      "maxMs": 9.7,
+      "runs": 50
+    },
+    {
+      "name": "limit: overlay at maxIcsBytes (6186 closures), isBusinessDay",
+      "outcome": "ok",
+      "firstMs": 190.08,
+      "medianMs": 143.74,
+      "maxMs": 177.31,
+      "runs": 11
+    },
+    {
+      "name": "limit: overlay at maxIcsBytes, addBusinessDays 1,000",
+      "outcome": "ok",
+      "firstMs": 201.44,
+      "medianMs": 164.28,
+      "maxMs": 189.28,
+      "runs": 10
+    },
+    {
+      "name": "limit: 16 overlays (US holidays x16), addBusinessDays 250",
+      "outcome": "ok",
+      "firstMs": 12.48,
+      "medianMs": 4.06,
+      "maxMs": 7.67,
+      "runs": 50
+    }
+  ]
+}

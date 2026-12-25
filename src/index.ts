@@ -30,6 +30,29 @@ export { ExternalInterval, FindSlotsQuery, FreeBusyQuery, PreferredRange, ReadQu
 export { computeBusy, type Busy, type BusyType, type ExternalBusy } from "./freebusy.ts";
 export { availabilityOf, findSlots, type SlotRequest } from "./slots.ts";
 export { availableSpans, gridInstants, wallSpans, weeklySpans, type Span } from "./spans.ts";
+export {
+  AddBusinessDaysQuery,
+  AddWorkingTimeQuery,
+  BUSINESS_OPS,
+  BusinessDaysBetweenQuery,
+  BusinessQuery,
+  IsBusinessDayQuery,
+  NextBusinessInstantQuery,
+  PreviousBusinessInstantQuery,
+  WorkCalendar,
+  WorkingSpansQuery,
+  WorkingTimeBetweenQuery,
+  addBusinessDays,
+  addWorkingTime,
+  businessDaysBetween,
+  businessTime,
+  isBusinessDay,
+  nextBusinessInstant,
+  previousBusinessInstant,
+  workingSpans,
+  workingTimeBetween,
+  type BusinessOp,
+} from "./business.ts";
 export { affectedWindow, seriesSpan, type AffectedWindow } from "./window.ts";
 export * from "./time/index.ts";
 export * from "./recur/index.ts";

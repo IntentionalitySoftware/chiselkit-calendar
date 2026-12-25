@@ -1,6 +1,7 @@
 {
-  "note": "Python packages in the external oracle environment (oracle/uv.lock). They run only as a separate test process; nothing here is vendored into or imported by the TypeScript kit. LGPL packages are allowed only in this role (ChiselKit standard, licence discipline).",
+  "note": "Python packages in the external oracle environments (oracle/uv.lock and oracle/business/uv.lock). They run only as a separate test process; nothing here is vendored into or imported by the TypeScript kit. LGPL packages are allowed only in this role (ChiselKit standard, licence discipline).",
   "packages": {
+    "numpy": { "version": "2.5.5", "license": "BSD-3-Clause", "role": "business-day oracle (oracle/business/uv.lock); bundled third-party code is under permissive licences listed in its LICENSE.txt" },
     "icalendar": { "version": "7.3.3", "license": "BSD-2-Clause", "role": "oracle" },
     "python-dateutil": { "version": "4.0.0", "license": "BSD-3-Clause", "role": "oracle" },
     "recurring-ical-events": { "version": "3.10.3", "license": "LGPL-3.0-or-later", "role": "external test oracle only" },
