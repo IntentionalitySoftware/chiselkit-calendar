@@ -36,7 +36,7 @@
     "staging": "chiselkit-staging-calendar",
     "workers_dev": false
   },
-  "contractSha256": "b86e16c0ba8e581c5ae2623be1a2dfa0dcde9cd8d59eb8fac548e7b76268654f",
+  "contractSha256": "ba68fc52286a65db557ba6d740cf18a9a9e986c04249e298e530b4b50094b409",
   "engine": "chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc",
   "problems": [],
   "runtime": {

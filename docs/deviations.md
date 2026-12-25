@@ -554,6 +554,63 @@ negated when reversed). The numpy oracle checks both.
 A local date the zone skips entirely (Pacific/Apia's 2011-12-30) has zero length and is never a business day;
 numpy, which has no zones, would count it. Listed, not gated: no plausible deadline falls on such a date.
 
+## The local MCP server (CHIS-253)
+
+**Decided by the ChiselKit Calendar Captain (CHIS-144) for David, 2026-12-25:** a thin local stdio server
+(`mcp/`, [docs/mcp.md](mcp.md)) over the kit and Brain's Node adapter, with no HTTP, network listeners or
+auth, and with the engine's runtime dependencies kept Zod-only. The choices below are the builder's, made
+within that brief.
+
+### MC1 — The server issues every context: one local tenant, a manager role
+
+Whoever can start the process and read the data directory owns every calendar in it. Each call gets a
+fresh `CallerContext` with organization and canvas `local`, the calendar id as the artifact, actor
+`{ kind: "agent", id: "mcp" }` and role `manager`. Brain still checks the context's freshness, the tenant
+pin and the role, exactly as it does for the other hosts.
+
+### MC2 — Schema refusals use the engine's codes
+
+The SDK's own input validation is a pass-through. It still advertises the contract's JSON Schema in
+`tools/list`. The handler validates with the contract's Zod schemas and refuses with the code the engine
+would use: `InvalidEdit` for `apply_edits` and `import_ics`, `InvalidQuery` for the reads, `InvalidRequest`
+for the rest. The refusal carries up to eight `{ path, message }` issues. Without the pass-through, the
+SDK would answer an untyped text error. Refinements that JSON Schema cannot express (COUNT xor UNTIL,
+DTEND xor DURATION) are enforced by Zod and the engine, as on the other hosts.
+
+### MC3 — Tool inputs that differ from the contract's method inputs
+
+Every tool adds `calendar`. Because the server issues the contexts:
+
+- `fork`'s `target` is a calendar id;
+- the `sources` of `free_busy` and `find_slots` are `{ calendar, at? }`.
+
+`create_calendar` takes `zone` and optional `cals` instead of a whole state (it creates
+`emptyState(zone)` with those sub-calendars). `import_ics` flattens the `importIcs` edit into the tool's
+own fields. Every other field is the contract's, unchanged.
+
+### MC4 — A 4 MiB cap on one tool result
+
+A tool result is sent twice, as JSON text and as `structuredContent`, inside the SDK's 10 MB stdio frame.
+So a result over 4 MiB of JSON is refused with `ResultTooLarge`, `details.limit` `"mcpResult"`. The
+largest realistic answers fit under it (a 50,000-interval `freeBusy` is about 3.5 MB). Inputs over
+4 MiB are refused with `RequestTooLarge`, the hosted Worker's guard (V2).
+
+### MC5 — `cross-spawn` is a local POSIX stand-in (test harness only)
+
+The SDK client, a dev dependency used only by the stdio proof, spawns the server through `cross-spawn`.
+Its Windows command lookup pulls in two ISC-licensed packages, `which` and `isexe`, which the licence gate
+does not allow. A root `overrides` entry replaces it with `mcp/shims/cross-spawn`, which is
+`node:child_process`, the same thing `cross-spawn` is on POSIX. The server itself does not use it. To
+accept ISC instead, remove the override and the shim, and add ISC to `scripts/licences.ts`.
+
+### MC6 — Not every contract method is a tool
+
+`read` (the raw state), `lastEdited`, `destroy` and `migrate` are not exposed:
+
+- `describe` and `export_ics` cover reading;
+- a tombstone is irreversible, which is too sharp for an agent tool;
+- after a tzdb upgrade, `apply_edits` applies the `details.migrate` edit that `EngineMismatch` carries.
+
 ## Known gaps (realism rule: listed, not gated)
 
 - Rejected with `InvalidRecurrence` rather than expanded: BYWEEKNO outside YEARLY, BYSECOND=60, a
@@ -597,3 +654,7 @@ numpy, which has no zones, would count it. Listed, not gated: no plausible deadl
   property export). findSlots returns one result per start time (the first resource assignment), not
   every room combination, and multi-day meetings are bounded by the window limit. RFC 7953 PRIORITY and
   overlapping VAVAILABILITY components are kept raw by import (I7) and are not evaluated.
+- **MCP server:** calendars cannot be listed, because Brain names each artifact's file by a SHA-256 of
+  its id, so an agent must keep its calendar ids. Brain's journal re-identification after a tzdb upgrade
+  (the hosted `migrate`'s manager path) is not available locally. One server per data directory (Brain's
+  exclusive lock). Only POSIX hosts (Linux, macOS) are tested.

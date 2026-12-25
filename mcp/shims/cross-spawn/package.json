@@ -1,0 +1,8 @@
+{
+  "name": "cross-spawn",
+  "version": "7.1.2",
+  "private": true,
+  "description": "POSIX stand-in for cross-spawn (node:child_process), so the MCP SDK client's dependency tree stays MIT/Apache-2.0. Test harness only.",
+  "license": "MIT OR Apache-2.0",
+  "main": "index.js"
+}
