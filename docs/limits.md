@@ -227,6 +227,22 @@ Node's figure includes its TypeScript loader. In workerd, 15 MiB is about an eig
 
 **Across artifacts.** `readCalendarAcross` costs one freeBusy per source artifact plus the findSlots itself. Ten near-limit personal artifacts over two weeks would add about 10 × 7 ms, plus each source's Brain read (a cold open is 21–96 ms in workerd, per the M4 measurement).
 
+## Business-time limits (CHIS-251)
+
+Measured with `npm run measure:business` ([business-measure.json](business-measure.json), Node 24 on a 4-core
+cloud machine). Typical calls with the US holiday overlay take 0.4–1.6 ms. At the limits: 5,000 business days
+17 ms, a 20-year count 13 ms, about 19.5 years of working hours 6 ms, 10,000 explicit holidays 5 ms, 16
+overlays 6 ms. The slowest case is one overlay at `maxIcsBytes` (6,186 dated closures): 133 ms for one
+day and 201 ms for 1,000 business days, almost all of it parsing the 1 MB of `.ics`.
+
+| Limit | Value | Why |
+|---|---:|---|
+| `maxBusinessDays` | 5,000 | About 19 years of business days, more than any contractual deadline; the search stays inside `maxBusinessSearchDays` even with a holiday a week. |
+| `maxBusinessSearchDays` | 7,320 | 20 years. Bounds every search (a calendar whose working days are all closed fails here instead of looping) and every count. |
+| `maxWorkingSpansDays` | 366 | A year of spans is about 260 entries per window; longer listings belong to the counting operations. |
+| `maxHolidays` | 10,000 | Decades of explicit dates for several regions. |
+| `maxHolidayOverlays` | 16 | A company calendar plus regional feeds; all overlays together are at most `maxIcsBytes`, one import's worth. |
+
 ## Release limits (M6, CHIS-179)
 
 The contract (`LIMITS` in `contract/source.ts`, published in `contract/contract.json`) adds two limits:

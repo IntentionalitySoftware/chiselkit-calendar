@@ -5,7 +5,7 @@
   "tzdb": "2026f",
   "state": 1,
   "brainCommit": "baf87dc7f03f4ad0384c5f0c0fc371d75cf208ae",
-  "sourceSha256": "7420c5affcdc7fd7b2ffe383b9161e4ae7c6f35c139358e9a0f4eec0b839e8c1",
+  "sourceSha256": "d6129fe281d015d84dcf8072ddaecfc10d17efda63dfc7f2ca63ced468e1de7b",
   "service": "Calendars",
   "context": {
     "$ref": "#/$defs/CalendarContext"
@@ -185,6 +185,17 @@
       },
       "output": {
         "$ref": "#/$defs/ExportIcsValue"
+      }
+    },
+    "businessTime": {
+      "kind": "read",
+      "write": false,
+      "description": "Business-day and working-time arithmetic (op: isBusinessDay, addBusinessDays, businessDaysBetween, nextBusinessInstant, previousBusinessInstant, addWorkingTime, workingTimeBetween, workingSpans) on a work calendar; owner and holidayCals read this calendar's availability and stored holiday calendars.",
+      "input": {
+        "$ref": "#/$defs/BusinessTimeInput"
+      },
+      "output": {
+        "$ref": "#/$defs/BusinessTimeValue"
       }
     },
     "migrate": {
@@ -403,6 +414,11 @@
     "defaultSlotStepSeconds": 900,
     "maxExternalIntervals": 20000,
     "maxBusySources": 16,
+    "maxBusinessDays": 5000,
+    "maxBusinessSearchDays": 7320,
+    "maxWorkingSpansDays": 366,
+    "maxHolidays": 10000,
+    "maxHolidayOverlays": 16,
     "conflictHorizonDays": 366,
     "maxInputBytes": 4194304,
     "brain": {
@@ -2950,6 +2966,323 @@
       ],
       "additionalProperties": false
     },
+    "WorkCalendar": {
+      "type": "object",
+      "properties": {
+        "zone": {
+          "$ref": "#/$defs/ZoneName"
+        },
+        "windows": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "minItems": 1,
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "MO",
+                    "TU",
+                    "WE",
+                    "TH",
+                    "FR",
+                    "SA",
+                    "SU"
+                  ]
+                }
+              },
+              "from": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3])[0-5]\\d$|^2400$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3])[0-5]\\d$|^2400$"
+              }
+            },
+            "required": [
+              "days",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "weekend": {
+          "maxItems": 7,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "MO",
+              "TU",
+              "WE",
+              "TH",
+              "FR",
+              "SA",
+              "SU"
+            ]
+          }
+        },
+        "holidays": {
+          "maxItems": 100000,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{8}$"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{8}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8192
+                  }
+                },
+                "required": [
+                  "date"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "ics": {
+          "maxItems": 100000,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "holidayCals": {
+          "minItems": 1,
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "BusinessTimeResult": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "date": {
+              "$ref": "#/$defs/CalTime"
+            },
+            "businessDay": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "workday",
+                "holiday",
+                "weekend",
+                "nonWorkingDay"
+              ]
+            },
+            "holidays": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "workingSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "date",
+            "businessDay",
+            "reason",
+            "holidays",
+            "workingSeconds"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "date": {
+              "$ref": "#/$defs/CalTime"
+            },
+            "holidaysSkipped": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "names": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "date",
+                  "names"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "date",
+            "holidaysSkipped"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "days": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "days"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "local": {
+              "$ref": "#/$defs/CalTime"
+            },
+            "utc": {
+              "$ref": "#/$defs/CalTime"
+            },
+            "view": {
+              "$ref": "#/$defs/CalTime"
+            }
+          },
+          "required": [
+            "local",
+            "utc"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "seconds": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "duration": {
+              "$ref": "#/$defs/Duration"
+            }
+          },
+          "required": [
+            "seconds",
+            "duration"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "zone": {
+              "$ref": "#/$defs/ZoneName"
+            },
+            "spans": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "viewFrom": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "viewTo": {
+                    "$ref": "#/$defs/CalTime"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "closures": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "viewFrom": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "viewTo": {
+                    "$ref": "#/$defs/CalTime"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "zone",
+            "spans",
+            "closures",
+            "seconds"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
     "IntegrityReport": {
       "type": "object",
       "properties": {
@@ -4142,6 +4475,340 @@
         },
         "value": {
           "$ref": "#/$defs/ExportIcsPage"
+        }
+      },
+      "required": [
+        "tx",
+        "digest",
+        "engine",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "BusinessTimeInput": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "isBusinessDay"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{8}$"
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "date"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "addBusinessDays"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^\\d{8}$"
+            },
+            "days": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "date",
+            "days"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "businessDaysBetween"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "from": {
+              "type": "string",
+              "pattern": "^\\d{8}$"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^\\d{8}$"
+            },
+            "inclusive": {
+              "type": "boolean"
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "nextBusinessInstant"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "instant": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CalTime"
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              ]
+            },
+            "viewZone": {
+              "$ref": "#/$defs/ZoneName"
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "instant"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "previousBusinessInstant"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "instant": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CalTime"
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              ]
+            },
+            "viewZone": {
+              "$ref": "#/$defs/ZoneName"
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "instant"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "addWorkingTime"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "instant": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CalTime"
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              ]
+            },
+            "duration": {
+              "$ref": "#/$defs/Duration"
+            },
+            "viewZone": {
+              "$ref": "#/$defs/ZoneName"
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "instant",
+            "duration"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "workingTimeBetween"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "from": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CalTime"
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              ]
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/CalTime"
+                },
+                {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "type": "string",
+              "const": "workingSpans"
+            },
+            "calendar": {
+              "$ref": "#/$defs/WorkCalendar"
+            },
+            "window": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/CalTime"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  ]
+                },
+                "to": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/CalTime"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            },
+            "viewZone": {
+              "$ref": "#/$defs/ZoneName"
+            },
+            "at": {
+              "$ref": "#/$defs/Tx"
+            }
+          },
+          "required": [
+            "op",
+            "calendar",
+            "window"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "BusinessTimeValue": {
+      "type": "object",
+      "properties": {
+        "tx": {
+          "$ref": "#/$defs/Tx"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/BusinessTimeResult"
         }
       },
       "required": [

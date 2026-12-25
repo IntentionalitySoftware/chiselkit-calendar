@@ -2,6 +2,7 @@ import { z } from "zod";
 import { engineCheck } from "./engine.ts";
 import { failure, type Outcome } from "./errors.ts";
 import { computeBusy, instancesOf, typed, type ExternalBusy } from "./freebusy.ts";
+import { BusinessTimeRead, businessTime, type BusinessQuery } from "./business.ts";
 import { exportIcs } from "./ics/export.ts";
 import { LIMITS } from "./limits.ts";
 import { CalTime, Duration, Id, Weekday, ZoneName, type Event, type State } from "./schema.ts";
@@ -73,6 +74,7 @@ export const ReadQuery = z.discriminatedUnion("read", [
     .strict(),
   FreeBusyQuery,
   FindSlotsQuery,
+  BusinessTimeRead,
   z
     .object({
       read: z.literal("exportIcs"),
@@ -129,7 +131,7 @@ export function queryWindow(state: State, query: unknown): Outcome<{ from: numbe
   const parsed = ReadQuery.safeParse(query);
   if (!parsed.success) return invalidQuery(parsed.error);
   const q = parsed.data;
-  if (q.read === "exportIcs") return failure("InvalidQuery", "exportIcs has no window");
+  if (q.read === "exportIcs" || q.read === "businessTime") return failure("InvalidQuery", q.read + " has no window");
   const zone = evalZoneOf(state, q);
   if (!zone.ok) return zone;
   const w = resolve(q.window, zone.value);
@@ -147,6 +149,8 @@ function invalidQuery(error: z.ZodError): Outcome<never> {
  *   BUSY-TENTATIVE, plus the time its availability leaves unavailable; external intervals are merged in.
  * - findSlots: ranked meeting times for required and optional participants and resources (src/slots.ts).
  * - exportIcs: one page of iCalendar text (M3), with DTSTAMP from clockMs.
+ * - businessTime: business-day and working-time arithmetic (src/business.ts); owner and holidayCals read
+ *   this state's availability and calendars.
  * A state this engine may not evaluate (another tzdb or state format) is refused with EngineMismatch.
  */
 export function readCalendar(state: State, query: unknown, inputs: { clockMs?: number } = {}): Outcome<J> {
@@ -155,6 +159,10 @@ export function readCalendar(state: State, query: unknown, inputs: { clockMs?: n
   const parsed = ReadQuery.safeParse(query);
   if (!parsed.success) return invalidQuery(parsed.error);
   const q = parsed.data;
+  if (q.read === "businessTime") {
+    const { read: _read, ...bq } = q;
+    return businessTime(bq as BusinessQuery, state);
+  }
   if (q.read === "exportIcs") {
     const clockMs = q.clockMs ?? inputs.clockMs;
     if (clockMs === undefined) return failure("InvalidQuery", "exportIcs needs clockMs for DTSTAMP");

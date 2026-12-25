@@ -37,4 +37,14 @@ export const LIMITS = {
   maxExternalIntervals: 20_000,
   /** Other calendar artifacts one freeBusy or findSlots read may draw busy time from (readCalendarAcross, the Worker's sources; QueryTooLarge). */
   maxBusySources: 16,
+  /** Business days one addBusinessDays may move, either way (QueryTooLarge, limit "days"): about 19 years. */
+  maxBusinessDays: 5_000,
+  /** Days a businessTime search or count may cover (QueryTooLarge, limit "searchDays" or "window"): 20 years. */
+  maxBusinessSearchDays: 7_320,
+  /** Days one workingSpans window may span (QueryTooLarge, limit "window"). */
+  maxWorkingSpansDays: 366,
+  /** Explicit holiday dates in one work calendar (QueryTooLarge, limit "holidays"). */
+  maxHolidays: 10_000,
+  /** Holiday .ics overlays in one work calendar (QueryTooLarge, limit "overlays"); together at most maxIcsBytes (IcsTooLarge). */
+  maxHolidayOverlays: 16,
 } as const;

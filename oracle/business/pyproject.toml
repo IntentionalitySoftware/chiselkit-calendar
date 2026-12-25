@@ -1,0 +1,11 @@
+[project]
+name = "chiselkit-calendar-business-oracle"
+version = "0.0.0"
+description = "External differential test oracle for @chiselkit/calendar business-day math (numpy busday_offset / busday_count). Never vendored or imported by the TypeScript kit."
+requires-python = "==3.13.*"
+dependencies = [
+  "numpy==2.5.5",
+]
+
+[tool.uv]
+package = false

@@ -408,9 +408,33 @@ Availability comes from the queried artifact only. The result carries `sources: 
 
 **describe** lists `reads` and the `participants` the state mentions: organizers, attendees and calendar owners, lower-cased, with event counts. An agent can choose `who` from it without expanding anything.
 
+## Business days and working time (`src/business.ts`, CHIS-251)
+
+`{ read: "businessTime", op, calendar, ... }` (and the hosted method `businessTime`, the same fields without
+`read`, plus `at`) runs one business-time operation on a work calendar: weekly wall-clock windows in a zone,
+a weekend mask, explicit holidays, `.ics` overlays and, on a stored calendar, an `owner`'s availability and
+`holidayCals` (stored calendars whose events are closures). The operations are `isBusinessDay`,
+`addBusinessDays`, `businessDaysBetween`, `nextBusinessInstant`, `previousBusinessInstant`, `addWorkingTime`,
+`workingTimeBetween` and `workingSpans`. The same operations are stateless functions on the package root
+(without `owner` and `holidayCals`). Every convention (WORKDAY counting, NETWORKDAYS on request, span-edge
+stops, DST, observed days) is in [business-days.md](business-days.md), with deviations BD1–BD7.
+
+Refusals: `InvalidQuery` (schema; `reason` `zone`, `noWorkingTime`, `nominalDuration`, `window`, `unknownOwner`,
+`needsState`), `InvalidZone`, `InvalidTime`, `UnknownCalendar` (`holidayCals`), `IcsParseError` (with
+`details.overlay`), `IcsTooLarge` (all overlays over `maxIcsBytes`), and `QueryTooLarge { read: "businessTime", op,
+limit, actual, max }`:
+
+| `limit` | Constant | Value |
+|---|---|---:|
+| `days` | `maxBusinessDays` | 5,000 |
+| `searchDays` / `window` | `maxBusinessSearchDays` | 7,320 days |
+| `window` (`workingSpans`) | `maxWorkingSpansDays` | 366 days |
+| `holidays` | `maxHolidays` | 10,000 |
+| `overlays` | `maxHolidayOverlays` | 16 |
+
 ## Release, engine identity and the hosted Worker (M6)
 
-**Generated contract.** `contract/source.ts` holds the Zod schema for every hosted method (17), every error
+**Generated contract.** `contract/source.ts` holds the Zod schema for every hosted method (18), every error
 code (35, with its retryability and its origin: Brain, the kit or the Worker) and every published limit (`LIMITS`, with
 Brain's restated under `brain`). `npm run contract` writes `contract/contract.ts` (types, no imports,
 plus the `CalendarsContract` interface the Worker implements) and `contract/contract.json` (JSON Schema
@@ -437,7 +461,7 @@ re-identifies the journal (manager or system only) and then applies the edit. Th
 [RELEASES.md](../RELEASES.md).
 
 **Hosted Worker** (`worker/index.ts`, built by `npm run build:worker`). The private entrypoint `Calendars`
-holds the 17 methods (Brain's `trace` is `traceInstance`, V1). There is one SQLite `CalendarObject` per artifact id. Every
+holds the 18 methods (Brain's `trace` is `traceInstance`, V1). There is one SQLite `CalendarObject` per artifact id. Every
 `fetch` returns 404. An input over `maxInputBytes` is refused as `RequestTooLarge` (V2), and anything that throws
 becomes `EngineUnavailable` with `reason` set to `overloaded`, `reset` or `exception`. `freeBusy` and `findSlots` take
 `sources` (at most `maxBusySources`, each with its own context) and fan out to the other artifacts' objects.

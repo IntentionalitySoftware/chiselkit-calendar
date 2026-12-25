@@ -14,6 +14,16 @@ written under another tzdb is refused with `EngineMismatch` and a `details.reaso
 explicitly (below). `Instants` says whether any instant a v1 caller can observe differs from the release
 before it.
 
+## Unreleased (on main after 1.0.2)
+
+Instants: none changed. State format, tzdb and Brain pin are those of 1.0.2, and the engine id is unchanged
+until a release is cut.
+
+- Business days and working time (docs/business-days.md): stateless functions on the package root, the
+  `businessTime` read (`readCalendar`, `readCalendarAt`) and a hosted `businessTime` method, so the Worker
+  answers 18 contract methods. New limits `maxBusinessDays`, `maxBusinessSearchDays`, `maxWorkingSpansDays`,
+  `maxHolidays` and `maxHolidayOverlays`; deviations BD1–BD7. `describe` lists `businessTime` among the reads.
+
 ## chiselkit-calendar/1.0.2 state/1 tzdb/2026f brain/baf87dc
 
 Instants: none changed. State format and tzdb are those of 1.0.1; the Brain pin moves from 34a48eb to

@@ -70,9 +70,9 @@ import type { CalendarsContract } from "./contract"; // contract/contract.ts
 const r = await (env.CALENDAR as CalendarsContract).findSlots(ctx, { required: ["mailto:sam@acme.example"], window: { from: "20270104", to: "20270109" }, duration: "PT30M" });
 ```
 
-- **17 methods.** The Brain methods are `create`, `head`, `read`, `apply`, `revertTo`, `changesSince`, `describe`,
+- **18 methods.** The Brain methods are `create`, `head`, `read`, `apply`, `revertTo`, `changesSince`, `describe`,
   `traceInstance` (Brain's `trace`; `trace` is a reserved Workers name), `verifyIntegrity`, `lastEdited`, `fork`
-  and `destroy`. The reads are `expand`, `freeBusy`, `findSlots` (both with optional `sources`) and `exportIcs`.
+  and `destroy`. The reads are `expand`, `freeBusy`, `findSlots` (both with optional `sources`), `exportIcs` and `businessTime`.
   The last is `migrate`.
 - **Every call** takes a fresh `CalendarContext`: `issuedAt` within −30 s/+5 s of the Worker clock, and the
   organization, canvas, artifact, actor and role. The artifact id selects the Durable Object; the first
@@ -80,7 +80,7 @@ const r = await (env.CALENDAR as CalendarsContract).findSlots(ctx, { required: [
 - **Every answer** is `{ ok: true, value } | { ok: false, code, message, details? }`. Only
   `EngineUnavailable` (an overload, reset or exception) is retryable; retry it with the same `requestId`.
 - **Not exposed:** `fetch` answers 404 on the default entrypoint and on `Calendars`. There are no routes,
-  and `workers_dev` and `preview_urls` are off. Over RPC, `Calendars` answers exactly the 17 contract methods:
+  and `workers_dev` and `preview_urls` are off. Over RPC, `Calendars` answers exactly the 18 contract methods:
   nothing else is on its prototype chain, and no method hands a caller a Durable Object stub. The Durable
   Object's methods cannot be reached from the binding, and an artifact's object refuses Brain's tombstone
   registry, also when it was woken without a name. `npm run release:check` proves all of this against the

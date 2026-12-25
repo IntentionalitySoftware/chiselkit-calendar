@@ -33,7 +33,7 @@ test("the contract publishes every kit error code, every limit and only EngineUn
 
 test("the method table lists every Brain method the Worker exposes, the kit reads and migrate", () => {
   assert.deepEqual([...C.METHODS], Object.keys(METHODS));
-  assert.deepEqual([...C.READ_METHODS], ["expand", "freeBusy", "findSlots", "exportIcs"]);
+  assert.deepEqual([...C.READ_METHODS], ["expand", "freeBusy", "findSlots", "exportIcs", "businessTime"]);
   assert.deepEqual([...C.WRITE_METHODS], ["create", "apply", "revertTo", "fork", "destroy", "migrate"]);
   for (const n of C.METHODS) {
     const defs = C.SCHEMAS.$defs as Record<string, unknown>;

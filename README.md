@@ -28,9 +28,10 @@ The package is not published to npm (`package.json` is `private`). You build it 
   Each of these choices is recorded, with its reason, in the [deviation register](docs/deviations.md).
 - **`.ics` import and export.** Imports RFC 5545/7953 files shaped like Google, Outlook and Apple exports. Windows and custom VTIMEZONEs are mapped to IANA zones by matching their rules against tzdb. Properties the engine doesn't model, such as alarms and X- properties, are kept as raw lines and exported again. Export is deterministic and paged, generates its VTIMEZONEs from tzdb, and is byte-exact through export → import → export.
 - **Free/busy and slot finding.** `freeBusy` reports BUSY and BUSY-TENTATIVE intervals and the time outside weekly working hours (the RFC 7953 VAVAILABILITY shape). `findSlots` takes required and optional people, rooms and room pools, buffers, daily bounds, a step, preferred ranges and external busy time. Its ranking is deterministic, and each result says why it was chosen.
+- **Business days and working time.** `addBusinessDays` (spreadsheet WORKDAY counting), `businessDaysBetween` (numpy `busday_count`, or NETWORKDAYS with `inclusive`), `isBusinessDay`, `next`/`previousBusinessInstant`, `addWorkingTime`, `workingTimeBetween` and `workingSpans`. They work from weekly wall-clock hours in any IANA zone, with a weekend mask, explicit holidays, and holiday or closure `.ics` overlays: yearly and nth-weekday rules are expanded, and half-day closures count. Ten business days after Friday 18 December 2026 in Chicago, skipping Christmas and New Year's Day, is Tuesday 5 January 2027. They are stateless functions, and they are also the `businessTime` read on a stored calendar, which can use an owner's working hours and stored holiday calendars. Checked against numpy `busday_offset`/`busday_count` on 4,000 seeded cases. See [docs/business-days.md](docs/business-days.md).
 - **Semantic edits.** `createEvent`, `updateEvent` (instance, this-and-following or series), `moveInstance`, `cancelInstance`, `setRecurrence`, `setAvailability`, `importIcs` and more. A batch applies all or nothing. The result carries the exact changes, each with the UTC window it affects, and `previous`, the inverse edits that undo it. Agents also get `describe` (a summary sized to a byte budget), `trace` and `verifyIntegrity` (double-booked rooms, dangling references).
 - **The Brain binding (optional).** `@chiselkit/calendar/brain` runs the engine on [ChiselKit Brain](https://github.com/IntentionalitySoftware/chiselkit-brain) at `baf87dc` or later. Brain adds a journal, keyed retries, change sets through `changesSince`, `revertTo`, `fork` for what-ifs, reads at any past transaction, and busy time drawn from other calendars (`readCalendarAcross`).
-- **A private Cloudflare Worker.** `npm run build:worker` builds a Worker whose `Calendars` entrypoint answers exactly the 17 contract methods over a Service Binding. Each calendar gets its own SQLite Durable Object. There is no HTTP surface: every `fetch` returns 404. A release check proves the RPC surface against the built bundle in workerd.
+- **A private Cloudflare Worker.** `npm run build:worker` builds a Worker whose `Calendars` entrypoint answers exactly the 18 contract methods over a Service Binding. Each calendar gets its own SQLite Durable Object. There is no HTTP surface: every `fetch` returns 404. A release check proves the RPC surface against the built bundle in workerd.
 
 The direct kit, Brain in your process and the hosted Worker give identical answers. [docs/hosting.md](docs/hosting.md) compares the three, and [docs/canvasview.md](docs/canvasview.md) shows how CanvasView would host calendars.
 
@@ -132,7 +133,7 @@ true
 ]
 ```
 
-The split ends the original series the second before 22 March's instance and starts a linked tail series, as calendar clients do. Undo is an ordinary edit. To run the engine with history and undo stored for you, or behind a Service Binding, see [docs/hosting.md](docs/hosting.md). Every edit, read, change and error code is specified in [docs/contract.md](docs/contract.md), and `contract/contract.ts` holds the generated types for the 17 hosted methods and 35 error codes.
+The split ends the original series the second before 22 March's instance and starts a linked tail series, as calendar clients do. Undo is an ordinary edit. To run the engine with history and undo stored for you, or behind a Service Binding, see [docs/hosting.md](docs/hosting.md). Every edit, read, change and error code is specified in [docs/contract.md](docs/contract.md), and `contract/contract.ts` holds the generated types for the 18 hosted methods and 35 error codes.
 
 ## Limits
 
@@ -148,6 +149,7 @@ These are published in `LIMITS` (`src/limits.ts`) and the generated contract. Go
 | `findSlots` | 92-day window, 100 results, steps of at least 5 minutes | `QueryTooLarge` |
 | participants per query | 64 people and resources | `QueryTooLarge` |
 | busy sources | 16 other calendars | `QueryTooLarge` |
+| `businessTime` | 5,000 business days per move, 20-year searches and counts, 10,000 holidays, 16 overlays totalling 1 MB | `QueryTooLarge`, `IcsTooLarge` |
 | hosted Worker input | 4 MiB | `RequestTooLarge` |
 
 Each event also has guards (1,000 overrides, 1,000 RDATE/EXDATE values, 500 attendees). The measurements behind these numbers are in [docs/limits.md](docs/limits.md).
@@ -182,6 +184,7 @@ CI runs both on every pull request.
 | Document | For |
 |---|---|
 | [docs/contract.md](docs/contract.md) | the state format, every edit, read and error, and DST and `.ics` behaviour in detail |
+| [docs/business-days.md](docs/business-days.md) | business-day and working-time functions, holiday overlays and their rules |
 | [docs/hosting.md](docs/hosting.md) | choosing between the direct kit, Brain in your process and the hosted Worker |
 | [docs/canvasview.md](docs/canvasview.md) | how CanvasView would host calendars, and the boundary between the two |
 | [RELEASES.md](RELEASES.md) | engine ids, security fixes, rollback rules and the tzdb upgrade procedure |
