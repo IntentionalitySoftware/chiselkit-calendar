@@ -32,6 +32,8 @@ The package is not published to npm (`package.json` is `private`). You build it 
 - **The Brain binding (optional).** `@chiselkit/calendar/brain` runs the engine on [ChiselKit Brain](https://github.com/IntentionalitySoftware/chiselkit-brain) at `baf87dc` or later. Brain adds a journal, keyed retries, change sets through `changesSince`, `revertTo`, `fork` for what-ifs, reads at any past transaction, and busy time drawn from other calendars (`readCalendarAcross`).
 - **A private Cloudflare Worker.** `npm run build:worker` builds a Worker whose `Calendars` entrypoint answers exactly the 17 contract methods over a Service Binding. Each calendar gets its own SQLite Durable Object. There is no HTTP surface: every `fetch` returns 404. A release check proves the RPC surface against the built bundle in workerd.
 
+- **A local MCP server for agents.** `node mcp/server.ts` runs a stdio-only [Model Context Protocol](https://modelcontextprotocol.io) server with 14 tools: create, `.ics` import and export, edits, expand, free/busy, slot finding, describe, trace, integrity, change sets, revert and fork. It stores calendars with Brain's Node SQLite adapter. Setup, a Claude Desktop and Claude Code config, and its limits are in [docs/mcp.md](docs/mcp.md).
+
 The direct kit, Brain in your process and the hosted Worker give identical answers. [docs/hosting.md](docs/hosting.md) compares the three, and [docs/canvasview.md](docs/canvasview.md) shows how CanvasView would host calendars.
 
 ## Try it
@@ -183,6 +185,7 @@ CI runs both on every pull request.
 |---|---|
 | [docs/contract.md](docs/contract.md) | the state format, every edit, read and error, and DST and `.ics` behaviour in detail |
 | [docs/hosting.md](docs/hosting.md) | choosing between the direct kit, Brain in your process and the hosted Worker |
+| [docs/mcp.md](docs/mcp.md) | running the local stdio MCP server so an agent can use calendars directly |
 | [docs/canvasview.md](docs/canvasview.md) | how CanvasView would host calendars, and the boundary between the two |
 | [RELEASES.md](RELEASES.md) | engine ids, security fixes, rollback rules and the tzdb upgrade procedure |
 | [docs/deviations.md](docs/deviations.md) | every place the engine chooses between RFC readings or departs from the oracle |

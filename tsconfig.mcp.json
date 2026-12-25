@@ -1,0 +1,11 @@
+// Type-checks the MCP server (mcp/) against the real pinned Brain package and the MCP SDK (npm run verify:brain).
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {},
+    "exactOptionalPropertyTypes": false,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["mcp"],
+  "exclude": ["mcp/shims"]
+}
